@@ -269,6 +269,7 @@
             <input type="text" id="m_nid" required maxlength="14" placeholder="الرقم القومي (14 رقم) *" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
             <input type="text" id="m_code" required placeholder="كود الطالب *" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
             <input type="text" id="m_whatsapp" required placeholder="رقم الواتساب *" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            <input type="text" id="m_extra_phone" maxlength="11" placeholder="رقم هاتف إضافي (اختياري)" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
 
             <select id="m_grade" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
               <option value="">الصف الدراسي *</option>
@@ -309,7 +310,8 @@
               <input type="text" id="m_job" required placeholder="مهنة ولي الأمر *" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
             </div>
 
-            <input type="text" id="m_issue" required placeholder="نوع المشكلة *" class="md:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <select id="m_issue" required onchange="toggleManualAltEmail()" class="md:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+            <input type="email" id="m_alt_email" dir="ltr" placeholder="البريد الإلكتروني البديل الجديد *" class="hidden md:col-span-2 rounded-xl border border-amber-300 bg-amber-50/50 px-3 py-2 text-sm font-mono text-left" />
             <textarea id="m_desc" required rows="2" placeholder="وصف المشكلة *" class="md:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
             <textarea id="m_resolution" rows="2" placeholder="الحل المتخذ (إن تم الحل مباشرة)" class="md:col-span-2 rounded-xl border border-emerald-300 bg-emerald-50/40 px-3 py-2 text-sm"></textarea>
 
@@ -695,6 +697,7 @@
           <button type="button" onclick="applyQuickSolution('تم تعديل البيانات ومراجعتها مع شئون الطلاب وإتاحة الاستمارة للحفظ والطباعة.')" class="text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-3 py-1 rounded-full font-bold">تعديل البيانات واعتماد الاستمارة</button>
           <button type="button" onclick="applyQuickSolution('تم معالجة ورفع الصورة الشخصية 4×6 بنجاح واستكمال تسجيل الاستمارة.')" class="text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-3 py-1 rounded-full font-bold">معالجة ورفع الصورة 4×6</button>
           <button type="button" onclick="applyQuickSolution('تم تفعيل حساب البريد المدرسي الموحد بنجاح وتجربة الدخول.')" class="text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-3 py-1 rounded-full font-bold">تفعيل البريد الموحد</button>
+          <button type="button" onclick="applyQuickSolution('تم عمل الاستمارة الإلكترونية من خلال موقع الوزارة وإرسال الاستمارة على الواتساب لولي الأمر.')" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full font-bold">عمل الاستمارة وإرسالها واتساب</button>
         </div>
 
         <div>
@@ -726,6 +729,42 @@
   </div>
 
   <script>
+    const ADMIN_ISSUE_OPTIONS = {
+      'الاستمارة الإلكترونية': [
+        'خطأ في البيانات الأساسية (الاسم / الرقم القومي / الديانة)',
+        'تعديل الشعبة أو اللغة الثانية في الاستمارة',
+        'مشكلة رفع أو مطابقة الصورة الشخصية 4×6',
+        'تعذر حفظ أو اعتماد الاستمارة النهائية',
+        'بعد تسجيل الدخول تظهر رسالة الحساب غير مستهدف',
+        'استبدال البريد البديل',
+        'مشكلة أخرى في الاستمارة الإلكترونية'
+      ],
+      'البريد المدرسي الموحد': [
+        'تفعيل البريد المدرسي الموحد لأول مرة',
+        'نسيان أو إعادة تعيين كلمة المرور',
+        'الحساب غير نشط أو غير مرتبط بكود الطالب',
+        'تعذر استلام كود التحقق على الهاتف أو البريد البديل',
+        'ظهور رسالة خطأ عند الدخول على Office 365',
+        'مشكلة أخرى في البريد المدرسي الموحد'
+      ]
+    };
+
+    function parseComplaintMeta(desc) {
+      const raw = desc || '';
+      let extraPhone = '';
+      let altEmail = '';
+      let cleanDesc = raw;
+      if (raw.includes('\n---\n')) {
+        const [metaPart, ...rest] = raw.split('\n---\n');
+        cleanDesc = rest.join('\n---\n').trim();
+        metaPart.split('\n').forEach(line => {
+          if (line.startsWith('رقم هاتف إضافي:')) extraPhone = line.replace('رقم هاتف إضافي:', '').trim();
+          if (line.startsWith('البريد البديل:')) altEmail = line.replace('البريد البديل:', '').trim();
+        });
+      }
+      return { extraPhone, altEmail, cleanDesc };
+    }
+
     const DEMO_STORAGE_KEY = 'school_support_demo_complaints_v1';
     const DEMO_SETTINGS_KEY = 'school_support_demo_settings_v1';
     let sb = null;
@@ -1146,27 +1185,32 @@
     }
 
     function buildExcelArrayBuffer(rows) {
-      const sheetData = rows.map(c => ({
-        'رقم الشكوى': c.ticket_code,
-        'اسم الطالب': c.student_name,
-        'الرقم القومي': c.national_id,
-        'كود الطالب': c.student_code,
-        'الصف الدراسي': c.grade,
-        'القسم': c.section,
-        'الشعبة': c.track || '-',
-        'اللغة الثانية': c.second_language,
-        'العنوان الحالي': c.current_address || '-',
-        'قسم الشرطة': c.police_station || '-',
-        'مهنة ولي الأمر': c.guardian_job || '-',
-        'الواتساب': c.whatsapp,
-        'الخدمة': c.service_type,
-        'نوع المشكلة': c.issue_type,
-        'وصف المشكلة': c.issue_description,
-        'الحالة': c.status,
-        'الحل المتخذ': c.resolution || '',
-        'المسؤول المتابع': c.assigned_to || '',
-        'تاريخ التسجيل': new Date(c.created_at).toLocaleString('ar-EG')
-      }));
+      const sheetData = rows.map(c => {
+        const meta = parseComplaintMeta(c.issue_description);
+        return {
+          'رقم الشكوى': c.ticket_code,
+          'اسم الطالب': c.student_name,
+          'الرقم القومي': c.national_id,
+          'كود الطالب': c.student_code,
+          'الصف الدراسي': c.grade,
+          'القسم': c.section,
+          'الشعبة': c.track || '-',
+          'اللغة الثانية': c.second_language,
+          'العنوان الحالي': c.current_address || '-',
+          'قسم الشرطة': c.police_station || '-',
+          'مهنة ولي الأمر': c.guardian_job || '-',
+          'الواتساب': c.whatsapp,
+          'رقم هاتف إضافي': meta.extraPhone || '-',
+          'البريد البديل': meta.altEmail || '-',
+          'الخدمة': c.service_type,
+          'نوع المشكلة': c.issue_type,
+          'وصف المشكلة': meta.cleanDesc,
+          'الحالة': c.status,
+          'الحل المتخذ': c.resolution || '',
+          'المسؤول المتابع': c.assigned_to || '',
+          'تاريخ التسجيل': new Date(c.created_at).toLocaleString('ar-EG')
+        };
+      });
 
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.json_to_sheet(sheetData.length ? sheetData : [{ 'ملاحظة': 'لا توجد شكاوى مسجلة وقت الأرشفة' }]);
@@ -1302,6 +1346,24 @@
     }
 
     /* ================= COMPLAINTS LOGIC ================= */
+    function populateManualIssues() {
+      const service = document.getElementById('m_service').value;
+      const sel = document.getElementById('m_issue');
+      const list = ADMIN_ISSUE_OPTIONS[service] || [];
+      sel.innerHTML = '<option value="">اختر نوع المشكلة *</option>' +
+        list.map(item => `<option value="${item}">${item}</option>`).join('');
+      toggleManualAltEmail();
+    }
+
+    function toggleManualAltEmail() {
+      const issue = document.getElementById('m_issue').value;
+      const emailEl = document.getElementById('m_alt_email');
+      const show = issue === 'استبدال البريد البديل';
+      emailEl.classList.toggle('hidden', !show);
+      emailEl.required = show;
+      if (!show) emailEl.value = '';
+    }
+
     function toggleManualFormOnlyFields() {
       const isForm = document.getElementById('m_service').value === 'الاستمارة الإلكترونية';
       const wrap = document.getElementById('m_formOnlyFields');
@@ -1311,6 +1373,7 @@
         el.required = isForm;
         if (!isForm) el.value = '';
       });
+      populateManualIssues();
     }
 
     function subscribeRealtime() {
@@ -1486,6 +1549,14 @@
         <div><strong>مهنة ولي الأمر:</strong> ${c.guardian_job || '—'}</div>
       ` : '';
 
+      const meta = parseComplaintMeta(c.issue_description);
+      const extraPhoneHtml = meta.extraPhone
+        ? `<div><strong>رقم هاتف إضافي:</strong> <a href="tel:${meta.extraPhone}" class="text-slate-800 font-bold underline font-mono">${meta.extraPhone}</a></div>`
+        : '';
+      const altEmailHtml = meta.altEmail
+        ? `<div class="sm:col-span-2 bg-amber-50 p-2.5 rounded-lg border border-amber-200 text-amber-900"><strong>البريد البديل الجديد:</strong> <span class="font-mono font-bold select-all" dir="ltr">${meta.altEmail}</span></div>`
+        : '';
+
       document.getElementById('d_infoGrid').innerHTML = `
         <div><strong>الرقم القومي:</strong> <span class="font-mono">${c.national_id}</span></div>
         <div><strong>كود الطالب:</strong> <span class="font-mono">${c.student_code}</span></div>
@@ -1493,8 +1564,10 @@
         <div><strong>الشعبة / اللغة الثانية:</strong> ${c.track || 'غير مطبق'} — ${c.second_language}</div>
         ${formExtraHtml}
         <div><strong>الواتساب:</strong> <a href="https://wa.me/2${c.whatsapp}" target="_blank" class="text-teal-700 font-bold underline font-mono">${c.whatsapp}</a></div>
+        ${extraPhoneHtml}
         <div class="sm:col-span-2"><strong>الخدمة والمشكلة:</strong> ${c.service_type} — ${c.issue_type}</div>
-        <div class="sm:col-span-2 bg-white p-2.5 rounded-lg border border-slate-200"><strong>وصف الشكوى:</strong> ${c.issue_description}</div>
+        ${altEmailHtml}
+        <div class="sm:col-span-2 bg-white p-2.5 rounded-lg border border-slate-200"><strong>وصف الشكوى:</strong> ${meta.cleanDesc}</div>
       `;
 
       const attWrap = document.getElementById('d_attachments');
@@ -1564,6 +1637,14 @@
       const ticket_code = `ST-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
       const service_type = document.getElementById('m_service').value;
       const isForm = service_type === 'الاستمارة الإلكترونية';
+      const mExtraPhone = document.getElementById('m_extra_phone').value.trim();
+      const mIssueType = document.getElementById('m_issue').value.trim();
+      const mAltEmail = mIssueType === 'استبدال البريد البديل' ? document.getElementById('m_alt_email').value.trim() : '';
+      const mRawDesc = document.getElementById('m_desc').value.trim();
+      const mMeta = [];
+      if (mExtraPhone) mMeta.push(`رقم هاتف إضافي: ${mExtraPhone}`);
+      if (mAltEmail) mMeta.push(`البريد البديل: ${mAltEmail}`);
+      const mFinalDesc = mMeta.length ? `${mMeta.join('\n')}\n---\n${mRawDesc}` : mRawDesc;
       const payload = {
         ticket_code,
         student_name: document.getElementById('m_name').value.trim(),
@@ -1578,8 +1659,8 @@
         police_station: isForm ? document.getElementById('m_police').value.trim() : null,
         guardian_job: isForm ? document.getElementById('m_job').value.trim() : null,
         service_type,
-        issue_type: document.getElementById('m_issue').value.trim(),
-        issue_description: document.getElementById('m_desc').value.trim(),
+        issue_type: mIssueType,
+        issue_description: mFinalDesc,
         resolution: document.getElementById('m_resolution').value.trim(),
         status: document.getElementById('m_status').value,
         assigned_to: currentAdminEmail,
@@ -1616,6 +1697,8 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     }
+
+    populateManualIssues();
   </script>
 </body>
 </html>
