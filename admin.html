@@ -37,7 +37,9 @@
     body.mode-mobile #reportControlsCard .grid,
     body.mode-mobile #settingsForm .grid,
     body.mode-mobile #d_infoGrid,
-    body.mode-mobile #d_attachments { grid-template-columns: 1fr !important; }
+    body.mode-mobile #d_attachments,
+    body.mode-mobile #editComplaintForm,
+    body.mode-mobile #e_formOnlyWrap { grid-template-columns: 1fr !important; }
     body.mode-mobile #view-dashboard .lg\:col-span-7,
     body.mode-mobile #view-dashboard .lg\:col-span-5,
     body.mode-mobile #view-complaints .lg\:col-span-2,
@@ -788,6 +790,122 @@
           حفظ السجلات الجديدة فقط
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Edit Student Complaint Data Modal -->
+  <div id="editComplaintModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl my-8 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-800">تعديل بيانات الطالب والشكوى</h3>
+          <p id="e_ticket_badge" class="text-xs font-mono font-bold text-teal-700 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeEditComplaintModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+
+      <form id="editComplaintForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">اسم الطالب رباعي *</label>
+          <input type="text" id="e_name" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">الرقم القومي (14 رقم) *</label>
+          <input type="text" id="e_nid" required maxlength="14" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono outline-none focus:border-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">كود الطالب *</label>
+          <input type="text" id="e_code" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono outline-none focus:border-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">رقم الواتساب *</label>
+          <input type="text" id="e_whatsapp" required maxlength="11" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono outline-none focus:border-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">رقم هاتف إضافي (اختياري)</label>
+          <input type="text" id="e_extra_phone" maxlength="11" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono outline-none focus:border-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">الصف الدراسي *</label>
+          <select id="e_grade" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="الثالث الثانوي">الثالث الثانوي</option>
+            <option value="الثاني الثانوي">الثاني الثانوي</option>
+            <option value="الأول الثانوي">الأول الثانوي</option>
+            <option value="الثالث الإعدادي">الثالث الإعدادي</option>
+            <option value="الثاني الإعدادي">الثاني الإعدادي</option>
+            <option value="الأول الإعدادي">الأول الإعدادي</option>
+            <option value="السادس الابتدائي">السادس الابتدائي</option>
+            <option value="الخامس الابتدائي">الخامس الابتدائي</option>
+            <option value="الرابع الابتدائي">الرابع الابتدائي</option>
+            <option value="الثالث الابتدائي">الثالث الابتدائي</option>
+            <option value="الثاني الابتدائي">الثاني الابتدائي</option>
+            <option value="الأول الابتدائي">الأول الابتدائي</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">القسم *</label>
+          <select id="e_section" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="عربي">عربي</option>
+            <option value="لغات">لغات</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">الشعبة (للثانوية العامة)</label>
+          <select id="e_track" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="">غير مطبق</option>
+            <option value="أدبي">أدبي</option>
+            <option value="علمي علوم">علمي علوم</option>
+            <option value="علمي رياضة">علمي رياضة</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">اللغة الثانية *</label>
+          <select id="e_lang" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="ألماني">ألماني</option>
+            <option value="فرنسي">فرنسي</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">الخدمة *</label>
+          <select id="e_service" required onchange="onEditServiceChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white font-bold">
+            <option value="الاستمارة الإلكترونية">الاستمارة الإلكترونية</option>
+            <option value="البريد المدرسي الموحد">البريد المدرسي الموحد</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-600 mb-1">نوع المشكلة *</label>
+          <select id="e_issue" required onchange="toggleEditAltEmail()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+        </div>
+        <div id="e_alt_email_wrap" class="hidden sm:col-span-2">
+          <label class="block text-xs font-bold text-amber-800 mb-1">البريد الإلكتروني البديل الجديد *</label>
+          <input type="email" id="e_alt_email" dir="ltr" class="w-full rounded-xl border border-amber-300 bg-amber-50/50 px-3 py-2 text-sm font-mono text-left" />
+        </div>
+        <div id="e_formOnlyWrap" class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-teal-50/40 p-3 rounded-xl border border-teal-200">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">العنوان الحالي</label>
+            <input type="text" id="e_address" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">قسم الشرطة</label>
+            <input type="text" id="e_police" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">مهنة ولي الأمر</label>
+            <input type="text" id="e_job" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-600 mb-1">وصف المشكلة *</label>
+          <textarea id="e_desc" required rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"></textarea>
+        </div>
+
+        <div id="editErrorBox" class="hidden sm:col-span-2 text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 p-2.5 rounded-xl"></div>
+
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeEditComplaintModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">إلغاء</button>
+          <button type="submit" id="saveEditComplaintBtn" class="px-6 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold transition">حفظ التعديلات</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1640,9 +1758,170 @@
           <td class="py-3 px-3 text-slate-700"><span class="font-bold">${c.service_type}</span><div class="text-[11px] text-slate-500">${c.issue_type}</div></td>
           <td class="py-3 px-3 text-slate-600 max-w-[200px] truncate">${c.resolution || '—'}</td>
           <td class="py-3 px-3">${statusBadge(c.status)}</td>
-          <td class="py-3 px-3 no-print"><button onclick="openDetailModal('${c.id}')" class="px-3 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold">فتح وحل</button></td>
+          <td class="py-3 px-3 no-print">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="openDetailModal('${c.id}')" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold">فتح وحل</button>
+              <button type="button" onclick="openEditComplaintModal('${c.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold">تعديل</button>
+              <button type="button" onclick="deleteComplaint('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">حذف</button>
+            </div>
+          </td>
         </tr>
       `).join('');
+    }
+
+    /* ================= EDIT & DELETE COMPLAINT ================= */
+    let editingComplaintId = null;
+
+    function populateEditIssues(service, currentVal = '') {
+      const sel = document.getElementById('e_issue');
+      const list = [...(ADMIN_ISSUE_OPTIONS[service] || [])];
+      if (currentVal && !list.includes(currentVal)) list.unshift(currentVal);
+      sel.innerHTML = list.map(item => `<option value="${item}">${item}</option>`).join('');
+      if (currentVal) sel.value = currentVal;
+      toggleEditAltEmail();
+    }
+
+    function onEditServiceChange() {
+      const service = document.getElementById('e_service').value;
+      const isForm = service === 'الاستمارة الإلكترونية';
+      document.getElementById('e_formOnlyWrap').classList.toggle('hidden', !isForm);
+      populateEditIssues(service);
+    }
+
+    function toggleEditAltEmail() {
+      const issue = document.getElementById('e_issue').value;
+      const show = issue === 'استبدال البريد البديل';
+      document.getElementById('e_alt_email_wrap').classList.toggle('hidden', !show);
+      const emailEl = document.getElementById('e_alt_email');
+      emailEl.required = show;
+      if (!show) emailEl.value = '';
+    }
+
+    function openEditComplaintModal(id) {
+      const c = allComplaints.find(item => item.id === id);
+      if (!c) return;
+      editingComplaintId = id;
+      const meta = parseComplaintMeta(c.issue_description);
+
+      document.getElementById('e_ticket_badge').textContent = `رقم الشكوى: ${c.ticket_code}`;
+      document.getElementById('e_name').value = c.student_name || '';
+      document.getElementById('e_nid').value = c.national_id || '';
+      document.getElementById('e_code').value = c.student_code || '';
+      document.getElementById('e_whatsapp').value = c.whatsapp || '';
+      document.getElementById('e_extra_phone').value = meta.extraPhone || '';
+      document.getElementById('e_grade').value = c.grade || 'الثالث الثانوي';
+      document.getElementById('e_section').value = c.section || 'عربي';
+      document.getElementById('e_track').value = c.track || '';
+      document.getElementById('e_lang').value = c.second_language || 'فرنسي';
+      document.getElementById('e_service').value = c.service_type || 'الاستمارة الإلكترونية';
+      document.getElementById('e_formOnlyWrap').classList.toggle('hidden', c.service_type !== 'الاستمارة الإلكترونية');
+      populateEditIssues(c.service_type || 'الاستمارة الإلكترونية', c.issue_type || '');
+      document.getElementById('e_alt_email').value = meta.altEmail || '';
+      document.getElementById('e_address').value = c.current_address || '';
+      document.getElementById('e_police').value = c.police_station || '';
+      document.getElementById('e_job').value = c.guardian_job || '';
+      document.getElementById('e_desc').value = meta.cleanDesc || '';
+      document.getElementById('editErrorBox').classList.add('hidden');
+      document.getElementById('editComplaintModal').classList.remove('hidden');
+    }
+
+    function closeEditComplaintModal() {
+      document.getElementById('editComplaintModal').classList.add('hidden');
+      editingComplaintId = null;
+    }
+
+    document.getElementById('editComplaintForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!editingComplaintId) return;
+      const errBox = document.getElementById('editErrorBox');
+      errBox.classList.add('hidden');
+
+      const national_id = normalizeImportDigits(document.getElementById('e_nid').value);
+      if (!/^\d{14}$/.test(national_id)) {
+        errBox.textContent = 'الرقم القومي يجب أن يتكون من 14 رقماً صحيحاً.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const service_type = document.getElementById('e_service').value;
+      const isForm = service_type === 'الاستمارة الإلكترونية';
+      const issue_type = document.getElementById('e_issue').value;
+      const extraPhone = normalizeImportDigits(document.getElementById('e_extra_phone').value);
+      const altEmail = issue_type === 'استبدال البريد البديل' ? document.getElementById('e_alt_email').value.trim() : '';
+      const rawDesc = document.getElementById('e_desc').value.trim();
+
+      const metaLines = [];
+      if (extraPhone) metaLines.push(`رقم هاتف إضافي: ${extraPhone}`);
+      if (altEmail) metaLines.push(`البريد البديل: ${altEmail}`);
+      const issue_description = metaLines.length ? `${metaLines.join('\n')}\n---\n${rawDesc}` : rawDesc;
+
+      const updatedFields = {
+        student_name: document.getElementById('e_name').value.trim(),
+        national_id,
+        student_code: normalizeImportDigits(document.getElementById('e_code').value),
+        whatsapp: normalizeImportDigits(document.getElementById('e_whatsapp').value),
+        grade: document.getElementById('e_grade').value,
+        section: document.getElementById('e_section').value,
+        track: document.getElementById('e_track').value || null,
+        second_language: document.getElementById('e_lang').value,
+        service_type,
+        issue_type,
+        current_address: isForm ? (document.getElementById('e_address').value.trim() || null) : null,
+        police_station: isForm ? (document.getElementById('e_police').value.trim() || null) : null,
+        guardian_job: isForm ? (document.getElementById('e_job').value.trim() || null) : null,
+        issue_description
+      };
+
+      const btn = document.getElementById('saveEditComplaintBtn');
+      btn.disabled = true;
+      btn.textContent = 'جارٍ الحفظ...';
+      try {
+        if (sb) {
+          const { error } = await sb.from('complaints').update(updatedFields).eq('id', editingComplaintId);
+          if (error) throw new Error(error.message);
+        } else {
+          const idx = allComplaints.findIndex(item => item.id === editingComplaintId);
+          if (idx > -1) {
+            allComplaints[idx] = { ...allComplaints[idx], ...updatedFields };
+            localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(allComplaints));
+          }
+        }
+        closeEditComplaintModal();
+        await loadComplaints();
+        showToast('تم تعديل بيانات الشكوى بنجاح ✓');
+      } catch (err) {
+        errBox.textContent = 'تعذر حفظ التعديلات: ' + (err.message || 'خطأ غير متوقع');
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'حفظ التعديلات';
+      }
+    });
+
+    async function deleteComplaint(id) {
+      const c = allComplaints.find(item => item.id === id);
+      if (!c) return;
+      const ok = confirm(`هل أنت متأكد من حذف شكوى الطالب "${c.student_name}" (${c.ticket_code}) نهائياً؟\nسيتم حذف السجل وصوره المرفقة ولا يمكن التراجع.`);
+      if (!ok) return;
+
+      try {
+        if (sb) {
+          const paths = [c.id_card_path, c.photo_4x6_path, c.error_screenshot_path]
+            .filter(p => p && p !== 'manual_entry' && !p.startsWith('data:'));
+          if (paths.length) {
+            await sb.storage.from(window.APP_CONFIG.STORAGE_BUCKET).remove(paths);
+          }
+          const { error } = await sb.from('complaints').delete().eq('id', id);
+          if (error) throw new Error(error.message);
+        } else {
+          allComplaints = allComplaints.filter(item => item.id !== id);
+          localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(allComplaints));
+        }
+        await loadComplaints();
+        showToast(`تم حذف شكوى الطالب ${c.student_name} بنجاح`);
+      } catch (err) {
+        showToast('تعذر حذف الشكوى: ' + (err.message || 'خطأ غير متوقع'));
+      }
     }
 
     async function resolveAttachmentUrl(path) {
