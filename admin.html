@@ -20,6 +20,29 @@
     .nav-btn:not(.active) { color: #CBD5E1; }
     .nav-btn:not(.active):hover { background: rgba(255,255,255,0.08); color: #FFFFFF; }
     .brand-preview { background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%); }
+    .mode-switch-btn.active-mode { background-color: #0F766E; color: #FFFFFF; font-weight: 800; }
+    .mob-nav-btn.active { color: #0F766E; font-weight: 800; background-color: #F0FDFA; }
+    #mobileTopBar, #mobileBottomNav { display: none; }
+
+    body.mode-mobile #desktopSidebar { display: none !important; }
+    body.mode-mobile #mobileTopBar { display: flex !important; }
+    body.mode-mobile #mobileBottomNav { display: grid !important; }
+    body.mode-mobile #appShell { flex-direction: column !important; padding-bottom: 76px !important; }
+    body.mode-mobile #appShell > main { padding: 14px !important; max-width: 540px !important; width: 100% !important; margin: 0 auto !important; }
+    body.mode-mobile #view-dashboard > div.grid.xl\:grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+    body.mode-mobile #view-dashboard > div.grid.lg\:grid-cols-12,
+    body.mode-mobile #view-complaints > div.grid,
+    body.mode-mobile #manualForm,
+    body.mode-mobile #m_formOnlyFields,
+    body.mode-mobile #reportControlsCard .grid,
+    body.mode-mobile #settingsForm .grid,
+    body.mode-mobile #d_infoGrid,
+    body.mode-mobile #d_attachments { grid-template-columns: 1fr !important; }
+    body.mode-mobile #view-dashboard .lg\:col-span-7,
+    body.mode-mobile #view-dashboard .lg\:col-span-5,
+    body.mode-mobile #view-complaints .lg\:col-span-2,
+    body.mode-mobile #manualForm .md\:col-span-2,
+    body.mode-mobile #d_infoGrid .sm\:col-span-2 { grid-column: span 1 / span 1 !important; }
     @media print {
       @page { size: A4 portrait; margin: 12mm; }
       body { background: #FFFFFF !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -78,12 +101,31 @@
   <!-- App Shell -->
   <div id="appShell" class="hidden min-h-screen flex">
 
-    <!-- Right Sidebar -->
-    <aside class="sidebar no-print w-64 shrink-0 text-white flex flex-col justify-between p-4 sticky top-0 h-screen">
+    <!-- Mobile Top Bar (visible in Mobile Mode) -->
+    <header id="mobileTopBar" class="no-print sticky top-0 z-40 bg-slate-900 text-white px-3.5 py-2.5 items-center justify-between gap-2 shadow-md">
+      <div class="min-w-0">
+        <div id="mobSchoolName" class="text-xs font-extrabold truncate">لوحة الدعم الفني</div>
+        <div class="text-[10px] text-emerald-400">مزامنة لحظية</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center bg-slate-800 p-0.5 rounded-lg border border-slate-700">
+          <button type="button" data-device-mode="desktop" onclick="setDeviceMode('desktop', true)" class="mode-switch-btn px-2 py-1 rounded-md text-[11px] font-bold text-slate-300 transition">🖥️ كمبيوتر</button>
+          <button type="button" data-device-mode="mobile" onclick="setDeviceMode('mobile', true)" class="mode-switch-btn px-2 py-1 rounded-md text-[11px] font-bold text-slate-300 transition">📱 موبايل</button>
+        </div>
+        <button type="button" onclick="logoutAdmin()" class="px-2 py-1 rounded-lg bg-rose-900/70 text-[11px] font-bold text-rose-100">خروج</button>
+      </div>
+    </header>
+
+    <!-- Right Sidebar (Desktop Mode) -->
+    <aside id="desktopSidebar" class="sidebar no-print w-64 shrink-0 text-white flex flex-col justify-between p-4 sticky top-0 h-screen">
       <div>
-        <div class="px-2 py-3 mb-5 border-b border-slate-800">
+        <div class="px-2 py-3 mb-3 border-b border-slate-800">
           <div id="sidebarSchoolName" class="text-base font-extrabold text-white leading-snug">منظومة متابعة الاستمارة</div>
           <div id="sidebarEduAdmin" class="text-xs text-teal-400 mt-0.5">والبريد المدرسي الموحد</div>
+        </div>
+        <div class="grid grid-cols-2 gap-1 bg-slate-800/90 p-1 rounded-xl border border-slate-700 mb-4">
+          <button type="button" data-device-mode="desktop" onclick="setDeviceMode('desktop', true)" class="mode-switch-btn py-1.5 rounded-lg text-xs font-bold text-slate-300 transition">🖥️ كمبيوتر</button>
+          <button type="button" data-device-mode="mobile" onclick="setDeviceMode('mobile', true)" class="mode-switch-btn py-1.5 rounded-lg text-xs font-bold text-slate-300 transition">📱 موبايل</button>
         </div>
         <nav class="space-y-1.5">
           <button type="button" onclick="showView('dashboard')" data-nav="dashboard" class="nav-btn active w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition">لوحة التحكم والإحصائيات</button>
@@ -631,6 +673,15 @@
         </div>
       </section>
     </main>
+
+    <!-- Mobile Bottom Navigation (visible in Mobile Mode) -->
+    <nav id="mobileBottomNav" class="no-print fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 grid-cols-5 text-center shadow-lg">
+      <button type="button" onclick="showView('dashboard')" data-nav="dashboard" class="mob-nav-btn active py-2.5 text-[11px] font-bold text-slate-600">الرئيسية</button>
+      <button type="button" onclick="showView('complaints')" data-nav="complaints" class="mob-nav-btn py-2.5 text-[11px] font-bold text-slate-600">السجل</button>
+      <button type="button" onclick="showView('new')" data-nav="new" class="mob-nav-btn py-2.5 text-[11px] font-bold text-slate-600">إضافة</button>
+      <button type="button" onclick="showView('reports')" data-nav="reports" class="mob-nav-btn py-2.5 text-[11px] font-bold text-slate-600">التقارير</button>
+      <button type="button" onclick="showView('settings')" data-nav="settings" class="mob-nav-btn py-2.5 text-[11px] font-bold text-slate-600">الإعدادات</button>
+    </nav>
   </div>
 
   <!-- Double-Confirmation Reset Modal -->
@@ -1113,6 +1164,8 @@
       document.getElementById('s_school_name').value = currentSettings.school_name || '';
       document.getElementById('s_education_admin').value = currentSettings.education_admin || '';
       document.getElementById('sidebarSchoolName').textContent = currentSettings.school_name || 'منظومة متابعة الاستمارة';
+      const mobName = document.getElementById('mobSchoolName');
+      if (mobName) mobName.textContent = currentSettings.school_name || 'لوحة الدعم الفني';
       document.getElementById('sidebarEduAdmin').textContent = currentSettings.education_admin || 'والبريد المدرسي الموحد';
       updateLogoPreviewsUI();
       updateSettingsPreview();
@@ -2022,6 +2075,21 @@
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     }
 
+    function setDeviceMode(mode, save = false) {
+      document.body.classList.remove('mode-desktop', 'mode-mobile');
+      document.body.classList.add(mode === 'mobile' ? 'mode-mobile' : 'mode-desktop');
+      document.querySelectorAll('[data-device-mode]').forEach(btn => {
+        btn.classList.toggle('active-mode', btn.dataset.deviceMode === mode);
+      });
+      if (save) localStorage.setItem('school_ui_device_mode', mode);
+      setTimeout(() => {
+        if (gradeChartInstance) gradeChartInstance.resize();
+        if (serviceChartInstance) serviceChartInstance.resize();
+      }, 150);
+    }
+
+    const savedAdminMode = localStorage.getItem('school_ui_device_mode');
+    setDeviceMode(savedAdminMode || (window.innerWidth < 900 ? 'mobile' : 'desktop'), false);
     populateManualIssues();
   </script>
 </body>

@@ -19,6 +19,14 @@
     .segmented-btn.active { background-color: #0F766E; color: #FFFFFF; border-color: #0F766E; }
     .segmented-btn.active-arabic { background-color: #16A34A; color: #FFFFFF; border-color: #15803D; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25); }
     .segmented-btn.active-lang { background-color: #FACC15; color: #0F172A; border-color: #CA8A04; box-shadow: 0 2px 6px rgba(234, 179, 8, 0.30); }
+    .mode-switch-btn.active-mode { background-color: #FFFFFF; color: #0F172A; font-weight: 800; box-shadow: 0 1px 3px rgba(0,0,0,0.18); }
+    body.mode-mobile main { max-width: 520px !important; padding-left: 12px !important; padding-right: 12px !important; padding-top: 16px !important; }
+    body.mode-mobile main > div.grid { grid-template-columns: 1fr !important; }
+    body.mode-mobile #submitSection, body.mode-mobile #lookupSection { grid-column: span 1 / span 1 !important; }
+    body.mode-mobile #studentComplaintForm .grid.md\:grid-cols-2 { grid-template-columns: 1fr !important; }
+    body.mode-mobile #studentComplaintForm .md\:col-span-2 { grid-column: span 1 / span 1 !important; }
+    body.mode-mobile header .max-w-7xl { max-width: 520px !important; flex-direction: column !important; align-items: stretch !important; }
+    body.mode-desktop #submitSection, body.mode-desktop #lookupSection { display: block !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -42,10 +50,14 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <div class="flex items-center gap-1 bg-slate-950/35 p-1 rounded-xl border border-white/20" title="تبديل عرض الواجهة">
+          <button type="button" data-device-mode="desktop" onclick="setDeviceMode('desktop', true)" class="mode-switch-btn px-2.5 py-1 rounded-lg text-xs font-bold text-teal-100 transition">🖥️ كمبيوتر</button>
+          <button type="button" data-device-mode="mobile" onclick="setDeviceMode('mobile', true)" class="mode-switch-btn px-2.5 py-1 rounded-lg text-xs font-bold text-teal-100 transition">📱 موبايل</button>
+        </div>
         <div class="flex items-center gap-2 bg-white/10 p-1 rounded-xl border border-white/15">
-          <button type="button" id="tabSubmitBtn" onclick="switchMobileView('submit')" class="px-4 py-1.5 rounded-lg text-sm font-bold bg-teal-600 text-white transition">تقديم شكوى جديدة</button>
-          <button type="button" id="tabLookupBtn" onclick="switchMobileView('lookup')" class="px-4 py-1.5 rounded-lg text-sm font-semibold text-teal-100 hover:bg-white/10 transition">الاستعلام عن شكوى</button>
+          <button type="button" id="tabSubmitBtn" onclick="switchMobileView('submit')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-teal-600 text-white transition">تقديم شكوى جديدة</button>
+          <button type="button" id="tabLookupBtn" onclick="switchMobileView('lookup')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-teal-100 hover:bg-white/10 transition">الاستعلام عن شكوى</button>
         </div>
         <img id="brandLeftLogo" class="hidden h-14 w-14 rounded-xl bg-white/95 p-1 object-contain shadow-sm shrink-0" alt="الشعار الثانوي" />
       </div>
@@ -746,7 +758,33 @@
       }
     }
 
+    let activeMobileTab = 'submit';
+
+    function setDeviceMode(mode, save = false) {
+      document.body.classList.remove('mode-desktop', 'mode-mobile');
+      document.body.classList.add(mode === 'mobile' ? 'mode-mobile' : 'mode-desktop');
+      document.querySelectorAll('[data-device-mode]').forEach(btn => {
+        btn.classList.toggle('active-mode', btn.dataset.deviceMode === mode);
+      });
+      if (save) localStorage.setItem('school_ui_device_mode', mode);
+      applyMobileTabVisibility();
+    }
+
+    function applyMobileTabVisibility() {
+      const isMobile = document.body.classList.contains('mode-mobile');
+      const submitSec = document.getElementById('submitSection');
+      const lookupSec = document.getElementById('lookupSection');
+      if (isMobile) {
+        submitSec.classList.toggle('hidden', activeMobileTab !== 'submit');
+        lookupSec.classList.toggle('hidden', activeMobileTab !== 'lookup');
+      } else {
+        submitSec.classList.remove('hidden');
+        lookupSec.classList.remove('hidden');
+      }
+    }
+
     function switchMobileView(tab) {
+      activeMobileTab = tab;
       const submitBtn = document.getElementById('tabSubmitBtn');
       const lookupBtn = document.getElementById('tabLookupBtn');
       const submitSec = document.getElementById('submitSection');
@@ -754,15 +792,21 @@
       if (tab === 'lookup') {
         lookupBtn.classList.add('bg-teal-600', 'text-white');
         submitBtn.classList.remove('bg-teal-600', 'text-white');
-        lookupSec.scrollIntoView({ behavior: 'smooth' });
       } else {
         submitBtn.classList.add('bg-teal-600', 'text-white');
         lookupBtn.classList.remove('bg-teal-600', 'text-white');
-        submitSec.scrollIntoView({ behavior: 'smooth' });
+      }
+      applyMobileTabVisibility();
+      if (!document.body.classList.contains('mode-mobile')) {
+        (tab === 'lookup' ? lookupSec : submitSec).scrollIntoView({ behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
 
     // Init
+    const savedMode = localStorage.getItem('school_ui_device_mode');
+    setDeviceMode(savedMode || (window.innerWidth < 900 ? 'mobile' : 'desktop'), false);
     populateIssueOptions('الاستمارة الإلكترونية');
     handleConditionalFields();
     loadSchoolBranding();
