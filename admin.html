@@ -122,6 +122,7 @@
             <a href="https://moe-register.emis.gov.eg/login" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-xs font-extrabold text-white shadow-sm transition">الاستمارة الإلكترونية ↗</a>
             <button type="button" onclick="loadComplaints()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">تحديث البيانات</button>
             <button type="button" onclick="showView('reports')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-xs font-bold text-white">تقرير للطباعة</button>
+            <button type="button" onclick="openImportExcelModal()" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-xs font-bold text-white shadow-sm transition">استيراد من Excel ⬆</button>
             <button type="button" onclick="exportToExcel()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-xs font-bold text-white">تصدير Excel</button>
           </div>
         </div>
@@ -669,6 +670,71 @@
         <button type="button" id="executeResetBtn" disabled onclick="executeArchiveAndReset()"
           class="px-5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-extrabold transition">
           تنفيذ التحميل والتصفير الآن
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Excel Import & Duplicate Review Modal -->
+  <div id="importExcelModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl my-8 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-800">استيراد البيانات من Excel مع مراجعة التكرار</h3>
+          <p class="text-xs text-slate-500 mt-0.5">يفحص النظام كل سجل تلقائياً: البيانات الموجودة مسبقاً يتم تجاهلها، والجديدة فقط تُحفظ في قاعدة البيانات.</p>
+        </div>
+        <button type="button" onclick="closeImportExcelModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+
+      <div class="bg-sky-50/70 border-2 border-dashed border-sky-300 rounded-xl p-4 text-center space-y-2">
+        <input type="file" id="excelImportInput" accept=".xlsx,.xls,.csv" onchange="handleExcelImportFile(this)"
+          class="block w-full text-xs text-slate-700 file:ml-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-sky-700 file:text-white file:font-bold cursor-pointer" />
+        <p class="text-[11px] text-slate-500">يدعم ملفات Excel المُصدَّرة من النظام أو أي ملف يحتوي على أعمدة (اسم الطالب، الرقم القومي، الصف الدراسي، القسم، الواتساب...)</p>
+      </div>
+
+      <div id="importReviewSection" class="hidden space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+            <div class="text-[11px] font-bold text-slate-500">إجمالي الصفوف</div>
+            <div id="impTotalCount" class="text-xl font-extrabold text-slate-800">0</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+            <div class="text-[11px] font-bold text-emerald-700">جديد (سيُحفظ)</div>
+            <div id="impNewCount" class="text-xl font-extrabold text-emerald-700">0</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+            <div class="text-[11px] font-bold text-amber-800">موجود مسبقاً (يُلغى)</div>
+            <div id="impDupCount" class="text-xl font-extrabold text-amber-700">0</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+            <div class="text-[11px] font-bold text-rose-700">ناقص / غير صالح</div>
+            <div id="impInvalidCount" class="text-xl font-extrabold text-rose-700">0</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-64 border border-slate-200 rounded-xl">
+          <table class="w-full text-xs text-right">
+            <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0">
+              <tr>
+                <th class="py-2 px-2.5">الطالب</th>
+                <th class="py-2 px-2.5">الرقم القومي</th>
+                <th class="py-2 px-2.5">الصف / القسم</th>
+                <th class="py-2 px-2.5">الخدمة</th>
+                <th class="py-2 px-2.5">قرار المراجعة</th>
+              </tr>
+            </thead>
+            <tbody id="impPreviewBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="importErrorBox" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeImportExcelModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">إغلاق</button>
+        <button type="button" id="confirmImportBtn" disabled onclick="confirmExcelImport()"
+          class="px-6 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-extrabold transition">
+          حفظ السجلات الجديدة فقط
         </button>
       </div>
     </div>
@@ -1705,6 +1771,240 @@
       loadComplaints();
       showView('complaints');
     });
+
+    /* ================= EXCEL IMPORT WITH DUPLICATE REVIEW ================= */
+    let pendingImportRows = [];
+    let pendingImportStats = { total: 0, dup: 0, invalid: 0 };
+
+    function normalizeImportDigits(val) {
+      return String(val ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g, '').trim();
+    }
+
+    function openImportExcelModal() {
+      pendingImportRows = [];
+      pendingImportStats = { total: 0, dup: 0, invalid: 0 };
+      document.getElementById('excelImportInput').value = '';
+      document.getElementById('importReviewSection').classList.add('hidden');
+      document.getElementById('importErrorBox').classList.add('hidden');
+      document.getElementById('confirmImportBtn').disabled = true;
+      document.getElementById('confirmImportBtn').textContent = 'حفظ السجلات الجديدة فقط';
+      document.getElementById('importExcelModal').classList.remove('hidden');
+    }
+
+    function closeImportExcelModal() {
+      document.getElementById('importExcelModal').classList.add('hidden');
+    }
+
+    async function handleExcelImportFile(input) {
+      const file = input.files?.[0];
+      const errBox = document.getElementById('importErrorBox');
+      errBox.classList.add('hidden');
+      if (!file) return;
+
+      try {
+        // Refresh current records first so duplicate check is 100% up-to-date
+        if (sb) {
+          const { data } = await sb.from('complaints').select('*').order('created_at', { ascending: false });
+          if (data) allComplaints = data;
+        }
+
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        const sheetName = wb.SheetNames[0];
+        const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+
+        if (!rawRows.length) {
+          throw new Error('ملف Excel فارغ ولا يحتوي على بيانات.');
+        }
+
+        const existingCodes = new Set(allComplaints.map(c => String(c.ticket_code || '').trim().toUpperCase()));
+        const existingKeys = new Set(allComplaints.map(c =>
+          `${normalizeImportDigits(c.national_id)}|${String(c.service_type || '').trim()}|${String(c.issue_type || '').trim()}`
+        ));
+        const seenInFileCodes = new Set();
+        const seenInFileKeys = new Set();
+
+        const pick = (row, keys) => {
+          for (const k of keys) {
+            if (row[k] !== undefined && String(row[k]).trim() !== '') return String(row[k]).trim();
+          }
+          return '';
+        };
+
+        const previewItems = [];
+        pendingImportRows = [];
+        let dupCount = 0;
+        let invalidCount = 0;
+
+        rawRows.forEach((row, idx) => {
+          const student_name = pick(row, ['اسم الطالب', 'الاسم', 'الاسم رباعي', 'student_name']);
+          const national_id = normalizeImportDigits(pick(row, ['الرقم القومي', 'national_id']));
+          const student_code = normalizeImportDigits(pick(row, ['كود الطالب', 'الكود', 'student_code'])) || '-';
+          const grade = pick(row, ['الصف الدراسي', 'الصف', 'grade']);
+          const rawSection = pick(row, ['القسم', 'section']);
+          const section = rawSection.includes('لغات') ? 'لغات' : 'عربي';
+          const rawTrack = pick(row, ['الشعبة', 'track']);
+          const track = ['أدبي', 'علمي علوم', 'علمي رياضة'].includes(rawTrack) ? rawTrack : null;
+          const rawLang = pick(row, ['اللغة الثانية', 'اللغة 2', 'second_language']);
+          const second_language = rawLang.includes('ألماني') || rawLang.includes('الماني') ? 'ألماني' : 'فرنسي';
+          const rawService = pick(row, ['الخدمة', 'service_type']);
+          const service_type = rawService.includes('البريد') ? 'البريد المدرسي الموحد' : 'الاستمارة الإلكترونية';
+          const issue_type = pick(row, ['نوع المشكلة', 'issue_type']) || (service_type === 'البريد المدرسي الموحد' ? 'مشكلة أخرى في البريد المدرسي الموحد' : 'مشكلة أخرى في الاستمارة الإلكترونية');
+          const rawDesc = pick(row, ['وصف المشكلة', 'issue_description']) || issue_type;
+          const extra_phone = normalizeImportDigits(pick(row, ['رقم هاتف إضافي', 'هاتف إضافي', 'extra_phone']));
+          const alt_email = pick(row, ['البريد البديل', 'alt_email']);
+          const whatsapp = normalizeImportDigits(pick(row, ['الواتساب', 'رقم الواتساب', 'الهاتف', 'whatsapp'])) || '01000000000';
+          const current_address = pick(row, ['العنوان الحالي', 'العنوان', 'current_address']) || null;
+          const police_station = pick(row, ['قسم الشرطة', 'police_station']) || null;
+          const guardian_job = pick(row, ['مهنة ولي الأمر', 'guardian_job']) || null;
+          const rawStatus = pick(row, ['الحالة', 'status']);
+          const status = ['مفتوحة', 'قيد المتابعة', 'تم الحل'].includes(rawStatus) ? rawStatus : 'مفتوحة';
+          const resolution = pick(row, ['الحل المتخذ', 'الحل', 'resolution']);
+          const assigned_to = pick(row, ['المسؤول المتابع', 'assigned_to']) || currentAdminEmail;
+          let ticket_code = pick(row, ['رقم الشكوى', 'ticket_code']).toUpperCase();
+
+          // Validate required fields
+          if (!student_name || !/^\d{14}$/.test(national_id) || !grade) {
+            invalidCount++;
+            previewItems.push({
+              name: student_name || `صف #${idx + 2}`,
+              nid: national_id || '—',
+              gradeSec: `${grade || '—'} / ${section}`,
+              service: service_type,
+              badge: '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">مرفوض (بيانات ناقصة أو رقم قومي غير صحيح)</span>'
+            });
+            return;
+          }
+
+          const compositeKey = `${national_id}|${service_type}|${issue_type}`;
+          const isDup = (ticket_code && (existingCodes.has(ticket_code) || seenInFileCodes.has(ticket_code)))
+            || existingKeys.has(compositeKey)
+            || seenInFileKeys.has(compositeKey);
+
+          if (isDup) {
+            dupCount++;
+            previewItems.push({
+              name: student_name,
+              nid: national_id,
+              gradeSec: `${grade} / ${section}`,
+              service: service_type,
+              badge: '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">موجود مسبقاً — سيتم تجاهله</span>'
+            });
+            return;
+          }
+
+          if (!ticket_code) {
+            do {
+              ticket_code = `ST-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+            } while (existingCodes.has(ticket_code) || seenInFileCodes.has(ticket_code));
+          }
+          seenInFileCodes.add(ticket_code);
+          seenInFileKeys.add(compositeKey);
+
+          const metaLines = [];
+          if (extra_phone && extra_phone !== '-') metaLines.push(`رقم هاتف إضافي: ${extra_phone}`);
+          if (alt_email && alt_email !== '-') metaLines.push(`البريد البديل: ${alt_email}`);
+          const issue_description = (metaLines.length && !rawDesc.includes('\n---\n'))
+            ? `${metaLines.join('\n')}\n---\n${rawDesc}`
+            : rawDesc;
+
+          pendingImportRows.push({
+            ticket_code,
+            student_name,
+            national_id,
+            student_code,
+            grade,
+            section,
+            track,
+            second_language,
+            current_address: current_address === '-' ? null : current_address,
+            police_station: police_station === '-' ? null : police_station,
+            guardian_job: guardian_job === '-' ? null : guardian_job,
+            whatsapp,
+            service_type,
+            issue_type,
+            issue_description,
+            id_card_path: 'manual_entry',
+            photo_4x6_path: null,
+            error_screenshot_path: null,
+            status,
+            resolution,
+            assigned_to,
+            source: 'استيراد Excel'
+          });
+
+          previewItems.push({
+            name: student_name,
+            nid: national_id,
+            gradeSec: `${grade} / ${section}`,
+            service: service_type,
+            badge: '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">جديد — سيُحفظ ✓</span>'
+          });
+        });
+
+        pendingImportStats = { total: rawRows.length, dup: dupCount, invalid: invalidCount };
+        document.getElementById('impTotalCount').textContent = rawRows.length;
+        document.getElementById('impNewCount').textContent = pendingImportRows.length;
+        document.getElementById('impDupCount').textContent = dupCount;
+        document.getElementById('impInvalidCount').textContent = invalidCount;
+
+        document.getElementById('impPreviewBody').innerHTML = previewItems.slice(0, 100).map(it => `
+          <tr>
+            <td class="py-2 px-2.5 font-bold text-slate-800">${it.name}</td>
+            <td class="py-2 px-2.5 font-mono text-slate-600">${it.nid}</td>
+            <td class="py-2 px-2.5 text-slate-600">${it.gradeSec}</td>
+            <td class="py-2 px-2.5 text-slate-600">${it.service}</td>
+            <td class="py-2 px-2.5">${it.badge}</td>
+          </tr>
+        `).join('') + (previewItems.length > 100
+          ? `<tr><td colspan="5" class="py-2 text-center text-slate-400">... يتم عرض أول 100 صف من إجمالي ${previewItems.length} صف</td></tr>`
+          : '');
+
+        document.getElementById('importReviewSection').classList.remove('hidden');
+        const btn = document.getElementById('confirmImportBtn');
+        btn.disabled = pendingImportRows.length === 0;
+        btn.textContent = pendingImportRows.length
+          ? `حفظ ${pendingImportRows.length} سجل جديد فقط`
+          : 'لا توجد سجلات جديدة للحفظ';
+      } catch (err) {
+        errBox.textContent = 'تعذر قراءة الملف: ' + (err.message || 'تأكد أن الملف بصيغة Excel صحيحة');
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    async function confirmExcelImport() {
+      if (!pendingImportRows.length) return;
+      const btn = document.getElementById('confirmImportBtn');
+      const errBox = document.getElementById('importErrorBox');
+      btn.disabled = true;
+      btn.textContent = 'جارٍ حفظ السجلات الجديدة...';
+      errBox.classList.add('hidden');
+
+      try {
+        if (sb) {
+          for (let i = 0; i < pendingImportRows.length; i += 50) {
+            const batch = pendingImportRows.slice(i, i + 50);
+            const { error } = await sb.from('complaints').insert(batch);
+            if (error) throw new Error(error.message);
+          }
+        } else {
+          const stamped = pendingImportRows.map(r => ({ ...r, id: crypto.randomUUID(), created_at: new Date().toISOString() }));
+          allComplaints = [...stamped, ...allComplaints];
+          localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(allComplaints));
+        }
+
+        const savedCount = pendingImportRows.length;
+        const skippedCount = pendingImportStats.dup;
+        closeImportExcelModal();
+        await loadComplaints();
+        showToast(`تم حفظ ${savedCount} سجل جديد بنجاح وتجاهل ${skippedCount} سجل موجود مسبقاً`);
+      } catch (err) {
+        errBox.textContent = 'حدث خطأ أثناء الحفظ: ' + (err.message || 'خطأ غير متوقع');
+        errBox.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = `حفظ ${pendingImportRows.length} سجل جديد فقط`;
+      }
+    }
 
     function exportToExcel(exportAll = false) {
       const source = exportAll ? allComplaints : getFilteredComplaints();
