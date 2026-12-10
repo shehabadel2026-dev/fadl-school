@@ -17,6 +17,8 @@
     .upload-box:hover { border-color: #0F766E; background-color: #F0FDFA; }
     .upload-box.has-file { border-color: #10B981; background-color: #ECFDF5; border-style: solid; }
     .segmented-btn.active { background-color: #0F766E; color: #FFFFFF; border-color: #0F766E; }
+    .segmented-btn.active-arabic { background-color: #16A34A; color: #FFFFFF; border-color: #15803D; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25); }
+    .segmented-btn.active-lang { background-color: #FACC15; color: #0F172A; border-color: #CA8A04; box-shadow: 0 2px 6px rgba(234, 179, 8, 0.30); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -131,14 +133,14 @@
               </div>
 
               <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1.5">القسم <span class="text-rose-500">*</span></label>
+                <label class="block text-sm font-bold text-slate-700 mb-1.5">القسم (اختر بالضغط على الزر) <span class="text-rose-500">*</span></label>
                 <div class="grid grid-cols-2 gap-2">
                   <button type="button" data-group="section" data-value="عربي" onclick="selectSegmented('section','عربي')"
-                    class="segmented-btn active rounded-xl border border-slate-300 py-2.5 text-sm font-bold transition">عربي</button>
+                    class="segmented-btn rounded-xl border-2 border-emerald-200 bg-emerald-50/40 py-2.5 text-sm font-extrabold text-emerald-800 hover:bg-emerald-100/70 transition">عربي</button>
                   <button type="button" data-group="section" data-value="لغات" onclick="selectSegmented('section','لغات')"
-                    class="segmented-btn rounded-xl border border-slate-300 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition">لغات</button>
+                    class="segmented-btn rounded-xl border-2 border-yellow-300 bg-yellow-50/50 py-2.5 text-sm font-extrabold text-amber-900 hover:bg-yellow-100/80 transition">لغات</button>
                 </div>
-                <input type="hidden" id="section" value="عربي" />
+                <input type="hidden" id="section" value="" />
               </div>
 
               <!-- Conditional Track for Secondary -->
@@ -412,12 +414,20 @@
     function selectSegmented(group, value) {
       document.getElementById(group).value = value;
       document.querySelectorAll(`[data-group="${group}"]`).forEach(btn => {
-        if (btn.dataset.value === value) {
-          btn.classList.add('active');
-          btn.classList.remove('text-slate-700', 'hover:bg-slate-50');
+        btn.classList.remove('active', 'active-arabic', 'active-lang');
+        if (group === 'section') {
+          if (btn.dataset.value === value && value === 'عربي') {
+            btn.classList.add('active-arabic');
+          } else if (btn.dataset.value === value && value === 'لغات') {
+            btn.classList.add('active-lang');
+          }
         } else {
-          btn.classList.remove('active');
-          btn.classList.add('text-slate-700', 'hover:bg-slate-50');
+          if (btn.dataset.value === value) {
+            btn.classList.add('active');
+            btn.classList.remove('text-slate-700', 'hover:bg-slate-50');
+          } else {
+            btn.classList.add('text-slate-700', 'hover:bg-slate-50');
+          }
         }
       });
       if (group === 'service_type') {
@@ -569,6 +579,7 @@
       if (!/^01[0125]\d{8}$/.test(whatsapp)) return showError('يرجى إدخال رقم واتساب مصري صحيح (11 رقماً يبدأ بـ 01).');
       if (extra_phone && !/^01[0125]\d{8}$/.test(extra_phone)) return showError('رقم الهاتف الإضافي يجب أن يكون رقماً مصرياً صحيحاً (11 رقماً يبدأ بـ 01).');
       if (!grade) return showError('يرجى اختيار الصف الدراسي.');
+      if (!section) return showError('يرجى الضغط على زر اختيار القسم (عربي أو لغات) — هذا الحقل إجباري.');
       if (SECONDARY_GRADES.includes(grade) && !track) return showError('يرجى اختيار الشعبة (أدبي / علمي علوم / علمي رياضة).');
       if (!second_language) return showError('يرجى اختيار اللغة الثانية (ألماني / فرنسي).');
       if (!issue_type) return showError('يرجى اختيار نوع المشكلة.');
@@ -659,7 +670,7 @@
     });
 
     function resetFormState() {
-      selectSegmented('section', 'عربي');
+      selectSegmented('section', '');
       selectSegmented('service_type', 'الاستمارة الإلكترونية');
       ['id_card', 'photo_4x6', 'error'].forEach(prefix => {
         const box = document.getElementById(`${prefix}_box`);

@@ -1553,7 +1553,7 @@
 
       const meta = parseComplaintMeta(c.issue_description);
       const extraPhoneHtml = meta.extraPhone
-        ? `<div class="sm:col-span-2 flex flex-wrap items-center gap-2"><strong>رقم هاتف إضافي:</strong> <a href="tel:${meta.extraPhone}" class="text-slate-800 font-bold underline font-mono">${meta.extraPhone}</a> <button type="button" onclick="openWhatsAppChat('${meta.extraPhone}', 'web')" class="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">واتساب ويب ↗</button> <button type="button" onclick="openWhatsAppChat('${meta.extraPhone}', 'app')" class="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold transition">تطبيق واتساب ↗</button></div>`
+        ? `<div class="sm:col-span-2 flex flex-wrap items-center gap-2"><strong>رقم هاتف إضافي:</strong> <a href="tel:${meta.extraPhone}" class="text-slate-800 font-bold underline font-mono">${meta.extraPhone}</a> <button type="button" onclick="openWhatsAppChat('${meta.extraPhone}')" class="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">فتح تطبيق الواتساب ↗</button></div>`
         : '';
       const altEmailHtml = meta.altEmail
         ? `<div class="sm:col-span-2 bg-amber-50 p-2.5 rounded-lg border border-amber-200 text-amber-900"><strong>البريد البديل الجديد:</strong> <span class="font-mono font-bold select-all" dir="ltr">${meta.altEmail}</span></div>`
@@ -1568,8 +1568,7 @@
         <div class="sm:col-span-2 flex flex-wrap items-center gap-2">
           <strong>الواتساب:</strong>
           <span class="font-mono font-bold text-slate-800">${c.whatsapp}</span>
-          <button type="button" onclick="openWhatsAppChat('${c.whatsapp}', 'web')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">فتح واتساب ويب ↗</button>
-          <button type="button" onclick="openWhatsAppChat('${c.whatsapp}', 'app')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold transition">تطبيق واتساب ↗</button>
+          <button type="button" onclick="openWhatsAppChat('${c.whatsapp}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">فتح تطبيق الواتساب ↗</button>
         </div>
         ${extraPhoneHtml}
         <div class="sm:col-span-2"><strong>الخدمة والمشكلة:</strong> ${c.service_type} — ${c.issue_type}</div>
@@ -1606,7 +1605,7 @@
       `).join('');
     }
 
-    function openWhatsAppChat(rawPhone, mode) {
+    function openWhatsAppChat(rawPhone) {
       const digits = (rawPhone || '').replace(/\D/g, '');
       if (!digits) return showToast('رقم الهاتف غير صالح');
       const intlPhone = digits.startsWith('20') ? digits : (digits.startsWith('0') ? '2' + digits : '20' + digits);
@@ -1621,10 +1620,7 @@
       }
       lines.push(currentSettings.school_name || 'إدارة الدعم الفني والتحول الرقمي');
       const encoded = encodeURIComponent(lines.join('\n'));
-      const url = mode === 'web'
-        ? `https://web.whatsapp.com/send?phone=${intlPhone}&text=${encoded}`
-        : `https://wa.me/${intlPhone}?text=${encoded}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      window.open(`https://wa.me/${intlPhone}?text=${encoded}`, '_blank', 'noopener,noreferrer');
     }
 
     function applyQuickSolution(text) {
