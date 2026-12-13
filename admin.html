@@ -318,6 +318,7 @@
             <input type="text" id="m_code" required placeholder="كود الطالب *" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
             <input type="text" id="m_whatsapp" required placeholder="رقم الواتساب *" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
             <input type="text" id="m_extra_phone" maxlength="11" placeholder="رقم هاتف إضافي (اختياري)" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            <input type="email" id="m_alt_email" required dir="ltr" placeholder="البريد الإلكتروني البديل *" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono text-left" />
 
             <select id="m_grade" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
               <option value="">الصف الدراسي *</option>
@@ -359,7 +360,7 @@
             </div>
 
             <select id="m_issue" required onchange="toggleManualAltEmail()" class="md:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
-            <input type="email" id="m_alt_email" dir="ltr" placeholder="البريد الإلكتروني البديل الجديد *" class="hidden md:col-span-2 rounded-xl border border-amber-300 bg-amber-50/50 px-3 py-2 text-sm font-mono text-left" />
+
             <textarea id="m_desc" required rows="2" placeholder="وصف المشكلة *" class="md:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
             <textarea id="m_resolution" rows="2" placeholder="الحل المتخذ (إن تم الحل مباشرة)" class="md:col-span-2 rounded-xl border border-emerald-300 bg-emerald-50/40 px-3 py-2 text-sm"></textarea>
 
@@ -877,9 +878,9 @@
           <label class="block text-xs font-bold text-slate-600 mb-1">نوع المشكلة *</label>
           <select id="e_issue" required onchange="toggleEditAltEmail()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
         </div>
-        <div id="e_alt_email_wrap" class="hidden sm:col-span-2">
-          <label class="block text-xs font-bold text-amber-800 mb-1">البريد الإلكتروني البديل الجديد *</label>
-          <input type="email" id="e_alt_email" dir="ltr" class="w-full rounded-xl border border-amber-300 bg-amber-50/50 px-3 py-2 text-sm font-mono text-left" />
+        <div id="e_alt_email_wrap" class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني البديل</label>
+          <input type="email" id="e_alt_email" dir="ltr" placeholder="example@gmail.com" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono text-left" />
         </div>
         <div id="e_formOnlyWrap" class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-teal-50/40 p-3 rounded-xl border border-teal-200">
           <div class="sm:col-span-2">
@@ -1600,12 +1601,7 @@
     }
 
     function toggleManualAltEmail() {
-      const issue = document.getElementById('m_issue').value;
-      const emailEl = document.getElementById('m_alt_email');
-      const show = issue === 'استبدال البريد البديل';
-      emailEl.classList.toggle('hidden', !show);
-      emailEl.required = show;
-      if (!show) emailEl.value = '';
+      // البريد الإلكتروني البديل ظاهر وإجباري دائماً
     }
 
     function toggleManualFormOnlyFields() {
@@ -1794,12 +1790,7 @@
     }
 
     function toggleEditAltEmail() {
-      const issue = document.getElementById('e_issue').value;
-      const show = issue === 'استبدال البريد البديل';
-      document.getElementById('e_alt_email_wrap').classList.toggle('hidden', !show);
-      const emailEl = document.getElementById('e_alt_email');
-      emailEl.required = show;
-      if (!show) emailEl.value = '';
+      // البريد الإلكتروني البديل ظاهر دائماً للتعديل
     }
 
     function openEditComplaintModal(id) {
@@ -1852,7 +1843,7 @@
       const isForm = service_type === 'الاستمارة الإلكترونية';
       const issue_type = document.getElementById('e_issue').value;
       const extraPhone = normalizeImportDigits(document.getElementById('e_extra_phone').value);
-      const altEmail = issue_type === 'استبدال البريد البديل' ? document.getElementById('e_alt_email').value.trim() : '';
+      const altEmail = document.getElementById('e_alt_email').value.trim();
       const rawDesc = document.getElementById('e_desc').value.trim();
 
       const metaLines = [];
@@ -1960,7 +1951,7 @@
         ? `<div class="sm:col-span-2 flex flex-wrap items-center gap-2"><strong>رقم هاتف إضافي:</strong> <a href="tel:${meta.extraPhone}" class="text-slate-800 font-bold underline font-mono">${meta.extraPhone}</a> <button type="button" onclick="openWhatsAppChat('${meta.extraPhone}')" class="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">فتح تطبيق الواتساب ↗</button></div>`
         : '';
       const altEmailHtml = meta.altEmail
-        ? `<div class="sm:col-span-2 bg-amber-50 p-2.5 rounded-lg border border-amber-200 text-amber-900"><strong>البريد البديل الجديد:</strong> <span class="font-mono font-bold select-all" dir="ltr">${meta.altEmail}</span></div>`
+        ? `<div class="sm:col-span-2 bg-amber-50 p-2.5 rounded-lg border border-amber-200 text-amber-900"><strong>البريد الإلكتروني البديل:</strong> <span class="font-mono font-bold select-all" dir="ltr">${meta.altEmail}</span></div>`
         : '';
 
       document.getElementById('d_infoGrid').innerHTML = `
@@ -2111,7 +2102,7 @@
       const isForm = service_type === 'الاستمارة الإلكترونية';
       const mExtraPhone = document.getElementById('m_extra_phone').value.trim();
       const mIssueType = document.getElementById('m_issue').value.trim();
-      const mAltEmail = mIssueType === 'استبدال البريد البديل' ? document.getElementById('m_alt_email').value.trim() : '';
+      const mAltEmail = document.getElementById('m_alt_email').value.trim();
       const mRawDesc = document.getElementById('m_desc').value.trim();
       const mMeta = [];
       if (mExtraPhone) mMeta.push(`رقم هاتف إضافي: ${mExtraPhone}`);

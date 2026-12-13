@@ -119,6 +119,12 @@
               </div>
 
               <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1.5">البريد الإلكتروني البديل <span class="text-rose-500">*</span></label>
+                <input type="email" id="alt_email" required dir="ltr" placeholder="example@gmail.com"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono text-left focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none" />
+              </div>
+
+              <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">الصف الدراسي <span class="text-rose-500">*</span></label>
                 <select id="grade" required onchange="handleConditionalFields()"
                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none">
@@ -200,11 +206,7 @@
                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none"></select>
               </div>
 
-              <div id="altEmailContainer" class="hidden rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
-                <label class="block text-sm font-bold text-amber-900 mb-1.5">البريد الإلكتروني البديل الجديد <span class="text-rose-500">*</span></label>
-                <input type="email" id="alt_email" dir="ltr" placeholder="example@gmail.com"
-                  class="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-sm font-mono text-left focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none" />
-              </div>
+
 
               <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">وصف المشكلة بالتفصيل <span class="text-rose-500">*</span></label>
@@ -414,13 +416,7 @@
     }
 
     function handleIssueTypeChange() {
-      const issue = document.getElementById('issue_type').value;
-      const box = document.getElementById('altEmailContainer');
-      const input = document.getElementById('alt_email');
-      const show = issue === 'استبدال البريد البديل';
-      box.classList.toggle('hidden', !show);
-      input.required = show;
-      if (!show) input.value = '';
+      // البريد الإلكتروني البديل أصبح حقلاً أساسياً وإجبارياً في القسم الأول
     }
 
     function selectSegmented(group, value) {
@@ -574,7 +570,7 @@
       const service_type = document.getElementById('service_type').value;
       const isElectronicForm = service_type === 'الاستمارة الإلكترونية';
       const issue_type = document.getElementById('issue_type').value;
-      const alt_email = issue_type === 'استبدال البريد البديل' ? document.getElementById('alt_email').value.trim() : '';
+      const alt_email = document.getElementById('alt_email').value.trim();
       const raw_description = document.getElementById('issue_description').value.trim();
 
       const current_address = isElectronicForm ? document.getElementById('current_address').value.trim() : null;
@@ -595,7 +591,7 @@
       if (SECONDARY_GRADES.includes(grade) && !track) return showError('يرجى اختيار الشعبة (أدبي / علمي علوم / علمي رياضة).');
       if (!second_language) return showError('يرجى اختيار اللغة الثانية (ألماني / فرنسي).');
       if (!issue_type) return showError('يرجى اختيار نوع المشكلة.');
-      if (issue_type === 'استبدال البريد البديل' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(alt_email)) return showError('يرجى إدخال البريد الإلكتروني البديل الجديد بشكل صحيح.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(alt_email)) return showError('يرجى إدخال البريد الإلكتروني البديل بشكل صحيح (مثال: name@gmail.com).');
       if (!raw_description) return showError('يرجى كتابة وصف المشكلة.');
 
       const metaLines = [];
