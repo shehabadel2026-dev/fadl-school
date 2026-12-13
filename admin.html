@@ -22,6 +22,7 @@
     .brand-preview { background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%); }
     .mode-switch-btn.active-mode { background-color: #0F766E; color: #FFFFFF; font-weight: 800; }
     .mob-nav-btn.active { color: #0F766E; font-weight: 800; background-color: #F0FDFA; }
+    .quick-chip.chip-selected { background-color: #0F766E !important; color: #FFFFFF !important; border-color: #0F766E !important; box-shadow: 0 1px 4px rgba(15, 118, 110, 0.3); }
     #mobileTopBar, #mobileBottomNav { display: none; }
 
     body.mode-mobile #desktopSidebar { display: none !important; }
@@ -212,9 +213,9 @@
             <h3 class="text-sm font-extrabold text-slate-800">أحدث الشكاوى الواردة</h3>
             <button type="button" onclick="showView('complaints')" class="text-xs font-bold text-teal-700 hover:underline">عرض السجل الكامل ←</button>
           </div>
-          <div class="overflow-x-auto">
+          <div class="overflow-auto max-h-72 border border-slate-200 rounded-xl">
             <table class="w-full text-sm text-right">
-              <thead class="text-xs text-slate-500 bg-slate-50 border-b border-slate-200">
+              <thead class="text-xs text-slate-600 bg-slate-50 border-b border-slate-200 sticky top-0 z-10 shadow-sm">
                 <tr>
                   <th class="py-2.5 px-3">رقم الشكوى</th>
                   <th class="py-2.5 px-3">اسم الطالب</th>
@@ -928,18 +929,22 @@
       </div>
 
       <div class="space-y-3 border-t border-slate-200 pt-4">
-        <div class="text-xs font-bold text-slate-700">قوالب حلول سريعة:</div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="applyQuickSolution('تم إعادة تعيين كلمة مرور البريد المدرسي الموحد وإرسالها للطالب على الواتساب.')" class="text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-3 py-1 rounded-full font-bold">إعادة تعيين كلمة المرور</button>
-          <button type="button" onclick="applyQuickSolution('تم تعديل البيانات ومراجعتها مع شئون الطلاب وإتاحة الاستمارة للحفظ والطباعة.')" class="text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-3 py-1 rounded-full font-bold">تعديل البيانات واعتماد الاستمارة</button>
-          <button type="button" onclick="applyQuickSolution('تم معالجة ورفع الصورة الشخصية 4×6 بنجاح واستكمال تسجيل الاستمارة.')" class="text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-3 py-1 rounded-full font-bold">معالجة ورفع الصورة 4×6</button>
-          <button type="button" onclick="applyQuickSolution('تم تفعيل حساب البريد المدرسي الموحد بنجاح وتجربة الدخول.')" class="text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-3 py-1 rounded-full font-bold">تفعيل البريد الموحد</button>
-          <button type="button" onclick="applyQuickSolution('تم عمل الاستمارة الإلكترونية من خلال موقع الوزارة وإرسال الاستمارة على الواتساب لولي الأمر.')" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full font-bold">عمل الاستمارة وإرسالها واتساب</button>
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold text-slate-700">قوالب حلول سريعة <span class="text-[11px] font-normal text-slate-500">(يمكنك اختيار أكثر من إجابة بالضغط عليها)</span>:</div>
+          <button type="button" onclick="clearResolutionText()" class="text-[11px] font-bold text-rose-600 hover:underline">مسح النص</button>
+        </div>
+        <div id="quickSolutionChips" class="flex flex-wrap gap-2">
+          <button type="button" data-quick-idx="0" onclick="toggleQuickSolution(0)" class="quick-chip text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-3 py-1.5 rounded-full font-bold transition">إعادة تعيين كلمة المرور</button>
+          <button type="button" data-quick-idx="1" onclick="toggleQuickSolution(1)" class="quick-chip text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-3 py-1.5 rounded-full font-bold transition">تعديل البيانات واعتماد الاستمارة</button>
+          <button type="button" data-quick-idx="2" onclick="toggleQuickSolution(2)" class="quick-chip text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-3 py-1.5 rounded-full font-bold transition">معالجة ورفع الصورة 4×6</button>
+          <button type="button" data-quick-idx="3" onclick="toggleQuickSolution(3)" class="quick-chip text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-3 py-1.5 rounded-full font-bold transition">تفعيل البريد الموحد</button>
+          <button type="button" data-quick-idx="4" onclick="toggleQuickSolution(4)" class="quick-chip text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-full font-bold transition">عمل الاستمارة وإرسالها واتساب</button>
+          <button type="button" data-quick-idx="5" onclick="toggleQuickSolution(5)" class="quick-chip text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-full font-bold transition">مطلوب استكمال بيانات الاستمارة</button>
         </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">الإجراء والحل المتخذ (يظهر للطالب عند الاستعلام)</label>
-          <textarea id="d_resolution" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"></textarea>
+          <textarea id="d_resolution" rows="5" oninput="syncQuickChipStates()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"></textarea>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1702,7 +1707,7 @@
 
     function renderLatestTable() {
       const tbody = document.getElementById('latestTableBody');
-      const rows = allComplaints.slice(0, 5);
+      const rows = allComplaints.slice(0, 30);
       if (!rows.length) {
         tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">لا توجد شكاوى مسجلة بعد</td></tr>';
         return;
@@ -1940,6 +1945,7 @@
       document.getElementById('d_ticket_code').textContent = c.ticket_code;
       document.getElementById('d_student_name').textContent = c.student_name;
       document.getElementById('d_resolution').value = c.resolution || '';
+      syncQuickChipStates();
       document.getElementById('d_status').value = c.status;
       document.getElementById('d_assigned').value = c.assigned_to || currentAdminEmail;
 
@@ -2021,9 +2027,53 @@
       window.open(`https://wa.me/${intlPhone}?text=${encoded}`, '_blank', 'noopener,noreferrer');
     }
 
-    function applyQuickSolution(text) {
-      document.getElementById('d_resolution').value = text;
-      document.getElementById('d_status').value = 'تم الحل';
+    const QUICK_SOLUTIONS = [
+      { text: 'تم إعادة تعيين كلمة مرور البريد المدرسي الموحد وإرسالها للطالب على الواتساب.', status: 'تم الحل' },
+      { text: 'تم تعديل البيانات ومراجعتها مع شئون الطلاب وإتاحة الاستمارة للحفظ والطباعة.', status: 'تم الحل' },
+      { text: 'تم معالجة ورفع الصورة الشخصية 4×6 بنجاح واستكمال تسجيل الاستمارة.', status: 'تم الحل' },
+      { text: 'تم تفعيل حساب البريد المدرسي الموحد بنجاح وتجربة الدخول.', status: 'تم الحل' },
+      { text: 'تم عمل الاستمارة الإلكترونية من خلال موقع الوزارة وإرسال الاستمارة على الواتساب لولي الأمر.', status: 'تم الحل' },
+      {
+        text: 'مطلوب:\n- صورة الطالب\n- عنوان السكن\n- قسم الشرطة التابع للسكن\n- رقمين تليفون\n- مهنة الأب\n- الشعبة\n- اللغة الثانية\n- سيتم عمل الاستمارة وإرسالها لكم',
+        status: 'قيد المتابعة'
+      }
+    ];
+
+    function syncQuickChipStates() {
+      const currentVal = document.getElementById('d_resolution')?.value || '';
+      document.querySelectorAll('#quickSolutionChips .quick-chip').forEach(btn => {
+        const idx = Number(btn.dataset.quickIdx);
+        const item = QUICK_SOLUTIONS[idx];
+        const isSelected = Boolean(item && currentVal.includes(item.text));
+        btn.classList.toggle('chip-selected', isSelected);
+      });
+    }
+
+    function toggleQuickSolution(idx) {
+      const item = QUICK_SOLUTIONS[idx];
+      if (!item) return;
+      const area = document.getElementById('d_resolution');
+      let current = area.value.trim();
+
+      if (current.includes(item.text)) {
+        // Remove this template cleanly if clicked again
+        current = current.replace(item.text, '').replace(/\n{3,}/g, '\n\n').trim();
+        area.value = current;
+      } else {
+        area.value = current ? `${current}\n${item.text}` : item.text;
+        const statusEl = document.getElementById('d_status');
+        if (item.status === 'قيد المتابعة') {
+          statusEl.value = 'قيد المتابعة';
+        } else if (!area.value.includes(QUICK_SOLUTIONS[5].text)) {
+          statusEl.value = 'تم الحل';
+        }
+      }
+      syncQuickChipStates();
+    }
+
+    function clearResolutionText() {
+      document.getElementById('d_resolution').value = '';
+      syncQuickChipStates();
     }
 
     function closeDetailModal() {
