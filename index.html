@@ -69,6 +69,14 @@
     <strong>وضع المعاينة المحلي:</strong> لم يتم ربط بيانات Supabase في ملف <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">config.js</code> بعد — يتم الحفظ مؤقتاً على هذا المتصفح للتجربة.
   </div>
 
+  <!-- Urgent School Announcement Banner (Controlled from Admin Settings) -->
+  <div id="urgentAnnouncementBanner" class="hidden bg-gradient-to-l from-amber-500 via-amber-400 to-yellow-400 text-slate-950 border-b border-amber-600/30 py-2.5 px-4 text-center shadow-sm">
+    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold">
+      <span>📢 تنبيه هام:</span>
+      <span id="urgentAnnouncementText"></span>
+    </div>
+  </div>
+
   <!-- Main Content -->
   <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-7 flex-1">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -81,6 +89,13 @@
             <p class="text-sm text-slate-500 mt-0.5">يرجى إدخال البيانات بدقة كما في شهادة الميلاد أو البطاقة الشخصية</p>
           </div>
           <span class="text-xs font-bold bg-teal-50 text-teal-700 px-3 py-1.5 rounded-full border border-teal-200">الحقول بعلامة * إجبارية</span>
+        </div>
+
+        <div id="submissionsClosedNotice" class="hidden rounded-2xl border-2 border-amber-200 bg-amber-50/70 p-6 text-center space-y-3 my-4">
+          <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto text-2xl">⏸️</div>
+          <h3 class="text-lg font-extrabold text-amber-950">استقبال الشكاوى الجديدة متوقف مؤقتاً</h3>
+          <p id="submissionsClosedMsg" class="text-sm text-amber-900 leading-relaxed max-w-md mx-auto">تم إغلاق استقبال الشكاوى الجديدة مؤقتاً، ويمكنكم الاستمرار في الاستعلام عن الشكاوى السابقة.</p>
+          <button type="button" onclick="switchMobileView('lookup')" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">الانتقال إلى الاستعلام عن شكوى سابقة</button>
         </div>
 
         <form id="studentComplaintForm" class="space-y-6" novalidate>
@@ -475,6 +490,28 @@
         leftLogo.classList.remove('hidden');
       } else {
         leftLogo.classList.add('hidden');
+      }
+
+      // Urgent Announcement Banner
+      const annBanner = document.getElementById('urgentAnnouncementBanner');
+      const annText = document.getElementById('urgentAnnouncementText');
+      if (annBanner && annText) {
+        const hasAnn = Boolean(settings.announcement_active && (settings.announcement_text || '').trim());
+        annText.textContent = (settings.announcement_text || '').trim();
+        annBanner.classList.toggle('hidden', !hasAnn);
+      }
+
+      // Open / Close New Submissions Toggle
+      const formEl = document.getElementById('studentComplaintForm');
+      const closedBox = document.getElementById('submissionsClosedNotice');
+      const closedMsg = document.getElementById('submissionsClosedMsg');
+      if (formEl && closedBox) {
+        const isClosed = settings.submissions_open === false;
+        formEl.classList.toggle('hidden', isClosed);
+        closedBox.classList.toggle('hidden', !isClosed);
+        if (closedMsg && settings.closed_message) {
+          closedMsg.textContent = settings.closed_message;
+        }
       }
     }
 
