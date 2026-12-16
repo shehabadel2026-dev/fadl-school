@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="./config.js"></script>
   <style>
     body { font-family: 'Cairo', sans-serif; background-color: #F8FAFC; color: #0F172A; }
@@ -77,6 +78,14 @@
     </div>
   </div>
 
+  <!-- Live Deadline Countdown Banner (Controlled from Admin Settings) -->
+  <div id="deadlineCountdownBanner" class="hidden bg-slate-900 text-white border-b border-teal-500/40 py-2 px-4 text-center shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm font-bold">
+      <span class="text-teal-300">⏳ متبقي على آخر موعد للاستمارة:</span>
+      <div id="deadlineCountdownClock" class="flex items-center gap-1.5 font-mono text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
   <!-- Main Content -->
   <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-7 flex-1">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -98,6 +107,52 @@
           <button type="button" onclick="switchMobileView('lookup')" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">الانتقال إلى الاستعلام عن شكوى سابقة</button>
         </div>
 
+        <!-- Instant FAQ Solutions Accordion -->
+        <div class="mb-6 rounded-2xl border border-teal-200/80 bg-gradient-to-l from-teal-50/70 to-slate-50/70 p-4">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="text-sm font-extrabold text-teal-900 flex items-center gap-1.5">💡 حلول سريعة لأشهر المشكلات قبل تقديم شكوى</h3>
+            <span class="text-[11px] font-bold text-teal-700 bg-white px-2.5 py-0.5 rounded-full border border-teal-200">اضغط على السؤال</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <details class="group bg-white rounded-xl border border-slate-200/90 px-3.5 py-2.5">
+              <summary class="font-extrabold text-slate-800 cursor-pointer list-none flex items-center justify-between gap-2">
+                <span>1. ما هي شروط الصورة الشخصية 4×6 للاستمارة الإلكترونية؟</span>
+                <span class="text-teal-700 group-open:rotate-180 transition-transform">▾</span>
+              </summary>
+              <p class="text-slate-600 mt-2 leading-relaxed border-t border-slate-100 pt-2">
+                يجب أن تكون صورة حديثة وواضحة للوجه بالكامل بخلفية بيضاء سادة (بدون فلاتر أو صور سيلفي مائلة)، وسيقوم النظام تلقائياً بضبط مقاسها الرسمي للوزارة (250×300 بكسل).
+              </p>
+            </details>
+            <details class="group bg-white rounded-xl border border-slate-200/90 px-3.5 py-2.5">
+              <summary class="font-extrabold text-slate-800 cursor-pointer list-none flex items-center justify-between gap-2">
+                <span>2. نسيت كلمة مرور البريد المدرسي الموحد (Office 365)، ماذا أفعل؟</span>
+                <span class="text-teal-700 group-open:rotate-180 transition-transform">▾</span>
+              </summary>
+              <p class="text-slate-600 mt-2 leading-relaxed border-t border-slate-100 pt-2">
+                اختر خدمة «البريد المدرسي الموحد» ← «نسيان أو إعادة تعيين كلمة المرور»، وأدخل بريدك البديل الصحيح ورقم الواتساب ليقوم الدعم الفني بإعادة التعيين وإرسالها لك.
+              </p>
+            </details>
+            <details class="group bg-white rounded-xl border border-slate-200/90 px-3.5 py-2.5">
+              <summary class="font-extrabold text-slate-800 cursor-pointer list-none flex items-center justify-between gap-2">
+                <span>3. ظهرت رسالة «الحساب غير مستهدف» عند فتح الاستمارة، ما السبب؟</span>
+                <span class="text-teal-700 group-open:rotate-180 transition-transform">▾</span>
+              </summary>
+              <p class="text-slate-600 mt-2 leading-relaxed border-t border-slate-100 pt-2">
+                تظهر هذه الرسالة عادة عند الدخول ببريد موحد غير محدث للصف الدراسي الحالي أو قبل ربط الطالب بكشوف التقدم. قدّم شكوى واختر «بعد تسجيل الدخول تظهر رسالة الحساب غير مستهدف» لمراجعة قيدك على موقع الوزارة.
+              </p>
+            </details>
+            <details class="group bg-white rounded-xl border border-slate-200/90 px-3.5 py-2.5">
+              <summary class="font-extrabold text-slate-800 cursor-pointer list-none flex items-center justify-between gap-2">
+                <span>4. لدي شكوى سابقة وطُلب مني استكمال بيانات أو صورة، هل أقدم شكوى جديدة؟</span>
+                <span class="text-teal-700 group-open:rotate-180 transition-transform">▾</span>
+              </summary>
+              <p class="text-slate-600 mt-2 leading-relaxed border-t border-slate-100 pt-2">
+                لا تقدم شكوى جديدة! توجه مباشرة إلى خانة <strong>«الاستعلام عن شكوى سابقة»</strong> وأدخل رقمك القومي، ثم اضغط على زر <strong>«استكمال البيانات أو الصور الناقصة»</strong> لتحديث طلبك فوراً.
+              </p>
+            </details>
+          </div>
+        </div>
+
         <form id="studentComplaintForm" class="space-y-6" novalidate>
           <!-- Block 1: Basic Student Data -->
           <div>
@@ -111,8 +166,10 @@
 
               <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">الرقم القومي (14 رقماً) <span class="text-rose-500">*</span></label>
-                <input type="text" id="national_id" required maxlength="14" inputmode="numeric" placeholder="أدخل 14 رقماً بالإنجليزية"
+                <input type="text" id="national_id" required maxlength="14" inputmode="numeric" placeholder="أدخل 14 رقماً بالإنجليزية" oninput="onNationalIdLiveInput(this.value)"
                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono tracking-wider focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none" />
+                <div id="nidLiveBadge" class="hidden mt-1.5 text-[11px] font-bold rounded-lg px-2.5 py-1.5"></div>
+                <div id="nidDuplicateAlert" class="hidden mt-2 rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-xs space-y-2"></div>
               </div>
 
               <div>
@@ -344,6 +401,7 @@
         <span id="modalTicketCode" class="text-xl font-extrabold font-mono text-teal-800 tracking-wider"></span>
         <button type="button" onclick="copyTicketCode()" class="text-xs font-bold bg-teal-700 text-white px-3 py-1.5 rounded-lg hover:bg-teal-800">نسخ الرقم</button>
       </div>
+      <button type="button" onclick="downloadTicketReceiptPng()" class="w-full mb-2.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm transition">🖼️ حفظ إيصال الشكوى كصورة (PNG)</button>
       <button type="button" onclick="closeSuccessModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold">حسناً</button>
     </div>
   </div>
@@ -456,6 +514,9 @@
     const DEMO_STORAGE_KEY = 'school_support_demo_complaints_v1';
     const DEMO_SETTINGS_KEY = 'school_support_demo_settings_v1';
     let sb = null;
+    let portalSettings = {};
+    let lastSubmittedTicket = null;
+    let countdownTimerInterval = null;
 
     if (window.isSupabaseConfigured()) {
       sb = window.supabase.createClient(window.APP_CONFIG.SUPABASE_URL, window.APP_CONFIG.SUPABASE_ANON_KEY);
@@ -513,6 +574,9 @@
           closedMsg.textContent = settings.closed_message;
         }
       }
+
+      portalSettings = { ...portalSettings, ...settings };
+      startDeadlineCountdown(settings.deadline_at);
     }
 
     async function loadSchoolBranding() {
@@ -703,6 +767,8 @@
 
       if (!student_name || student_name.split(/\s+/).length < 2) return showError('يرجى كتابة اسم الطالب كاملاً.');
       if (!/^\d{14}$/.test(national_id)) return showError('الرقم القومي يجب أن يتكون من 14 رقماً صحيحاً.');
+      const parsedNid = parseEgyptianNationalId(national_id);
+      if (!parsedNid.valid) return showError(`الرقم القومي غير صحيح: ${parsedNid.error}`);
       if (!student_code) return showError('يرجى إدخال كود الطالب.');
       if (!/^01[0125]\d{8}$/.test(whatsapp)) return showError('يرجى إدخال رقم واتساب مصري صحيح (11 رقماً يبدأ بـ 01).');
       if (extra_phone && !/^01[0125]\d{8}$/.test(extra_phone)) return showError('رقم الهاتف الإضافي يجب أن يكون رقماً مصرياً صحيحاً (11 رقماً يبدأ بـ 01).');
@@ -773,6 +839,7 @@
           error_screenshot_path,
           status: 'مفتوحة',
           resolution: '',
+          assigned_to: resolveAutoAssignee(section, grade),
           source: 'بوابة الطالب'
         };
 
@@ -785,6 +852,15 @@
           localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(list));
         }
 
+        lastSubmittedTicket = {
+          ticket_code,
+          student_name,
+          grade,
+          section,
+          service_type,
+          issue_type,
+          created_at: new Date().toISOString()
+        };
         document.getElementById('modalTicketCode').textContent = ticket_code;
         document.getElementById('successModal').classList.remove('hidden');
         document.getElementById('studentComplaintForm').reset();
@@ -809,6 +885,10 @@
       document.getElementById('id_card_label').textContent = 'اضغط لرفع صورة البطاقة الشخصية (JPG/PNG)';
       document.getElementById('photo_4x6_label').textContent = 'اضغط لرفع صورة 4×6 بخلفية بيضاء (JPG/PNG)';
       document.getElementById('error_label').textContent = 'يمكنك إرفاق لقطة شاشة لرسالة الخطأ لتسريع الحل';
+      const nidBadge = document.getElementById('nidLiveBadge');
+      const nidDup = document.getElementById('nidDuplicateAlert');
+      if (nidBadge) nidBadge.classList.add('hidden');
+      if (nidDup) nidDup.classList.add('hidden');
       handleConditionalFields();
       hideError();
     }
@@ -863,6 +943,7 @@
             </div>
             <div class="text-xs text-slate-700 font-bold">${r.student_name} — ${r.grade} (${r.section})</div>
             <div class="text-xs text-slate-600">${r.service_type}: ${r.issue_type}</div>
+            ${renderStatusStepper(r.status)}
             ${r.resolution
               ? `<div class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg p-2.5 whitespace-pre-line"><strong>الرد والحل:</strong> ${r.resolution}</div>`
               : `<div class="text-xs text-slate-500">الشكوى قيد المراجعة لدى فريق الدعم الفني.</div>`
@@ -1031,6 +1112,317 @@
     populateIssueOptions('الاستمارة الإلكترونية');
     handleConditionalFields();
     loadSchoolBranding();
+
+    /* ================= V13 FEATURES: NID VALIDATOR, DUPLICATE GUARD, RECEIPT PNG, COUNTDOWN, STEPPER, AUTO-ASSIGN ================= */
+    const EGYPT_GOVS = {
+      '01':'القاهرة','02':'الإسكندرية','03':'بورسعيد','04':'السويس','11':'دمياط','12':'الدقهلية',
+      '13':'الشرقية','14':'القليوبية','15':'كفر الشيخ','16':'الغربية','17':'المنوفية','18':'البحيرة',
+      '19':'الإسماعيلية','21':'الجيزة','22':'بني سويف','23':'الفيوم','24':'المنيا','25':'أسيوط',
+      '26':'سوهاج','27':'قنا','28':'أسوان','29':'الأقصر','31':'البحر الأحمر','32':'الوادي الجديد',
+      '33':'مطروح','34':'شمال سيناء','35':'جنوب سيناء','88':'خارج الجمهورية'
+    };
+
+    function parseEgyptianNationalId(raw) {
+      const nid = normalizeDigits(raw);
+      if (!/^\d{14}$/.test(nid)) return { valid: false, error: 'يجب أن يتكون من 14 رقماً' };
+      const century = nid[0] === '2' ? 1900 : (nid[0] === '3' ? 2000 : null);
+      if (!century) return { valid: false, error: 'الرقم الأول يجب أن يكون 2 أو 3' };
+      const year = century + parseInt(nid.slice(1, 3), 10);
+      const month = parseInt(nid.slice(3, 5), 10);
+      const day = parseInt(nid.slice(5, 7), 10);
+      const govCode = nid.slice(7, 9);
+      const gov = EGYPT_GOVS[govCode];
+      if (!gov) return { valid: false, error: `كود المحافظة (${govCode}) غير صحيح` };
+      const dt = new Date(year, month - 1, day);
+      if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day || dt > new Date()) {
+        return { valid: false, error: 'تاريخ الميلاد داخل الرقم القومي غير صحيح' };
+      }
+      const gender = parseInt(nid[12], 10) % 2 === 1 ? 'ذكر' : 'أنثى';
+      const dob = `${year}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
+      return { valid: true, dob, gender, gov };
+    }
+
+    let dupCheckTimer = null;
+    function onNationalIdLiveInput(val) {
+      const nid = normalizeDigits(val);
+      const badge = document.getElementById('nidLiveBadge');
+      const dupBox = document.getElementById('nidDuplicateAlert');
+      if (dupBox) dupBox.classList.add('hidden');
+      if (!badge) return;
+      if (nid.length < 14) {
+        badge.classList.add('hidden');
+        return;
+      }
+      const res = parseEgyptianNationalId(nid);
+      badge.classList.remove('hidden');
+      if (res.valid) {
+        badge.className = 'mt-1.5 text-[11px] font-bold rounded-lg px-2.5 py-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800';
+        badge.textContent = `✓ رقم قومي صحيح — الميلاد: ${res.dob} • النوع: ${res.gender} • المحافظة: ${res.gov}`;
+        clearTimeout(dupCheckTimer);
+        dupCheckTimer = setTimeout(() => checkLiveOpenDuplicate(nid), 350);
+      } else {
+        badge.className = 'mt-1.5 text-[11px] font-bold rounded-lg px-2.5 py-1.5 bg-rose-50 border border-rose-200 text-rose-700';
+        badge.textContent = `⚠️ ${res.error} — يرجى مراجعة الرقم القومي قبل الإرسال`;
+      }
+    }
+
+    async function checkLiveOpenDuplicate(nid) {
+      const dupBox = document.getElementById('nidDuplicateAlert');
+      if (!dupBox) return;
+      try {
+        let rows = [];
+        if (sb) {
+          const { data } = await sb.rpc('lookup_student_ticket', { p_query: nid });
+          rows = data || [];
+        } else {
+          const list = JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY) || '[]');
+          rows = list.filter(item => item.national_id === nid);
+        }
+        const openTicket = rows.find(r => r.status === 'مفتوحة' || r.status === 'قيد المتابعة');
+        if (!openTicket) {
+          dupBox.classList.add('hidden');
+          return;
+        }
+        dupBox.classList.remove('hidden');
+        dupBox.innerHTML = `
+          <div class="font-extrabold text-amber-950">⚠️ لديك شكوى جارية بالفعل برقم <span class="font-mono">${openTicket.ticket_code}</span> (${openTicket.status})</div>
+          <div class="text-amber-900">${openTicket.service_type} — ${openTicket.issue_type}</div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="jumpToExistingTicket('${nid}')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold transition">
+              متابعة / استكمال شكواك الحالية ←
+            </button>
+          </div>
+        `;
+      } catch (_) {}
+    }
+
+    function jumpToExistingTicket(nid) {
+      switchMobileView('lookup');
+      const input = document.getElementById('lookupInput');
+      if (input) {
+        input.value = nid;
+        lookupTicket();
+        document.getElementById('lookupSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function resolveAutoAssignee(section, grade) {
+      const rules = portalSettings?.auto_assign_rules || {};
+      if (grade && rules.grades && rules.grades[grade]) return rules.grades[grade];
+      if (section === 'عربي' && rules.arabic) return rules.arabic;
+      if (section === 'لغات' && rules.languages) return rules.languages;
+      return '';
+    }
+
+    function startDeadlineCountdown(deadlineIso) {
+      const banner = document.getElementById('deadlineCountdownBanner');
+      const clock = document.getElementById('deadlineCountdownClock');
+      if (countdownTimerInterval) {
+        clearInterval(countdownTimerInterval);
+        countdownTimerInterval = null;
+      }
+      if (!banner || !clock || !deadlineIso) {
+        if (banner) banner.classList.add('hidden');
+        return;
+      }
+      const targetMs = new Date(deadlineIso).getTime();
+      if (isNaN(targetMs)) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      const tick = () => {
+        const diff = targetMs - Date.now();
+        if (diff <= 0) {
+          clock.innerHTML = '<span class="px-2.5 py-0.5 rounded-lg bg-rose-600 text-white font-sans font-extrabold">انتهى الموعد المحدد لتسجيل الاستمارة</span>';
+          clearInterval(countdownTimerInterval);
+          return;
+        }
+        const days = Math.floor(diff / 86400000);
+        const hrs = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+        const pill = (v, u) => `<span class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/20 text-white">${String(v).padStart(2, '0')} <small class="font-sans text-teal-200">${u}</small></span>`;
+        clock.innerHTML = pill(days, 'يوم') + pill(hrs, 'ساعة') + pill(mins, 'دقيقة') + pill(secs, 'ثانية');
+      };
+      tick();
+      countdownTimerInterval = setInterval(tick, 1000);
+    }
+
+    function renderStatusStepper(status) {
+      const stepIdx = status === 'تم الحل' ? 4 : (status === 'قيد المتابعة' ? 3 : 2);
+      const steps = [
+        { n: 1, label: 'تم الاستلام' },
+        { n: 2, label: 'قيد المراجعة' },
+        { n: 3, label: 'استكمال بيانات' },
+        { n: 4, label: 'تم الحل' }
+      ];
+      return `
+        <div class="pt-2 pb-1">
+          <div class="grid grid-cols-4 gap-1 text-center">
+            ${steps.map(st => {
+              const done = st.n < stepIdx || (st.n === 4 && status === 'تم الحل');
+              const active = st.n === stepIdx && status !== 'تم الحل';
+              const circleCls = done
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : active
+                  ? (st.n === 3 ? 'bg-amber-500 text-white border-amber-500 ring-2 ring-amber-200' : 'bg-teal-600 text-white border-teal-600 ring-2 ring-teal-200')
+                  : 'bg-white text-slate-400 border-slate-300';
+              const txtCls = done ? 'text-emerald-800 font-extrabold' : (active ? 'text-slate-900 font-extrabold' : 'text-slate-400 font-semibold');
+              return `
+                <div class="flex flex-col items-center gap-1">
+                  <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center text-[11px] font-extrabold ${circleCls}">${done ? '✓' : st.n}</div>
+                  <span class="text-[10px] leading-tight ${txtCls}">${st.label}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function downloadTicketReceiptPng() {
+      const info = lastSubmittedTicket || {
+        ticket_code: document.getElementById('modalTicketCode')?.textContent || 'FDL',
+        student_name: 'طالب مدارس فضل الحديثة',
+        grade: '',
+        section: '',
+        service_type: 'الاستمارة الإلكترونية / البريد الموحد',
+        issue_type: '',
+        created_at: new Date().toISOString()
+      };
+      const trackUrl = `${location.origin}${location.pathname}?ticket=${encodeURIComponent(info.ticket_code)}`;
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 1020;
+      const ctx = canvas.getContext('2d');
+
+      // Background
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(0, 0, 800, 1020);
+
+      // Card container
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(40, 40, 720, 940, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      // Header gradient
+      const grad = ctx.createLinearGradient(40, 40, 760, 210);
+      grad.addColorStop(0, '#0F172A');
+      grad.addColorStop(1, '#0F766E');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(40, 40, 720, 175, [28, 28, 0, 0]);
+      ctx.fill();
+
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 32px Cairo, sans-serif';
+      const schoolTitle = document.getElementById('headerTitle')?.textContent || 'مدارس فضل الحديثة';
+      ctx.fillText(schoolTitle, 400, 110);
+      ctx.fillStyle = '#CCFBF1';
+      ctx.font = '700 22px Cairo, sans-serif';
+      ctx.fillText('إيصال تسجيل شكوى إلكترونية', 400, 160);
+
+      // Ticket code box
+      ctx.fillStyle = '#F0FDFA';
+      ctx.strokeStyle = '#0F766E';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(120, 245, 560, 115, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#0F766E';
+      ctx.font = '700 20px Cairo, sans-serif';
+      ctx.fillText('رقم متابعة الشكوى', 400, 285);
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '800 38px monospace';
+      ctx.fillText(info.ticket_code, 400, 338);
+
+      // Details
+      ctx.textAlign = 'right';
+      const rows = [
+        ['اسم الطالب:', info.student_name],
+        ['الصف والقسم:', `${info.grade || '—'} (${info.section || '—'})`],
+        ['الخدمة المطلوبة:', info.service_type || '—'],
+        ['تاريخ التسجيل:', new Date(info.created_at).toLocaleString('ar-EG')]
+      ];
+      let y = 420;
+      rows.forEach(([k, v]) => {
+        ctx.fillStyle = '#64748B';
+        ctx.font = '700 20px Cairo, sans-serif';
+        ctx.fillText(k, 700, y);
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 22px Cairo, sans-serif';
+        ctx.fillText(String(v).slice(0, 44), 520, y);
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(90, y + 18);
+        ctx.lineTo(710, y + 18);
+        ctx.stroke();
+        y += 58;
+      });
+
+      // QR Code
+      const qrTemp = document.createElement('div');
+      qrTemp.style.display = 'none';
+      document.body.appendChild(qrTemp);
+      try {
+        if (window.QRCode) {
+          new QRCode(qrTemp, { text: trackUrl, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M });
+          await new Promise(r => setTimeout(r, 120));
+          const qrCanvas = qrTemp.querySelector('canvas');
+          const qrImg = qrTemp.querySelector('img');
+          const srcEl = qrCanvas || qrImg;
+          if (srcEl) {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = '#CBD5E1';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(285, 675, 230, 230, 16);
+            ctx.fill();
+            ctx.stroke();
+            ctx.drawImage(srcEl, 295, 685, 210, 210);
+          }
+        }
+      } catch (_) {} finally {
+        qrTemp.remove();
+      }
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#475569';
+      ctx.font = '700 18px Cairo, sans-serif';
+      ctx.fillText('امسح الرمز بكاميرا الهاتف لمتابعة حالة الشكوى فوراً', 400, 945);
+
+      const link = document.createElement('a');
+      link.download = `Ticket_${info.ticket_code}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // Auto-lookup when scanning receipt QR (?ticket=...)
+    (function checkUrlTicketParam() {
+      const ticketParam = new URLSearchParams(location.search).get('ticket');
+      if (ticketParam && ticketParam.trim().length >= 4) {
+        setTimeout(() => {
+          switchMobileView('lookup');
+          const inp = document.getElementById('lookupInput');
+          if (inp) {
+            inp.value = ticketParam.trim();
+            lookupTicket();
+            document.getElementById('lookupSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 400);
+      }
+    })();
+
   </script>
 </body>
 </html>

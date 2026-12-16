@@ -285,6 +285,7 @@
             <p id="filteredCountText" class="text-sm text-slate-500">عرض جميع الشكاوى</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
+            <button type="button" onclick="openHandoverSheetModal()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-xs font-bold text-white shadow-sm transition">كشف تسليم وتوقيع (A4) 📋</button>
             <button type="button" id="batchPhotoZipBtn" onclick="downloadFilteredMinistryPhotosZip()" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-xs font-bold text-white shadow-sm transition">تحميل صور 4×6 للمفلتر (ZIP) ⬇</button>
             <button type="button" onclick="exportToExcel()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-xs font-bold text-white">تصدير المفلتر Excel</button>
             <button type="button" onclick="showView('reports')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-xs font-bold text-white">إعداد تقرير للطباعة</button>
@@ -762,10 +763,46 @@
                 </div>
               </div>
 
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">نطاق البريد المدرسي الموحد للمحافظة (لتوليد البريد المتوقع تلقائياً)</label>
-                <input type="text" id="s_email_domain" dir="ltr" placeholder="giza1.moe.edu.eg"
-                  class="w-full md:w-1/2 rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono text-left outline-none focus:border-teal-600" />
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">نطاق البريد المدرسي الموحد للمحافظة (لتوليد البريد المتوقع تلقائياً)</label>
+                  <input type="text" id="s_email_domain" dir="ltr" placeholder="giza1.moe.edu.eg"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono text-left outline-none focus:border-teal-600" />
+                </div>
+                <div class="border border-teal-200 bg-teal-50/40 rounded-xl p-3 space-y-2">
+                  <label class="block text-xs font-extrabold text-teal-900">⏳ العداد التنازلي للموعد النهائي للاستمارة (يظهر أعلى بوابة الطلاب)</label>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input type="datetime-local" id="s_deadline_at" dir="ltr" class="flex-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1.5 text-xs font-mono" />
+                    <button type="button" onclick="setPresetDeadline2026()" class="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold">31 ديسمبر 2026</button>
+                    <button type="button" onclick="clearDeadlineInput()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold">إلغاء</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Auto-Assign Rules -->
+              <div class="border border-indigo-200 bg-indigo-50/40 rounded-xl p-4 space-y-3">
+                <div>
+                  <h4 class="text-xs font-extrabold text-indigo-950">🎯 التوزيع التلقائي للشكاوى على المسؤولين (Auto-Assign)</h4>
+                  <p class="text-[11px] text-indigo-800/80 mt-0.5">أي شكوى جديدة تُسند تلقائياً للمسؤول المحدد حسب القسم أو الصف الدراسي (اترك الخانة فارغة للتوزيع اليدوي).</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">مسؤول قسم عربي</label>
+                    <input type="text" id="s_assign_arabic" placeholder="مثال: أ/ ..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">مسؤول قسم لغات</label>
+                    <input type="text" id="s_assign_languages" placeholder="مثال: أ/ ..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">مسؤول 3 إعدادي (اختياري)</label>
+                    <input type="text" id="s_assign_prep3" placeholder="يغلب قاعدة القسم" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">مسؤول 3 ثانوي (اختياري)</label>
+                    <input type="text" id="s_assign_sec3" placeholder="يغلب قاعدة القسم" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -803,6 +840,26 @@
             </div>
             <div class="md:col-span-2">
               <button type="button" onclick="addCustomQuickSolution()" class="w-full py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold transition">+ إضافة قالب</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1-Click Full System Backup Card -->
+        <div class="bg-sky-50/70 rounded-2xl p-6 border-2 border-sky-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-sky-950">💾 نسخ احتياطي شامل بضغطة واحدة (Full Backup)</h3>
+              <p class="text-xs text-sky-900/85 mt-1 leading-relaxed">
+                احتفظ بنسخة احتياطية مؤرّخة على جهازك في أي وقت تضم جميع الشكاوى، الملاحظات الإدارية السرية، سجل الحركة الزمني، وإعدادات المدرسة — بدون حذف أي بيانات من النظام.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="downloadFullJsonBackup()" class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold shadow-sm transition">
+                تحميل نسخة كاملة (JSON) ⬇
+              </button>
+              <button type="button" onclick="downloadFullExcelBackup()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-sm transition">
+                نسخة إكسل شاملة (XLSX) 📊
+              </button>
             </div>
           </div>
         </div>
@@ -1115,11 +1172,48 @@
           </div>
         </div>
 
+        <div class="border-t border-slate-200 pt-3">
+          <h4 class="text-xs font-extrabold text-slate-700 mb-2">🕒 سجل حركة الشكوى الزمني (Audit Log)</h4>
+          <div id="d_activity_log" class="space-y-1.5 max-h-36 overflow-y-auto bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-[11px]"></div>
+        </div>
+
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">إغلاق</button>
           <button type="button" onclick="saveComplaintUpdate()" class="px-6 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">حفظ التحديث</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Printable A4 Handover / Signature Sheet Modal -->
+  <div id="handoverSheetModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl my-8 max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 no-print">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-800">📋 كشف تسليم وتوقيع الاستمارات (جاهز للطباعة A4)</h3>
+          <p class="text-xs text-slate-500">مخصص لتوقيع الطلاب أو أولياء الأمور عند استلام الاستمارة الإلكترونية المطبوعة في شئون الطلاب.</p>
+        </div>
+        <button type="button" onclick="closeHandoverSheetModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 no-print">
+        <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-700">
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="handoverScope" value="resolved" checked onchange="renderHandoverSheetPreview()" class="accent-teal-700" />
+            <span>الشكاوى المحلولة فقط (تم الحل)</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="handoverScope" value="all_filtered" onchange="renderHandoverSheetPreview()" class="accent-teal-700" />
+            <span>كل الشكاوى المفلترة حالياً</span>
+          </label>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="handoverCountBadge" class="text-xs font-extrabold text-teal-800 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200"></span>
+          <button type="button" onclick="printHandoverSheet()" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold shadow-sm transition">طباعة الكشف 🖨️</button>
+        </div>
+      </div>
+
+      <div id="handoverSheetPrintArea" class="bg-white border border-slate-300 rounded-xl p-5 space-y-4 text-xs"></div>
     </div>
   </div>
 
@@ -1520,6 +1614,27 @@
       if (subOpen) subOpen.checked = currentSettings.submissions_open !== false;
       if (closedMsg) closedMsg.value = currentSettings.closed_message || 'تم إغلاق استقبال الشكاوى الجديدة مؤقتاً، ويمكنكم الاستمرار في الاستعلام عن الشكاوى السابقة.';
       if (emailDom) emailDom.value = currentSettings.email_domain || 'giza1.moe.edu.eg';
+      const dlEl = document.getElementById('s_deadline_at');
+      if (dlEl) {
+        if (currentSettings.deadline_at) {
+          const d = new Date(currentSettings.deadline_at);
+          if (!isNaN(d)) {
+            const pad = n => String(n).padStart(2, '0');
+            dlEl.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+          }
+        } else {
+          dlEl.value = '';
+        }
+      }
+      const rules = currentSettings.auto_assign_rules || {};
+      const aAr = document.getElementById('s_assign_arabic');
+      const aLa = document.getElementById('s_assign_languages');
+      const aP3 = document.getElementById('s_assign_prep3');
+      const aS3 = document.getElementById('s_assign_sec3');
+      if (aAr) aAr.value = rules.arabic || '';
+      if (aLa) aLa.value = rules.languages || '';
+      if (aP3) aP3.value = rules.grades?.['الثالث الإعدادي'] || '';
+      if (aS3) aS3.value = rules.grades?.['الثالث الثانوي'] || '';
 
       renderQuickSolutionChipsUI();
       renderSettingsQuickList();
@@ -1618,6 +1733,15 @@
           closed_message: (document.getElementById('s_closed_message')?.value || '').trim(),
           email_domain: (document.getElementById('s_email_domain')?.value || 'giza1.moe.edu.eg').trim().replace(/^@/, ''),
           quick_solutions: getActiveQuickSolutions(),
+          deadline_at: document.getElementById('s_deadline_at')?.value ? new Date(document.getElementById('s_deadline_at').value).toISOString() : null,
+          auto_assign_rules: {
+            arabic: (document.getElementById('s_assign_arabic')?.value || '').trim(),
+            languages: (document.getElementById('s_assign_languages')?.value || '').trim(),
+            grades: {
+              'الثالث الإعدادي': (document.getElementById('s_assign_prep3')?.value || '').trim(),
+              'الثالث الثانوي': (document.getElementById('s_assign_sec3')?.value || '').trim()
+            }
+          },
           updated_at: new Date().toISOString()
         };
 
@@ -2474,7 +2598,10 @@
         : '';
 
       document.getElementById('d_infoGrid').innerHTML = `
-        <div><strong>الرقم القومي:</strong> <span class="font-mono">${c.national_id}</span> ${copyBtn(c.national_id, 'الرقم القومي')}</div>
+        <div class="sm:col-span-2 flex flex-wrap items-center gap-2">
+          <span><strong>الرقم القومي:</strong> <span class="font-mono font-bold">${c.national_id}</span> ${copyBtn(c.national_id, 'الرقم القومي')}</span>
+          ${renderAdminNidBadge(c.national_id)}
+        </div>
         <div><strong>كود الطالب:</strong> <span class="font-mono">${c.student_code}</span> ${copyBtn(c.student_code, 'كود الطالب')}</div>
         <div><strong>الصف الدراسي:</strong> ${c.grade} (${c.section})</div>
         <div><strong>الشعبة / اللغة الثانية:</strong> ${c.track || 'غير مطبق'} — ${c.second_language}</div>
@@ -2499,6 +2626,7 @@
 
       const attWrap = document.getElementById('d_attachments');
       attWrap.innerHTML = '<div class="text-xs text-slate-400">جارٍ تحميل الصور المحمية...</div>';
+      renderActivityLogUI(c);
       document.getElementById('detailModal').classList.remove('hidden');
 
       const [idUrl, photoUrl, errUrl] = await Promise.all([
@@ -2838,15 +2966,22 @@
       const status = document.getElementById('d_status').value;
       const assigned_to = document.getElementById('d_assigned').value.trim();
 
+      const currentObj = allComplaints.find(c => c.id === selectedComplaintId);
+      const nextLog = appendActivityLog(currentObj?.activity_log, `تحديث الحالة إلى (${status})`, assigned_to ? `المسؤول: ${assigned_to}` : '');
       if (sb) {
-        const { error } = await sb.from('complaints')
-          .update({ resolution, internal_notes, status, assigned_to })
+        let { error } = await sb.from('complaints')
+          .update({ resolution, internal_notes, status, assigned_to, activity_log: nextLog })
           .eq('id', selectedComplaintId);
+        if (error && /activity_log/i.test(error.message || '')) {
+          ({ error } = await sb.from('complaints')
+            .update({ resolution, internal_notes, status, assigned_to })
+            .eq('id', selectedComplaintId));
+        }
         if (error) return showToast('تعذر الحفظ: ' + error.message);
       } else {
         const idx = allComplaints.findIndex(c => c.id === selectedComplaintId);
         if (idx > -1) {
-          allComplaints[idx] = { ...allComplaints[idx], resolution, internal_notes, status, assigned_to };
+          allComplaints[idx] = { ...allComplaints[idx], resolution, internal_notes, status, assigned_to, activity_log: nextLog };
           localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(allComplaints));
         }
       }
@@ -3174,6 +3309,241 @@
     renderQuickSolutionChipsUI();
     renderSettingsQuickList();
     populateManualIssues();
+
+    /* ================= V13 FEATURES: NID PARSER, ACTIVITY LOG, HANDOVER A4 SHEET, DEADLINE PRESET, FULL BACKUP ================= */
+    const ADMIN_EGYPT_GOVS = {
+      '01':'القاهرة','02':'الإسكندرية','03':'بورسعيد','04':'السويس','11':'دمياط','12':'الدقهلية',
+      '13':'الشرقية','14':'القليوبية','15':'كفر الشيخ','16':'الغربية','17':'المنوفية','18':'البحيرة',
+      '19':'الإسماعيلية','21':'الجيزة','22':'بني سويف','23':'الفيوم','24':'المنيا','25':'أسيوط',
+      '26':'سوهاج','27':'قنا','28':'أسوان','29':'الأقصر','31':'البحر الأحمر','32':'الوادي الجديد',
+      '33':'مطروح','34':'شمال سيناء','35':'جنوب سيناء','88':'خارج الجمهورية'
+    };
+
+    function parseAdminNationalId(raw) {
+      const nid = String(raw || '').trim();
+      if (!/^\d{14}$/.test(nid)) return { valid: false, error: 'غير مكتمل (ليس 14 رقماً)' };
+      const century = nid[0] === '2' ? 1900 : (nid[0] === '3' ? 2000 : null);
+      if (!century) return { valid: false, error: 'رقم القرن غير صحيح' };
+      const year = century + parseInt(nid.slice(1, 3), 10);
+      const month = parseInt(nid.slice(3, 5), 10);
+      const day = parseInt(nid.slice(5, 7), 10);
+      const gov = ADMIN_EGYPT_GOVS[nid.slice(7, 9)];
+      if (!gov) return { valid: false, error: 'كود محافظة غير صحيح' };
+      const dt = new Date(year, month - 1, day);
+      if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) {
+        return { valid: false, error: 'تاريخ ميلاد غير صحيح' };
+      }
+      const gender = parseInt(nid[12], 10) % 2 === 1 ? 'ذكر' : 'أنثى';
+      const dob = `${year}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
+      return { valid: true, dob, gender, gov };
+    }
+
+    function renderAdminNidBadge(nid) {
+      const res = parseAdminNationalId(nid);
+      if (res.valid) {
+        return `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✓ ميلاد: ${res.dob} • ${res.gender} • ${res.gov}</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">⚠️ رقم قومي غير سليم (${res.error})</span>`;
+    }
+
+    function appendActivityLog(existingLog, action, note = '') {
+      const arr = Array.isArray(existingLog) ? [...existingLog] : [];
+      arr.push({
+        at: new Date().toISOString(),
+        actor: currentAdminEmail || 'الإدارة',
+        action,
+        note
+      });
+      return arr.slice(-30);
+    }
+
+    function renderActivityLogUI(c) {
+      const box = document.getElementById('d_activity_log');
+      if (!box) return;
+      const items = [];
+      if (c.created_at) {
+        items.push({ at: c.created_at, actor: c.source || 'بوابة الطالب', action: 'إنشاء وتسجيل الشكوى', note: `${c.service_type} — ${c.issue_type}` });
+      }
+      if (Array.isArray(c.activity_log)) {
+        c.activity_log.forEach(ev => items.push(ev));
+      }
+      if (c.resolved_at && !(c.activity_log || []).some(e => /تم الحل/.test(e.action || ''))) {
+        items.push({ at: c.resolved_at, actor: c.assigned_to || 'الإدارة', action: 'إغلاق وحل الشكوى', note: '' });
+      }
+      if (!items.length) {
+        box.innerHTML = '<div class="text-slate-400 text-center py-2">لا توجد حركات مسجلة بعد.</div>';
+        return;
+      }
+      box.innerHTML = items.reverse().map(ev => `
+        <div class="flex items-start justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/80">
+          <div>
+            <span class="font-extrabold text-teal-800">${ev.action || 'تحديث'}</span>
+            <span class="text-slate-500"> • بواسطة: ${ev.actor || '—'}</span>
+            ${ev.note ? `<div class="text-slate-600 mt-0.5">${ev.note}</div>` : ''}
+          </div>
+          <span class="font-mono text-[10px] text-slate-400 shrink-0">${ev.at ? new Date(ev.at).toLocaleString('ar-EG') : ''}</span>
+        </div>
+      `).join('');
+    }
+
+    function setPresetDeadline2026() {
+      const dlEl = document.getElementById('s_deadline_at');
+      if (dlEl) dlEl.value = '2026-12-31T23:59';
+    }
+
+    function clearDeadlineInput() {
+      const dlEl = document.getElementById('s_deadline_at');
+      if (dlEl) dlEl.value = '';
+    }
+
+    function openHandoverSheetModal() {
+      renderHandoverSheetPreview();
+      document.getElementById('handoverSheetModal').classList.remove('hidden');
+    }
+
+    function closeHandoverSheetModal() {
+      document.getElementById('handoverSheetModal').classList.add('hidden');
+    }
+
+    function renderHandoverSheetPreview() {
+      const scope = document.querySelector('input[name="handoverScope"]:checked')?.value || 'resolved';
+      let rows = getFilteredComplaints();
+      if (scope === 'resolved') rows = rows.filter(r => r.status === 'تم الحل');
+      const badge = document.getElementById('handoverCountBadge');
+      if (badge) badge.textContent = `عدد الطلاب بالكشف: ${rows.length}`;
+      const area = document.getElementById('handoverSheetPrintArea');
+      if (!area) return;
+
+      const schoolName = currentSettings.school_name || 'مدارس فضل الحديثة';
+      const eduAdmin = currentSettings.education_admin || 'إدارة الهرم التعليمية';
+      const todayStr = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+      const rLogo = currentSettings.right_logo_url ? `<img src="${currentSettings.right_logo_url}" class="h-14 w-14 object-contain" />` : '';
+      const lLogo = currentSettings.left_logo_url ? `<img src="${currentSettings.left_logo_url}" class="h-14 w-14 object-contain" />` : '';
+
+      area.innerHTML = `
+        <div class="flex items-center justify-between border-b-2 border-slate-800 pb-3">
+          <div class="w-16 flex justify-start">${rLogo}</div>
+          <div class="text-center space-y-0.5">
+            <div class="text-base font-extrabold text-slate-900">${schoolName}</div>
+            <div class="text-xs font-bold text-slate-600">${eduAdmin}</div>
+            <div class="text-sm font-extrabold text-teal-800 pt-1">كشف تسليم وتوقيع الاستمارات الإلكترونية (${scope === 'resolved' ? 'الشكاوى المحلولة' : 'السجل المفلتر'})</div>
+            <div class="text-[11px] text-slate-500">تاريخ الطباعة: ${todayStr} — إجمالي الطلاب: ${rows.length}</div>
+          </div>
+          <div class="w-16 flex justify-end">${lLogo}</div>
+        </div>
+        ${rows.length ? `
+          <table class="w-full border-collapse border border-slate-400 text-right text-[11px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800 font-extrabold">
+                <th class="border border-slate-400 px-2 py-2 text-center w-8">م</th>
+                <th class="border border-slate-400 px-2 py-2">اسم الطالب</th>
+                <th class="border border-slate-400 px-2 py-2">الصف / القسم</th>
+                <th class="border border-slate-400 px-2 py-2 text-center">الرقم القومي</th>
+                <th class="border border-slate-400 px-2 py-2 text-center">رقم الشكوى</th>
+                <th class="border border-slate-400 px-2 py-2 text-center w-36">التوقيع بالاستلام</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r, i) => `
+                <tr>
+                  <td class="border border-slate-400 px-2 py-2 text-center font-bold">${i + 1}</td>
+                  <td class="border border-slate-400 px-2 py-2 font-bold text-slate-900">${r.student_name}</td>
+                  <td class="border border-slate-400 px-2 py-2">${r.grade} (${r.section})</td>
+                  <td class="border border-slate-400 px-2 py-2 text-center font-mono">${r.national_id}</td>
+                  <td class="border border-slate-400 px-2 py-2 text-center font-mono">${r.ticket_code}</td>
+                  <td class="border border-slate-400 px-2 py-2 h-9"></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        ` : `<div class="text-center py-8 text-slate-400 font-bold">لا توجد شكاوى مطابقة لعرضها في الكشف حالياً.</div>`}
+        <div class="grid grid-cols-2 gap-6 pt-6 text-center text-xs font-extrabold text-slate-800">
+          <div>توقيع مسؤول الإحصاء / شئون الطلاب<br/><span class="inline-block mt-6 border-b border-dashed border-slate-400 w-44"></span></div>
+          <div>يعتمد مدير المدرسة<br/><span class="inline-block mt-6 border-b border-dashed border-slate-400 w-44"></span></div>
+        </div>
+      `;
+    }
+
+    function printHandoverSheet() {
+      const content = document.getElementById('handoverSheetPrintArea')?.innerHTML || '';
+      const w = window.open('', '_blank', 'width=960,height=780');
+      if (!w) return showToast('يرجى السماح بالنوافذ المنبثقة للطباعة');
+      w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>كشف تسليم الاستمارات</title>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+        <script src="https://cdn.tailwindcss.com"><\/script>
+        <style>body{font-family:'Cairo',sans-serif;padding:18px;}@media print{body{padding:0;}@page{size:A4 portrait;margin:12mm;}}</style>
+      </head><body>${content}<script>setTimeout(()=>window.print(),450);<\/script></body></html>`);
+      w.document.close();
+    }
+
+    function downloadFullJsonBackup() {
+      const stamp = new Date().toISOString().slice(0, 10);
+      const bundle = {
+        exported_at: new Date().toISOString(),
+        school_name: currentSettings.school_name || 'مدارس فضل الحديثة',
+        total_complaints: allComplaints.length,
+        school_settings: currentSettings,
+        complaints: allComplaints
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fadl_school_backup_${stamp}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`تم تنزيل النسخة الاحتياطية الكاملة (${allComplaints.length} شكوى) ✓`);
+    }
+
+    function downloadFullExcelBackup() {
+      if (typeof XLSX === 'undefined') return showToast('مكتبة Excel غير محمّلة حالياً');
+      const stamp = new Date().toISOString().slice(0, 10);
+      const rows = allComplaints.map((c, idx) => {
+        const meta = parseComplaintMeta(c.issue_description);
+        return {
+          'م': idx + 1,
+          'رقم الشكوى': c.ticket_code,
+          'اسم الطالب': c.student_name,
+          'الرقم القومي': c.national_id,
+          'كود الطالب': c.student_code,
+          'القسم': c.section,
+          'الصف': c.grade,
+          'الشعبة': c.track || '',
+          'اللغة الثانية': c.second_language || '',
+          'الواتساب': c.whatsapp,
+          'هاتف إضافي': meta.extraPhone || '',
+          'البريد البديل': meta.altEmail || '',
+          'العنوان': c.current_address || '',
+          'قسم الشرطة': c.police_station || '',
+          'مهنة ولي الأمر': c.guardian_job || '',
+          'الخدمة': c.service_type,
+          'نوع المشكلة': c.issue_type,
+          'وصف المشكلة': meta.cleanDesc,
+          'الحالة': c.status,
+          'الرد والحل': c.resolution || '',
+          'الملاحظات الداخلية السرية': c.internal_notes || '',
+          'المسؤول المتابع': c.assigned_to || '',
+          'تاريخ التسجيل': c.created_at ? new Date(c.created_at).toLocaleString('ar-EG') : ''
+        };
+      });
+      const wb = XLSX.utils.book_new();
+      const ws1 = XLSX.utils.json_to_sheet(rows);
+      XLSX.utils.book_append_sheet(wb, ws1, 'سجل الشكاوى الكامل');
+
+      const summary = [
+        { 'البند': 'إجمالي الشكاوى', 'العدد': allComplaints.length },
+        { 'البند': 'مفتوحة', 'العدد': allComplaints.filter(x => x.status === 'مفتوحة').length },
+        { 'البند': 'قيد المتابعة', 'العدد': allComplaints.filter(x => x.status === 'قيد المتابعة').length },
+        { 'البند': 'تم الحل', 'العدد': allComplaints.filter(x => x.status === 'تم الحل').length },
+        { 'البند': 'قسم عربي', 'العدد': allComplaints.filter(x => x.section === 'عربي').length },
+        { 'البند': 'قسم لغات', 'العدد': allComplaints.filter(x => x.section === 'لغات').length }
+      ];
+      const ws2 = XLSX.utils.json_to_sheet(summary);
+      XLSX.utils.book_append_sheet(wb, ws2, 'ملخص الإحصائيات');
+      XLSX.writeFile(wb, `fadl_school_full_archive_${stamp}.xlsx`);
+      showToast(`تم تنزيل نسخة الإكسل الشاملة (${allComplaints.length} شكوى) ✓`);
+    }
+
   </script>
 </body>
 </html>
