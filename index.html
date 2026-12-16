@@ -153,6 +153,12 @@
           </div>
         </div>
 
+        <!-- Auto-Save Draft Notice -->
+        <div id="draftRestoredNotice" class="hidden mb-4 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-sky-900">💾 تم استرجاع بياناتك المحفوظة تلقائياً من الجلسة السابقة.</span>
+          <button type="button" onclick="clearSavedDraft(true)" class="px-2.5 py-1 rounded-lg bg-white border border-sky-300 text-sky-800 hover:bg-sky-100 font-extrabold transition">مسح المسودة والبدء من جديد</button>
+        </div>
+
         <form id="studentComplaintForm" class="space-y-6" novalidate>
           <!-- Block 1: Basic Student Data -->
           <div>
@@ -315,6 +321,7 @@
                 <label for="photo_4x6_file" id="photo_4x6_box" class="upload-box bg-white rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer min-h-[120px]">
                   <input type="file" id="photo_4x6_file" accept="image/*" class="hidden" onchange="handleFilePreview(this, 'photo_4x6_box', 'photo_4x6_preview', 'photo_4x6_label')" />
                   <img id="photo_4x6_preview" class="hidden h-20 w-auto rounded-lg object-cover mb-2 border border-slate-200" alt="معاينة الصورة الشخصية" />
+                  <div id="photo_4x6_quality_badge" class="hidden mb-2 px-2.5 py-1 rounded-lg text-[11px] font-bold text-center"></div>
                   <span id="photo_4x6_label" class="text-xs font-bold text-slate-600">اضغط لرفع صورة 4×6 بخلفية بيضاء (JPG/PNG)</span>
                 </label>
               </div>
@@ -382,6 +389,34 @@
             <li>احتفظ بـ <strong>رقم المتابعة</strong> الذي سيظهر بعد الإرسال للاستعلام عن الحل لاحقاً.</li>
             <li>جميع الصور والمستندات محفوظة بشكل خاص ولا يطلع عليها إلا مسؤول الدعم الفني بالمدرسة.</li>
           </ul>
+        </div>
+
+        <!-- Official Verified Ministry Links Hub -->
+        <div class="bg-white rounded-2xl shadow-sm border border-teal-200/80 p-5 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center text-base">🔗</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-800">الروابط الرسمية الموثوقة للوزارة</h3>
+              <p class="text-[11px] text-slate-500">ادخل مباشرة من هنا لتجنب المواقع المقلدة</p>
+            </div>
+          </div>
+          <div class="space-y-2 text-xs">
+            <a href="https://office365.emis.gov.eg/" target="_blank" rel="noopener noreferrer"
+              class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-indigo-50/70 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 font-extrabold transition">
+              <span>📧 إنشاء وتفعيل البريد المدرسي الموحد</span>
+              <span class="text-indigo-600">↗</span>
+            </a>
+            <a href="https://moe-register.emis.gov.eg/login" target="_blank" rel="noopener noreferrer"
+              class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-teal-50/70 hover:bg-teal-100 border border-teal-200 text-teal-900 font-extrabold transition">
+              <span>📝 بوابة تسجيل الاستمارة الإلكترونية</span>
+              <span class="text-teal-700">↗</span>
+            </a>
+            <a id="directSupportWaLink" href="#" target="_blank" rel="noopener noreferrer"
+              class="hidden flex items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-extrabold transition">
+              <span>💬 تواصل مباشر مع دعم المدرسة (واتساب)</span>
+              <span class="text-emerald-700">↗</span>
+            </a>
+          </div>
         </div>
       </aside>
     </div>
@@ -577,6 +612,16 @@
 
       portalSettings = { ...portalSettings, ...settings };
       startDeadlineCountdown(settings.deadline_at);
+      const waEl = document.getElementById('directSupportWaLink');
+      if (waEl) {
+        const cleanWa = normalizeDigits(settings.support_whatsapp || '').replace(/^0/, '20');
+        if (cleanWa.length >= 11) {
+          waEl.href = `https://wa.me/${cleanWa}`;
+          waEl.classList.remove('hidden');
+        } else {
+          waEl.classList.add('hidden');
+        }
+      }
     }
 
     async function loadSchoolBranding() {
@@ -671,6 +716,7 @@
       reader.onload = e => {
         img.src = e.target.result;
         img.classList.remove('hidden');
+        if (imgId === 'photo_4x6_preview') analyzePhoto4x6Quality(e.target.result);
         box.classList.add('has-file');
         label.textContent = `تم اختيار: ${file.name}`;
       };
@@ -863,6 +909,7 @@
         };
         document.getElementById('modalTicketCode').textContent = ticket_code;
         document.getElementById('successModal').classList.remove('hidden');
+        clearSavedDraft(false);
         document.getElementById('studentComplaintForm').reset();
         resetFormState();
       } catch (err) {
@@ -889,6 +936,8 @@
       const nidDup = document.getElementById('nidDuplicateAlert');
       if (nidBadge) nidBadge.classList.add('hidden');
       if (nidDup) nidDup.classList.add('hidden');
+      const qBadge = document.getElementById('photo_4x6_quality_badge');
+      if (qBadge) qBadge.classList.add('hidden');
       handleConditionalFields();
       hideError();
     }
@@ -1421,6 +1470,135 @@
           }
         }, 400);
       }
+    })();
+
+
+    /* ================= V14 FEATURES: SMART 4x6 PHOTO QUALITY CHECK & AUTO-SAVE DRAFT ================= */
+    function analyzePhoto4x6Quality(dataUrl) {
+      const badge = document.getElementById('photo_4x6_quality_badge');
+      if (!badge || !dataUrl) return;
+      const img = new Image();
+      img.onload = () => {
+        const warnings = [];
+        if (img.naturalWidth < 220 || img.naturalHeight < 260) {
+          warnings.push('دقة الصورة منخفضة جداً');
+        }
+        if (img.naturalWidth > img.naturalHeight * 1.12) {
+          warnings.push('الصورة أفقية وليست طولية 4×6');
+        }
+        try {
+          const c = document.createElement('canvas');
+          const w = 60, h = 72;
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const pixels = ctx.getImageData(0, 0, w, h).data;
+          let totalLum = 0, edgeLum = 0, edgeCount = 0;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const i = (y * w + x) * 4;
+              const lum = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+              totalLum += lum;
+              if (y < 10 && (x < 10 || x >= w - 10)) {
+                edgeLum += lum;
+                edgeCount++;
+              }
+            }
+          }
+          const avgLum = totalLum / (w * h);
+          const avgEdge = edgeCount ? edgeLum / edgeCount : 200;
+          if (avgLum < 80) warnings.push('الإضاءة مظلمة جداً');
+          else if (avgEdge < 140) warnings.push('الخلفية تبدو داكنة (يفضل خلفية بيضاء)');
+        } catch (_) {}
+
+        badge.classList.remove('hidden');
+        if (warnings.length === 0) {
+          badge.className = 'mb-2 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-50 border border-emerald-200 text-emerald-800 text-center';
+          badge.textContent = '✓ جودة الصورة ممتازة ومناسبة لموقع الوزارة';
+        } else {
+          badge.className = 'mb-2 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 border border-amber-300 text-amber-900 text-center';
+          badge.textContent = `⚠️ تنبيه جودة الصورة: ${warnings.join(' • ')}`;
+        }
+      };
+      img.src = dataUrl;
+    }
+
+    const STUDENT_DRAFT_KEY = 'fadl_student_draft_v14';
+    const DRAFT_FIELDS = [
+      'student_name', 'national_id', 'student_code', 'whatsapp', 'extra_phone',
+      'alt_email', 'grade', 'track', 'second_language', 'issue_type',
+      'issue_description', 'current_address', 'police_station', 'guardian_job'
+    ];
+    let draftSaveTimer = null;
+
+    function saveStudentDraft() {
+      try {
+        const data = {
+          section: document.getElementById('section')?.value || '',
+          service_type: document.getElementById('service_type')?.value || 'الاستمارة الإلكترونية'
+        };
+        let hasContent = false;
+        DRAFT_FIELDS.forEach(id => {
+          const el = document.getElementById(id);
+          const v = el ? el.value : '';
+          data[id] = v;
+          if (v && v.trim() && id !== 'service_type') hasContent = true;
+        });
+        if (hasContent) {
+          localStorage.setItem(STUDENT_DRAFT_KEY, JSON.stringify(data));
+        }
+      } catch (_) {}
+    }
+
+    function clearSavedDraft(resetInputs = false) {
+      try { localStorage.removeItem(STUDENT_DRAFT_KEY); } catch (_) {}
+      const notice = document.getElementById('draftRestoredNotice');
+      if (notice) notice.classList.add('hidden');
+      if (resetInputs) {
+        document.getElementById('studentComplaintForm')?.reset();
+        resetFormState();
+      }
+    }
+
+    function restoreStudentDraft() {
+      try {
+        const raw = localStorage.getItem(STUDENT_DRAFT_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== 'object') return;
+        if (data.service_type) selectSegmented('service_type', data.service_type);
+        if (data.section) selectSegmented('section', data.section);
+        DRAFT_FIELDS.forEach(id => {
+          if (id === 'issue_type') return;
+          const el = document.getElementById(id);
+          if (el && data[id]) el.value = data[id];
+        });
+        handleConditionalFields();
+        if (data.issue_type) {
+          const it = document.getElementById('issue_type');
+          if (it) it.value = data.issue_type;
+        }
+        if (data.national_id && data.national_id.length === 14) {
+          onNationalIdLiveInput(data.national_id);
+        }
+        const notice = document.getElementById('draftRestoredNotice');
+        if (notice) notice.classList.remove('hidden');
+      } catch (_) {}
+    }
+
+    (function initAutoSaveDraft() {
+      const form = document.getElementById('studentComplaintForm');
+      if (!form) return;
+      const scheduleSave = () => {
+        clearTimeout(draftSaveTimer);
+        draftSaveTimer = setTimeout(saveStudentDraft, 300);
+      };
+      form.addEventListener('input', scheduleSave);
+      form.addEventListener('change', scheduleSave);
+      form.addEventListener('click', (e) => {
+        if (e.target.closest('.segmented-btn')) scheduleSave();
+      });
+      setTimeout(restoreStudentDraft, 150);
     })();
 
   </script>
