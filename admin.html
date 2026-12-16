@@ -132,7 +132,10 @@
         </div>
         <nav class="space-y-1.5">
           <button type="button" onclick="showView('dashboard')" data-nav="dashboard" class="nav-btn active w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition">لوحة التحكم والإحصائيات</button>
-          <button type="button" onclick="showView('complaints')" data-nav="complaints" class="nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition">سجل الشكاوى والتصنيف</button>
+          <button type="button" onclick="showView('complaints')" data-nav="complaints" class="nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-between">
+            <span>سجل الشكاوى والتصنيف</span>
+            <span id="unreadNavBadge" class="hidden bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+          </button>
           <button type="button" onclick="showView('new')" data-nav="new" class="nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition">تسجيل شكوى يدوياً</button>
           <button type="button" onclick="showView('reports')" data-nav="reports" class="nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition">التقارير والطباعة وExcel</button>
           <button type="button" onclick="showView('settings')" data-nav="settings" class="nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition">إعدادات وهوية المدرسة</button>
@@ -146,6 +149,7 @@
             <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
             <span>مزامنة لحظية نشطة</span>
           </div>
+          <button type="button" id="soundToggleBtn" onclick="toggleSoundAlert()" class="mt-2 w-full text-right px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 transition">🔔 التنبيه الصوتي: مفعل</button>
         </div>
         <a href="./index.html" target="_blank" class="block text-center py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-teal-300">فتح رابط بوابة الطالب ↗</a>
         <button type="button" onclick="logoutAdmin()" class="w-full py-2 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-xs font-bold text-rose-200">تسجيل الخروج</button>
@@ -180,7 +184,10 @@
           </div>
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm border-r-4 border-r-amber-500">
             <div class="text-xs font-bold text-amber-700">شكاوى مفتوحة</div>
-            <div id="kpiOpen" class="text-3xl font-extrabold text-amber-600 mt-1">0</div>
+            <div class="flex items-baseline justify-between gap-2 mt-1">
+              <span id="kpiOpen" class="text-3xl font-extrabold text-amber-600">0</span>
+              <button type="button" id="kpiOverdueBtn" onclick="openOverdueComplaints()" class="hidden text-[11px] font-extrabold bg-rose-100 hover:bg-rose-200 text-rose-700 px-2.5 py-0.5 rounded-full transition">متأخرة +24س: <span id="kpiOverdueCount">0</span></button>
+            </div>
           </div>
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm border-r-4 border-r-blue-500">
             <div class="text-xs font-bold text-blue-700">قيد المتابعة</div>
@@ -281,6 +288,15 @@
             <option value="قيد المتابعة">قيد المتابعة</option>
             <option value="تم الحل">تم الحل</option>
           </select>
+
+          <select id="filterIssue" onchange="renderComplaintsTable()" class="lg:col-span-4 rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+            <option value="">نوع المشكلة: الكل</option>
+          </select>
+
+          <label class="lg:col-span-2 flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50/60 px-3 py-2 text-xs font-bold text-rose-800 cursor-pointer select-none">
+            <input type="checkbox" id="filterOverdue" onchange="renderComplaintsTable()" class="w-4 h-4 accent-rose-600" />
+            <span>المتأخرة فقط (+24 ساعة)</span>
+          </label>
         </div>
 
         <!-- Directory Table -->
@@ -1088,6 +1104,7 @@
       document.querySelectorAll('[data-nav]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.nav === name);
       });
+      if (name === 'complaints') { unreadNewCount = 0; updateUnreadBadgeUI(); }
       if (name === 'reports') renderOfficialReport();
     }
 
@@ -1616,12 +1633,153 @@
       populateManualIssues();
     }
 
+    let soundEnabled = localStorage.getItem('school_sound_alert') !== 'off';
+    let unreadNewCount = 0;
+    const BASE_PAGE_TITLE = document.title;
+
+    function updateSoundButtonUI() {
+      const btn = document.getElementById('soundToggleBtn');
+      if (btn) btn.textContent = soundEnabled ? '🔔 التنبيه الصوتي: مفعل' : '🔕 التنبيه الصوتي: صامت';
+    }
+
+    function toggleSoundAlert() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem('school_sound_alert', soundEnabled ? 'on' : 'off');
+      updateSoundButtonUI();
+      if (soundEnabled) playNotificationChime();
+    }
+
+    function playNotificationChime() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.3);
+        });
+      } catch (_) {}
+    }
+
+    function updateUnreadBadgeUI() {
+      const badge = document.getElementById('unreadNavBadge');
+      if (badge) {
+        badge.textContent = unreadNewCount;
+        badge.classList.toggle('hidden', unreadNewCount === 0);
+      }
+      document.title = unreadNewCount > 0 ? `(${unreadNewCount}) ${BASE_PAGE_TITLE}` : BASE_PAGE_TITLE;
+    }
+
+    function isComplaintOverdue(c) {
+      if (!c || c.status === 'تم الحل' || !c.created_at) return false;
+      return (Date.now() - new Date(c.created_at).getTime()) > 24 * 60 * 60 * 1000;
+    }
+
+    function openOverdueComplaints() {
+      showView('complaints');
+      const cb = document.getElementById('filterOverdue');
+      if (cb) { cb.checked = true; renderComplaintsTable(); }
+    }
+
+    function populateIssueFilterOptions() {
+      const sel = document.getElementById('filterIssue');
+      if (!sel) return;
+      const prev = sel.value;
+      const defaults = [
+        ...(ADMIN_ISSUE_OPTIONS['الاستمارة الإلكترونية'] || []),
+        ...(ADMIN_ISSUE_OPTIONS['البريد المدرسي الموحد'] || [])
+      ];
+      const existing = allComplaints.map(c => c.issue_type).filter(Boolean);
+      const uniqueIssues = [...new Set([...defaults, ...existing])];
+      sel.innerHTML = '<option value="">نوع المشكلة: الكل</option>' +
+        uniqueIssues.map(it => `<option value="${it}">${it}</option>`).join('');
+      if (uniqueIssues.includes(prev)) sel.value = prev;
+    }
+
+    async function downloadMinistryPhoto4x6(storagePath, nationalId) {
+      try {
+        showToast('جارٍ تجهيز صورة 4×6 بمقاس موقع الوزارة (250×300 / أقل من 100KB)...');
+        const blob = await fetchAttachmentBlob(storagePath);
+        if (!blob) throw new Error('تعذر تحميل الصورة الأصلية من الخادم.');
+        const objUrl = URL.createObjectURL(blob);
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => reject(new Error('تعذر قراءة الصورة.'));
+          im.src = objUrl;
+        });
+        URL.revokeObjectURL(objUrl);
+
+        // Target EMIS 4x6 portrait ratio (250 x 300 px) with head-safe crop
+        const targetW = 250;
+        const targetH = 300;
+        const targetRatio = targetW / targetH;
+        const srcRatio = img.width / img.height;
+        let sx = 0, sy = 0, sw = img.width, sh = img.height;
+        if (srcRatio > targetRatio) {
+          sw = img.height * targetRatio;
+          sx = (img.width - sw) / 2;
+        } else {
+          sh = img.width / targetRatio;
+          sy = Math.max(0, (img.height - sh) * 0.2); // keep head near top
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, targetW, targetH);
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+
+        let quality = 0.90;
+        let outBlob = null;
+        while (quality >= 0.45) {
+          outBlob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', quality));
+          if (outBlob && outBlob.size <= 95 * 1024) break;
+          quality -= 0.08;
+        }
+        if (!outBlob) throw new Error('تعذر معالجة الصورة.');
+
+        const dlUrl = URL.createObjectURL(outBlob);
+        const a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = `${nationalId || 'student'}_4x6_EMIS.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 10000);
+        showToast(`تم تجهيز وتحميل الصورة بنجاح (${Math.round(outBlob.size / 1024)} KB — 250×300) ✓`);
+      } catch (err) {
+        showToast('تعذر تجهيز الصورة: ' + (err.message || 'خطأ غير متوقع'));
+      }
+    }
+
     function subscribeRealtime() {
       if (!sb) return;
       sb.channel('complaints-live')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'complaints' }, (payload) => {
           if (payload.eventType === 'INSERT') {
-            showToast(`شكوى جديدة وصلت: ${payload.new.student_name} (${payload.new.ticket_code})`);
+            unreadNewCount++;
+            updateUnreadBadgeUI();
+            playNotificationChime();
+            showToast(`🔔 شكوى جديدة وصلت: ${payload.new.student_name} (${payload.new.ticket_code})`);
+          } else if (payload.eventType === 'UPDATE' && payload.new?.status === 'مفتوحة' && payload.old?.status === 'قيد المتابعة') {
+            unreadNewCount++;
+            updateUnreadBadgeUI();
+            playNotificationChime();
+            showToast(`🔔 استكمال بيانات من الطالب: ${payload.new.student_name} (${payload.new.ticket_code})`);
           }
           loadComplaints();
         })
@@ -1636,6 +1794,7 @@
       } else {
         allComplaints = JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY) || '[]');
       }
+      populateIssueFilterOptions();
       updateKPIs();
       renderCharts();
       renderLatestTable();
@@ -1655,6 +1814,13 @@
       document.getElementById('kpiProgress').textContent = prog;
       document.getElementById('kpiResolved').textContent = res;
       document.getElementById('kpiRate').textContent = `${rate}%`;
+      const overdueCount = allComplaints.filter(isComplaintOverdue).length;
+      const ovBtn = document.getElementById('kpiOverdueBtn');
+      const ovSpan = document.getElementById('kpiOverdueCount');
+      if (ovBtn && ovSpan) {
+        ovSpan.textContent = overdueCount;
+        ovBtn.classList.toggle('hidden', overdueCount === 0);
+      }
     }
 
     function renderCharts() {
@@ -1708,17 +1874,20 @@
         tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">لا توجد شكاوى مسجلة بعد</td></tr>';
         return;
       }
-      tbody.innerHTML = rows.map(c => `
-        <tr class="hover:bg-slate-50">
+      tbody.innerHTML = rows.map(c => {
+        const overdue = isComplaintOverdue(c);
+        return `
+        <tr class="${overdue ? 'bg-rose-50/50 hover:bg-rose-50' : 'hover:bg-slate-50'}">
           <td class="py-2.5 px-3 font-mono font-bold text-teal-800">${c.ticket_code}</td>
-          <td class="py-2.5 px-3 font-bold text-slate-800">${c.student_name}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-800">${c.student_name}${overdue ? ' <span class="mr-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold">متأخرة +24س</span>' : ''}</td>
           <td class="py-2.5 px-3 text-slate-600">${c.grade}</td>
           <td class="py-2.5 px-3">${sectionBadge(c.section)}</td>
           <td class="py-2.5 px-3 text-slate-600">${c.service_type} — ${c.issue_type}</td>
           <td class="py-2.5 px-3">${statusBadge(c.status)}</td>
           <td class="py-2.5 px-3"><button onclick="openDetailModal('${c.id}')" class="text-xs font-bold text-teal-700 hover:underline">متابعة</button></td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function getFilteredComplaints() {
@@ -1727,12 +1896,16 @@
       const section = document.getElementById('filterSection')?.value || '';
       const service = document.getElementById('filterService')?.value || '';
       const status = document.getElementById('filterStatus')?.value || '';
+      const issue = document.getElementById('filterIssue')?.value || '';
+      const onlyOverdue = document.getElementById('filterOverdue')?.checked || false;
 
       return allComplaints.filter(c => {
         if (grade && c.grade !== grade) return false;
         if (section && c.section !== section) return false;
         if (service && c.service_type !== service) return false;
         if (status && c.status !== status) return false;
+        if (issue && c.issue_type !== issue) return false;
+        if (onlyOverdue && !isComplaintOverdue(c)) return false;
         if (q) {
           const hay = `${c.student_name} ${c.national_id} ${c.student_code} ${c.ticket_code}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -1749,9 +1922,11 @@
         tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-400">لا توجد نتائج مطابقة للبحث</td></tr>';
         return;
       }
-      tbody.innerHTML = rows.map(c => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-3 px-3 font-mono font-bold text-teal-800">${c.ticket_code}</td>
+      tbody.innerHTML = rows.map(c => {
+        const overdue = isComplaintOverdue(c);
+        return `
+        <tr class="${overdue ? 'bg-rose-50/50 hover:bg-rose-50' : 'hover:bg-slate-50'}">
+          <td class="py-3 px-3 font-mono font-bold text-teal-800">${c.ticket_code}${overdue ? '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold">متأخرة +24س</span></div>' : ''}</td>
           <td class="py-3 px-3 font-bold text-slate-800">${c.student_name}<div class="text-[11px] font-mono text-slate-400">${c.national_id}</div></td>
           <td class="py-3 px-3 text-slate-700">${c.grade}${c.track ? `<div class="text-[11px] text-teal-700 font-bold">${c.track}</div>` : ''}</td>
           <td class="py-3 px-3">${sectionBadge(c.section)}</td>
@@ -1767,7 +1942,8 @@
             </div>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     /* ================= EDIT & DELETE COMPLAINT ================= */
@@ -1982,18 +2158,19 @@
       ]);
 
       const cards = [
-        { title: 'صورة البطاقة الشخصية', url: idUrl, filename: `${c.student_code}_ID.jpg` },
+        { title: 'صورة البطاقة الشخصية', url: idUrl, filename: `${c.student_code}_ID.jpg`, is4x6: false, rawPath: c.id_card_path },
         ...(c.service_type === 'الاستمارة الإلكترونية'
-          ? [{ title: 'صورة شخصية 4×6', url: photoUrl, filename: `${c.student_code}_4x6.jpg` }]
+          ? [{ title: 'صورة شخصية 4×6', url: photoUrl, filename: `${c.student_code}_4x6.jpg`, is4x6: true, rawPath: c.photo_4x6_path }]
           : []),
-        { title: 'صورة رسالة الخطأ', url: errUrl, filename: `${c.student_code}_Error.jpg` }
+        { title: 'صورة رسالة الخطأ', url: errUrl, filename: `${c.student_code}_Error.jpg`, is4x6: false, rawPath: c.error_screenshot_path }
       ];
 
       attWrap.innerHTML = cards.map(item => item.url ? `
-        <div class="border border-slate-200 rounded-xl p-2 text-center bg-slate-50">
-          <div class="text-[11px] font-bold text-slate-700 mb-1.5">${item.title}</div>
-          <a href="${item.url}" target="_blank"><img src="${item.url}" class="h-28 w-full object-cover rounded-lg mb-2 border border-slate-200" /></a>
-          <a href="${item.url}" download="${item.filename}" target="_blank" class="block text-[11px] font-bold text-teal-700 hover:underline">عرض / تحميل الصورة ⬇</a>
+        <div class="border border-slate-200 rounded-xl p-2 text-center bg-slate-50 space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-700">${item.title}</div>
+          <a href="${item.url}" target="_blank"><img src="${item.url}" class="h-28 w-full object-cover rounded-lg border border-slate-200" /></a>
+          <a href="${item.url}" download="${item.filename}" target="_blank" class="block text-[11px] font-bold text-teal-700 hover:underline">عرض / تحميل الأصلية ⬇</a>
+          ${item.is4x6 ? `<button type="button" onclick="downloadMinistryPhoto4x6('${item.rawPath}', '${c.national_id}')" class="w-full py-1.5 px-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-extrabold transition">تجهيز لموقع الوزارة (250×300) ⬇</button>` : ''}
         </div>
       ` : `
         <div class="border border-dashed border-slate-200 rounded-xl p-3 flex items-center justify-center text-[11px] text-slate-400">${item.title}: غير مرفقة</div>
@@ -2410,6 +2587,7 @@
 
     const savedAdminMode = localStorage.getItem('school_ui_device_mode');
     setDeviceMode(savedAdminMode || (window.innerWidth < 900 ? 'mobile' : 'desktop'), false);
+    updateSoundButtonUI();
     populateManualIssues();
   </script>
 </body>

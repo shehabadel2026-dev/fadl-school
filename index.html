@@ -333,6 +333,89 @@
     </div>
   </div>
 
+  <!-- Student Supplement Missing Data Modal -->
+  <div id="supplementModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-8 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-800">استكمال البيانات أو الصور الناقصة</h3>
+          <p id="supTicketLabel" class="text-xs font-mono font-bold text-teal-700 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeSupplementModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-xl p-3">
+        أدخل فقط البيانات أو الصور التي طلبها الدعم الفني، واترك الباقي فارغاً. بعد الإرسال ستصل التحديثات فوراً لفريق الدعم الفني.
+      </p>
+
+      <form id="supplementForm" class="space-y-3 text-sm">
+        <input type="hidden" id="sup_ticket_code" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">تأكيد الرقم القومي للطالب (14 رقماً) <span class="text-rose-500">*</span></label>
+          <input type="text" id="sup_nid" required maxlength="14" inputmode="numeric" placeholder="أدخل الرقم القومي لتأكيد هويتك"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono outline-none focus:border-teal-600" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">صورة شخصية 4×6 (إن طُلبت)</label>
+            <input type="file" id="sup_photo_4x6" accept="image/*" class="block w-full text-xs text-slate-600 file:ml-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-teal-700 file:text-white file:font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">صورة البطاقة الشخصية (إن طُلبت)</label>
+            <input type="file" id="sup_id_card" accept="image/*" class="block w-full text-xs text-slate-600 file:ml-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white file:font-bold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">عنوان السكن بالتفصيل</label>
+          <input type="text" id="sup_address" placeholder="اتركه فارغاً إن لم يُطلب" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-teal-600" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">قسم الشرطة التابع للسكن</label>
+            <input type="text" id="sup_police" placeholder="اختياري" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-teal-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">مهنة ولي الأمر (الأب)</label>
+            <input type="text" id="sup_job" placeholder="اختياري" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-teal-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الشعبة (للثانوي)</label>
+            <select id="sup_track" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+              <option value="">بدون تغيير</option>
+              <option value="أدبي">أدبي</option>
+              <option value="علمي علوم">علمي علوم</option>
+              <option value="علمي رياضة">علمي رياضة</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">اللغة الثانية</label>
+            <select id="sup_lang" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+              <option value="">بدون تغيير</option>
+              <option value="ألماني">ألماني</option>
+              <option value="فرنسي">فرنسي</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">أرقام تليفون إضافية أو ملاحظات للرد</label>
+          <textarea id="sup_note" rows="2" placeholder="اكتب أي بيانات إضافية مطلوبة (مثل رقمين تليفون أو توضيح)..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-teal-600"></textarea>
+        </div>
+
+        <div id="supError" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 p-2.5 rounded-xl"></div>
+        <div id="supSuccess" class="hidden text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl"></div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeSupplementModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">إغلاق</button>
+          <button type="submit" id="supSubmitBtn" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold transition">إرسال البيانات المستكملة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const ISSUE_OPTIONS = {
       'الاستمارة الإلكترونية': [
@@ -744,8 +827,12 @@
             <div class="text-xs text-slate-700 font-bold">${r.student_name} — ${r.grade} (${r.section})</div>
             <div class="text-xs text-slate-600">${r.service_type}: ${r.issue_type}</div>
             ${r.resolution
-              ? `<div class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg p-2.5"><strong>الرد والحل:</strong> ${r.resolution}</div>`
+              ? `<div class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg p-2.5 whitespace-pre-line"><strong>الرد والحل:</strong> ${r.resolution}</div>`
               : `<div class="text-xs text-slate-500">الشكوى قيد المراجعة لدى فريق الدعم الفني.</div>`
+            }
+            ${r.status === 'قيد المتابعة'
+              ? `<button type="button" onclick="openSupplementModal('${r.ticket_code}')" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition">استكمال البيانات أو الصور الناقصة ✎</button>`
+              : ''
             }
           </div>
         `).join('');
@@ -753,6 +840,107 @@
         container.innerHTML = `<div class="text-xs text-rose-600">حدث خطأ أثناء الاستعلام: ${err.message}</div>`;
       }
     }
+
+    function openSupplementModal(ticketCode) {
+      document.getElementById('supplementForm').reset();
+      document.getElementById('sup_ticket_code').value = ticketCode;
+      document.getElementById('supTicketLabel').textContent = `رقم الشكوى: ${ticketCode}`;
+      const lookupVal = normalizeDigits(document.getElementById('lookupInput').value);
+      if (/^\d{14}$/.test(lookupVal)) {
+        document.getElementById('sup_nid').value = lookupVal;
+      }
+      document.getElementById('supError').classList.add('hidden');
+      document.getElementById('supSuccess').classList.add('hidden');
+      document.getElementById('supplementModal').classList.remove('hidden');
+    }
+
+    function closeSupplementModal() {
+      document.getElementById('supplementModal').classList.add('hidden');
+    }
+
+    document.getElementById('supplementForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('supError');
+      const okEl = document.getElementById('supSuccess');
+      errEl.classList.add('hidden');
+      okEl.classList.add('hidden');
+
+      const ticket_code = document.getElementById('sup_ticket_code').value.trim();
+      const national_id = normalizeDigits(document.getElementById('sup_nid').value);
+      if (!/^\d{14}$/.test(national_id)) {
+        errEl.textContent = 'يرجى إدخال الرقم القومي الصحيح (14 رقماً) لتأكيد هويتك.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const photoFile = document.getElementById('sup_photo_4x6').files?.[0];
+      const idFile = document.getElementById('sup_id_card').files?.[0];
+      const current_address = document.getElementById('sup_address').value.trim();
+      const police_station = document.getElementById('sup_police').value.trim();
+      const guardian_job = document.getElementById('sup_job').value.trim();
+      const track = document.getElementById('sup_track').value;
+      const second_language = document.getElementById('sup_lang').value;
+      const extra_note = document.getElementById('sup_note').value.trim();
+
+      if (!photoFile && !idFile && !current_address && !police_station && !guardian_job && !track && !second_language && !extra_note) {
+        errEl.textContent = 'يرجى إدخال بيان واحد على الأقل أو رفع صورة قبل الإرسال.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('supSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'جارٍ رفع وإرسال التحديث...';
+
+      try {
+        const photo_4x6_path = photoFile ? await uploadCompressed(photoFile, 'photos_4x6', ticket_code) : null;
+        const id_card_path = idFile ? await uploadCompressed(idFile, 'id_cards', ticket_code) : null;
+
+        if (sb) {
+          const { data: ok, error } = await sb.rpc('supplement_student_complaint', {
+            p_ticket_code: ticket_code,
+            p_national_id: national_id,
+            p_current_address: current_address || null,
+            p_police_station: police_station || null,
+            p_guardian_job: guardian_job || null,
+            p_track: track || null,
+            p_second_language: second_language || null,
+            p_extra_note: extra_note || null,
+            p_photo_4x6_path: photo_4x6_path || null,
+            p_id_card_path: id_card_path || null
+          });
+          if (error) throw new Error(error.message);
+          if (!ok) throw new Error('تأكد من صحة الرقم القومي وأن الشكوى ما زالت قيد المتابعة.');
+        } else {
+          const list = JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY) || '[]');
+          const item = list.find(x => x.ticket_code.toUpperCase() === ticket_code.toUpperCase() && x.national_id === national_id && x.status === 'قيد المتابعة');
+          if (!item) throw new Error('تأكد من صحة الرقم القومي وأن الشكوى ما زالت قيد المتابعة.');
+          if (current_address) item.current_address = current_address;
+          if (police_station) item.police_station = police_station;
+          if (guardian_job) item.guardian_job = guardian_job;
+          if (track) item.track = track;
+          if (second_language) item.second_language = second_language;
+          if (photo_4x6_path) item.photo_4x6_path = photo_4x6_path;
+          if (id_card_path) item.id_card_path = id_card_path;
+          if (extra_note) item.issue_description = `${item.issue_description}\n[استكمال من الطالب]: ${extra_note}`;
+          item.status = 'مفتوحة';
+          localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(list));
+        }
+
+        okEl.textContent = 'تم إرسال البيانات المستكملة بنجاح ✓ وصلت الآن لفريق الدعم الفني.';
+        okEl.classList.remove('hidden');
+        setTimeout(() => {
+          closeSupplementModal();
+          lookupTicket();
+        }, 1400);
+      } catch (err) {
+        errEl.textContent = err.message || 'تعذر إرسال التحديث، يرجى المحاولة مرة أخرى.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'إرسال البيانات المستكملة';
+      }
+    });
 
     let activeMobileTab = 'submit';
 
