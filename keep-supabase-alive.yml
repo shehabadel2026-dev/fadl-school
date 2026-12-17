@@ -1,0 +1,20 @@
+name: Keep Supabase Active
+
+on:
+  schedule:
+    # يعمل تلقائياً كل 3 أيام الساعة 8 صباحاً بتوقيت UTC لمنع إيقاف المشروع المجاني
+    - cron: '0 8 */3 * *'
+  workflow_dispatch: # يسمح لك بتشغيله يدوياً للتجربة في أي وقت
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase school_settings
+        run: |
+          curl --fail --silent --show-error \
+            "https://hpetuxqewtmlhgvbvwre.supabase.co/rest/v1/school_settings?select=id&limit=1" \
+            -H "apikey: sb_publishable_Fhzl3beY9jhTsmnzl9VNrg_hYyWbVDb" \
+            -H "Authorization: Bearer sb_publishable_Fhzl3beY9jhTsmnzl9VNrg_hYyWbVDb"
+          echo ""
+          echo "Supabase is active and responded successfully!"
