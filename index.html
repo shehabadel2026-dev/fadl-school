@@ -59,6 +59,7 @@
         <div class="flex items-center gap-2 bg-white/10 p-1 rounded-xl border border-white/15">
           <button type="button" id="tabSubmitBtn" onclick="switchMobileView('submit')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-teal-600 text-white transition">تقديم شكوى جديدة</button>
           <button type="button" id="tabLookupBtn" onclick="switchMobileView('lookup')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-teal-100 hover:bg-white/10 transition">الاستعلام عن شكوى</button>
+          <button type="button" id="headerVideosBtn" onclick="openTutorialVideoModal(0)" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition">🎬 الشرح بالفيديو</button>
         </div>
         <img id="brandLeftLogo" class="hidden h-14 w-14 rounded-xl bg-white/95 p-1 object-contain shadow-sm shrink-0" alt="الشعار الثانوي" />
       </div>
@@ -105,6 +106,15 @@
           <h3 class="text-lg font-extrabold text-amber-950">استقبال الشكاوى الجديدة متوقف مؤقتاً</h3>
           <p id="submissionsClosedMsg" class="text-sm text-amber-900 leading-relaxed max-w-md mx-auto">تم إغلاق استقبال الشكاوى الجديدة مؤقتاً، ويمكنكم الاستمرار في الاستعلام عن الشكاوى السابقة.</p>
           <button type="button" onclick="switchMobileView('lookup')" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">الانتقال إلى الاستعلام عن شكوى سابقة</button>
+        </div>
+
+        <!-- Dynamic Tutorial Videos Section (Controlled from Admin Settings) -->
+        <div id="tutorialVideosSection" class="hidden mb-5 rounded-2xl border-2 border-indigo-200 bg-gradient-to-l from-indigo-50/80 to-sky-50/70 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-indigo-950 flex items-center gap-1.5">🎬 فيديوهات توضيحية لشرح الخطوات</h3>
+            <span id="tutorialVideosCountBadge" class="text-[11px] font-extrabold text-indigo-800 bg-white px-2.5 py-0.5 rounded-full border border-indigo-200"></span>
+          </div>
+          <div id="tutorialVideosGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
 
         <!-- Instant FAQ Solutions Accordion -->
@@ -422,6 +432,25 @@
     </div>
   </main>
 
+  <!-- Tutorial Video Player Modal -->
+  <div id="videoPlayerModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeTutorialVideoModal()">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-4 sm:p-5 shadow-2xl my-6 space-y-3">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-2.5">
+        <div>
+          <h3 id="videoModalTitle" class="text-base sm:text-lg font-extrabold text-slate-900">فيديو الشرح</h3>
+          <p id="videoModalDesc" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeTutorialVideoModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl px-1">✕</button>
+      </div>
+      <div id="videoModalSwitcher" class="hidden flex flex-wrap gap-1.5"></div>
+      <div id="videoModalPlayerWrap" class="w-full aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-200 flex items-center justify-center"></div>
+      <div class="flex items-center justify-between gap-2 pt-1 text-xs">
+        <a id="videoModalDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="font-bold text-teal-700 hover:underline">فتح الفيديو في نافذة مستقلة ↗</a>
+        <button type="button" onclick="closeTutorialVideoModal()" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Success Modal -->
   <div id="successModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-2xl">
@@ -612,6 +641,7 @@
 
       portalSettings = { ...portalSettings, ...settings };
       startDeadlineCountdown(settings.deadline_at);
+      renderTutorialVideos(settings.tutorial_videos);
       const waEl = document.getElementById('directSupportWaLink');
       if (waEl) {
         const cleanWa = normalizeDigits(settings.support_whatsapp || '').replace(/^0/, '20');
@@ -1600,6 +1630,102 @@
       });
       setTimeout(restoreStudentDraft, 150);
     })();
+
+
+    /* ================= V15 FEATURE: MULTI-VIDEO TUTORIAL GALLERY ================= */
+    let activeTutorialVideos = [];
+
+    function parseVideoEmbedInfo(rawUrl) {
+      const url = (rawUrl || '').trim();
+      if (!url) return { type: 'link', embedUrl: '' };
+      // YouTube (watch, youtu.be, shorts, embed)
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (ytMatch) {
+        return { type: 'iframe', embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1` };
+      }
+      // Google Drive file link
+      const gdMatch = url.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+      if (gdMatch) {
+        return { type: 'iframe', embedUrl: `https://drive.google.com/file/d/${gdMatch[1]}/preview` };
+      }
+      // Direct MP4 / WebM / Ogg
+      if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+        return { type: 'video', embedUrl: url };
+      }
+      return { type: 'iframe', embedUrl: url };
+    }
+
+    function renderTutorialVideos(videos) {
+      const list = Array.isArray(videos) ? videos.filter(v => v && v.active !== false && (v.url || '').trim()) : [];
+      activeTutorialVideos = list;
+      const sec = document.getElementById('tutorialVideosSection');
+      const grid = document.getElementById('tutorialVideosGrid');
+      const badge = document.getElementById('tutorialVideosCountBadge');
+      const hdrBtn = document.getElementById('headerVideosBtn');
+
+      if (!list.length) {
+        if (sec) sec.classList.add('hidden');
+        if (hdrBtn) hdrBtn.classList.add('hidden');
+        return;
+      }
+
+      if (sec) sec.classList.remove('hidden');
+      if (hdrBtn) hdrBtn.classList.remove('hidden');
+      if (badge) badge.textContent = list.length === 1 ? 'فيديو واحد متاح' : `${list.length} فيديوهات متاحة`;
+
+      if (grid) {
+        grid.innerHTML = list.map((v, i) => `
+          <button type="button" onclick="openTutorialVideoModal(${i})"
+            class="flex items-center gap-3 p-3 rounded-xl bg-white hover:bg-indigo-50 border border-indigo-200/90 text-right shadow-sm transition group">
+            <span class="w-10 h-10 rounded-xl bg-indigo-600 group-hover:bg-indigo-700 text-white flex items-center justify-center text-base shrink-0 shadow-sm">▶</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-indigo-900 truncate">${v.title || 'فيديو توضيحي'}</div>
+              ${v.description ? `<div class="text-[11px] text-slate-500 truncate mt-0.5">${v.description}</div>` : '<div class="text-[11px] text-indigo-600 font-bold mt-0.5">اضغط للمشاهدة الآن</div>'}
+            </div>
+          </button>
+        `).join('');
+      }
+    }
+
+    function openTutorialVideoModal(index = 0) {
+      if (!activeTutorialVideos.length) return;
+      const idxSafe = Math.max(0, Math.min(index, activeTutorialVideos.length - 1));
+      const v = activeTutorialVideos[idxSafe];
+      document.getElementById('videoModalTitle').textContent = v.title || 'فيديو توضيحي';
+      document.getElementById('videoModalDesc').textContent = v.description || '';
+      const directLink = document.getElementById('videoModalDirectLink');
+      if (directLink) directLink.href = v.url;
+
+      const switcher = document.getElementById('videoModalSwitcher');
+      if (switcher) {
+        if (activeTutorialVideos.length > 1) {
+          switcher.classList.remove('hidden');
+          switcher.innerHTML = activeTutorialVideos.map((item, i) => `
+            <button type="button" onclick="openTutorialVideoModal(${i})"
+              class="px-3 py-1 rounded-full text-xs font-extrabold border transition ${i === idxSafe ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-slate-100 hover:bg-indigo-50 text-slate-700 border-slate-200'}">
+              ${i + 1}. ${item.title || 'فيديو'}
+            </button>
+          `).join('');
+        } else {
+          switcher.classList.add('hidden');
+        }
+      }
+
+      const wrap = document.getElementById('videoModalPlayerWrap');
+      const info = parseVideoEmbedInfo(v.url);
+      if (info.type === 'video') {
+        wrap.innerHTML = `<video src="${info.embedUrl}" controls autoplay playsinline class="w-full h-full object-contain bg-black"></video>`;
+      } else {
+        wrap.innerHTML = `<iframe src="${info.embedUrl}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      }
+      document.getElementById('videoPlayerModal').classList.remove('hidden');
+    }
+
+    function closeTutorialVideoModal() {
+      const wrap = document.getElementById('videoModalPlayerWrap');
+      if (wrap) wrap.innerHTML = '';
+      document.getElementById('videoPlayerModal').classList.add('hidden');
+    }
 
   </script>
 </body>

@@ -871,6 +871,37 @@
           </div>
         </div>
 
+        <!-- Multi-Video Tutorial Manager Card -->
+        <div class="bg-white rounded-2xl p-6 border border-indigo-200/90 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-extrabold text-indigo-950">🎬 إدارة الفيديوهات الإرشادية لبوابة الطلاب</h3>
+              <p class="text-xs text-slate-500 mt-0.5">أضف فيديو واحد أو أكثر (YouTube أو Google Drive أو رابط MP4 مباشر) وتحكم في إظهار أو إخفاء كل فيديو على حدة لحظياً.</p>
+            </div>
+            <span id="adminVideosCountBadge" class="text-xs font-extrabold bg-indigo-50 text-indigo-800 border border-indigo-200 px-3 py-1 rounded-full">0 فيديو</span>
+          </div>
+
+          <div id="settingsVideoList" class="space-y-2"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-3 border-t border-slate-100 items-end">
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">عنوان الفيديو</label>
+              <input type="text" id="newVideoTitle" placeholder="مثال: شرح تسجيل الاستمارة" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="md:col-span-4">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">رابط الفيديو (YouTube / Drive / MP4)</label>
+              <input type="url" id="newVideoUrl" dir="ltr" placeholder="https://youtu.be/..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono text-left" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">وصف مختصر (اختياري)</label>
+              <input type="text" id="newVideoDesc" placeholder="مثال: الخطوة 1 قبل ملء الشكوى" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="md:col-span-2">
+              <button type="button" onclick="addTutorialVideo()" class="w-full py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold transition">+ إضافة فيديو</button>
+            </div>
+          </div>
+        </div>
+
         <!-- 1-Click Full System Backup Card -->
         <div class="bg-sky-50/70 rounded-2xl p-6 border-2 border-sky-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-4">
@@ -1679,6 +1710,7 @@
 
       renderQuickSolutionChipsUI();
       renderSettingsQuickList();
+      renderSettingsVideoList();
       updateLogoPreviewsUI();
       updateSettingsPreview();
     }
@@ -1774,6 +1806,7 @@
           closed_message: (document.getElementById('s_closed_message')?.value || '').trim(),
           email_domain: (document.getElementById('s_email_domain')?.value || 'giza1.moe.edu.eg').trim().replace(/^@/, ''),
           quick_solutions: getActiveQuickSolutions(),
+          tutorial_videos: getTutorialVideosList(),
           deadline_at: document.getElementById('s_deadline_at')?.value ? new Date(document.getElementById('s_deadline_at').value).toISOString() : null,
           support_whatsapp: (document.getElementById('s_support_whatsapp')?.value || '').trim(),
           auto_assign_rules: {
@@ -3849,6 +3882,94 @@
         navigateDetailModal(1);
       }
     });
+
+
+    /* ================= V15 FEATURE: MULTI-VIDEO TUTORIAL MANAGER ================= */
+    function getTutorialVideosList() {
+      return Array.isArray(currentSettings.tutorial_videos) ? currentSettings.tutorial_videos : [];
+    }
+
+    function renderSettingsVideoList() {
+      const box = document.getElementById('settingsVideoList');
+      const badge = document.getElementById('adminVideosCountBadge');
+      if (!box) return;
+      const list = getTutorialVideosList();
+      const visibleCount = list.filter(v => v.active !== false).length;
+      if (badge) badge.textContent = `${list.length} فيديو (${visibleCount} ظاهر للطلاب)`;
+      if (!list.length) {
+        box.innerHTML = '<div class="text-xs text-slate-400 bg-slate-50 border border-dashed border-slate-200 rounded-xl p-4 text-center">لم تتم إضافة فيديوهات بعد — أضف رابط فيديو بالأسفل وسيظهر للطلاب فوراً.</div>';
+        return;
+      }
+      box.innerHTML = list.map((v, i) => {
+        const isVis = v.active !== false;
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border ${isVis ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200 bg-slate-50 opacity-75'} text-xs">
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-slate-900">${i + 1}. ${v.title || 'فيديو بدون عنوان'}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isVis ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${isVis ? 'ظاهر للطلاب 👁️' : 'مخفي 🙈'}</span>
+              </div>
+              ${v.description ? `<div class="text-slate-600">${v.description}</div>` : ''}
+              <a href="${v.url}" target="_blank" rel="noopener noreferrer" dir="ltr" class="inline-block font-mono text-[11px] text-indigo-700 hover:underline truncate max-w-full">${v.url}</a>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="moveTutorialVideo(${i}, -1)" ${i === 0 ? 'disabled' : ''} title="تحريك لأعلى" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 font-bold">▲</button>
+              <button type="button" onclick="moveTutorialVideo(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''} title="تحريك لأسفل" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 font-bold">▼</button>
+              <button type="button" onclick="toggleTutorialVideoActive(${i})" class="px-2.5 py-1 rounded-lg font-extrabold transition ${isVis ? 'bg-amber-100 hover:bg-amber-200 text-amber-900' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">${isVis ? 'إخفاء' : 'إظهار'}</button>
+              <button type="button" onclick="deleteTutorialVideo(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function persistTutorialVideosList(newList) {
+      currentSettings.tutorial_videos = newList;
+      if (sb) {
+        const { error } = await sb.from('school_settings')
+          .update({ tutorial_videos: newList, updated_at: new Date().toISOString() })
+          .eq('id', 1);
+        if (error) {
+          showToast('تعذر حفظ الفيديوهات في Supabase — تأكد من تشغيل كود SQL الخاص بالفيديوهات أولاً');
+          return;
+        }
+      } else {
+        localStorage.setItem(DEMO_SETTINGS_KEY, JSON.stringify(currentSettings));
+      }
+      renderSettingsVideoList();
+      showToast('تم تحديث مكتبة الفيديوهات وتطبيقها على بوابة الطلاب ✓');
+    }
+
+    function addTutorialVideo() {
+      const title = (document.getElementById('newVideoTitle')?.value || '').trim();
+      const url = (document.getElementById('newVideoUrl')?.value || '').trim();
+      const description = (document.getElementById('newVideoDesc')?.value || '').trim();
+      if (!title || !url) return showToast('يرجى إدخال عنوان الفيديو والرابط');
+      if (!/^https?:\/\//i.test(url)) return showToast('يرجى إدخال رابط صحيح يبدأ بـ https://');
+      const next = [...getTutorialVideosList(), { id: 'vid_' + Date.now(), title, url, description, active: true }];
+      document.getElementById('newVideoTitle').value = '';
+      document.getElementById('newVideoUrl').value = '';
+      document.getElementById('newVideoDesc').value = '';
+      persistTutorialVideosList(next);
+    }
+
+    function toggleTutorialVideoActive(idx) {
+      const next = getTutorialVideosList().map((v, i) => i === idx ? { ...v, active: v.active === false } : v);
+      persistTutorialVideosList(next);
+    }
+
+    function moveTutorialVideo(idx, dir) {
+      const next = [...getTutorialVideosList()];
+      const target = idx + dir;
+      if (target < 0 || target >= next.length) return;
+      [next[idx], next[target]] = [next[target], next[idx]];
+      persistTutorialVideosList(next);
+    }
+
+    function deleteTutorialVideo(idx) {
+      const next = getTutorialVideosList().filter((_, i) => i !== idx);
+      persistTutorialVideosList(next);
+    }
 
   </script>
 </body>
