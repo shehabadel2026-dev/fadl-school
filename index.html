@@ -87,6 +87,16 @@
     </div>
   </div>
 
+  <!-- Maintenance Mode Full-Screen Overlay (Controlled by Developer) -->
+  <div id="maintenanceOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-5 text-center">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl space-y-4 border-2 border-teal-500/30">
+      <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto text-3xl shadow-sm">🛠️</div>
+      <h2 id="maintSchoolName" class="text-xl font-extrabold text-slate-900">جارٍ تحديث البوابة</h2>
+      <p id="maintMessageText" class="text-sm text-slate-600 leading-relaxed">جارٍ تحديث البوابة وإجراء صيانة سريعة، يرجى المحاولة بعد دقائق قليلة.</p>
+      <button type="button" onclick="location.reload()" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold shadow-sm transition">تحديث الصفحة 🔄</button>
+    </div>
+  </div>
+
   <!-- Main Content -->
   <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-7 flex-1">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -388,6 +398,13 @@
               class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold transition">استعلام الآن</button>
           </div>
 
+          <div id="lastTicketQuickBar" class="hidden mt-3 rounded-xl border border-emerald-200 bg-emerald-50/80 p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="text-[11px] text-emerald-700 font-bold">🎫 آخر شكوى لك:</div>
+              <div id="lastTicketQuickLabel" class="font-mono font-extrabold text-emerald-950 truncate"></div>
+            </div>
+            <button type="button" onclick="trackLastSavedTicket()" class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">متابعة فوراً</button>
+          </div>
           <div id="lookupResults" class="mt-4 space-y-3"></div>
         </div>
 
@@ -399,6 +416,23 @@
             <li>احتفظ بـ <strong>رقم المتابعة</strong> الذي سيظهر بعد الإرسال للاستعلام عن الحل لاحقاً.</li>
             <li>جميع الصور والمستندات محفوظة بشكل خاص ولا يطلع عليها إلا مسؤول الدعم الفني بالمدرسة.</li>
           </ul>
+        </div>
+
+        <!-- Quick Unified Email Finder Tool -->
+        <div class="bg-white rounded-2xl shadow-sm border border-sky-200/90 p-5 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center text-base">📧</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-800">اعرف بريدك المدرسي الموحد</h3>
+              <p class="text-[11px] text-slate-500">اكتب كود الطالب لإظهار بريدك الموحد المتوقع ونسخه</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="emailFinderCode" inputmode="numeric" oninput="updateEmailFinderPreview()" placeholder="أدخل كود الطالب..."
+              class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono outline-none focus:border-sky-600" />
+            <button type="button" onclick="copyFoundUnifiedEmail()" class="px-3 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold transition">نسخ 📋</button>
+          </div>
+          <div id="emailFinderOutput" class="hidden rounded-xl bg-sky-50 border border-sky-200 px-3 py-2 text-xs font-mono font-bold text-sky-900 text-left select-all" dir="ltr"></div>
         </div>
 
         <!-- Official Verified Ministry Links Hub -->
@@ -642,6 +676,15 @@
       portalSettings = { ...portalSettings, ...settings };
       startDeadlineCountdown(settings.deadline_at);
       renderTutorialVideos(settings.tutorial_videos);
+      const mOver = document.getElementById('maintenanceOverlay');
+      if (mOver) {
+        const isMaint = Boolean(settings.maintenance_mode);
+        mOver.classList.toggle('hidden', !isMaint);
+        const mName = document.getElementById('maintSchoolName');
+        const mMsg = document.getElementById('maintMessageText');
+        if (mName && settings.school_name) mName.textContent = `${settings.school_name} — صيانة وتحديث`;
+        if (mMsg && settings.maintenance_message) mMsg.textContent = settings.maintenance_message;
+      }
       const waEl = document.getElementById('directSupportWaLink');
       if (waEl) {
         const cleanWa = normalizeDigits(settings.support_whatsapp || '').replace(/^0/, '20');
@@ -937,6 +980,7 @@
           issue_type,
           created_at: new Date().toISOString()
         };
+        saveLastTicketToDevice(ticket_code, national_id, student_name);
         document.getElementById('modalTicketCode').textContent = ticket_code;
         document.getElementById('successModal').classList.remove('hidden');
         clearSavedDraft(false);
@@ -1024,7 +1068,13 @@
             <div class="text-xs text-slate-600">${r.service_type}: ${r.issue_type}</div>
             ${renderStatusStepper(r.status)}
             ${r.resolution
-              ? `<div class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg p-2.5 whitespace-pre-line"><strong>الرد والحل:</strong> ${r.resolution}</div>`
+              ? `<div class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg p-2.5 space-y-1.5">
+                   <div class="flex items-center justify-between gap-2">
+                     <strong>الرد والحل:</strong>
+                     <button type="button" onclick="copyStudentResolutionText(this)" data-res="${String(r.resolution).replace(/"/g, '&quot;')}" class="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold transition">📋 نسخ الرد</button>
+                   </div>
+                   <div class="whitespace-pre-line">${r.resolution}</div>
+                 </div>`
               : `<div class="text-xs text-slate-500">الشكوى قيد المراجعة لدى فريق الدعم الفني.</div>`
             }
             ${r.status === 'قيد المتابعة'
@@ -1726,6 +1776,79 @@
       if (wrap) wrap.innerHTML = '';
       document.getElementById('videoPlayerModal').classList.add('hidden');
     }
+
+
+    /* ================= V18 FEATURES: UNIFIED EMAIL FINDER, LAST TICKET BAR, COPY RESOLUTION ================= */
+    const LAST_TICKET_KEY = 'fadl_last_ticket_v18';
+
+    function saveLastTicketToDevice(ticket_code, national_id, student_name = '') {
+      try {
+        localStorage.setItem(LAST_TICKET_KEY, JSON.stringify({ ticket_code, national_id, student_name }));
+        renderLastTicketQuickBar();
+      } catch (_) {}
+    }
+
+    function renderLastTicketQuickBar() {
+      const bar = document.getElementById('lastTicketQuickBar');
+      const lbl = document.getElementById('lastTicketQuickLabel');
+      if (!bar || !lbl) return;
+      try {
+        const saved = JSON.parse(localStorage.getItem(LAST_TICKET_KEY) || 'null');
+        if (saved && (saved.ticket_code || saved.national_id)) {
+          lbl.textContent = saved.ticket_code + (saved.student_name ? ` — ${saved.student_name}` : '');
+          bar.classList.remove('hidden');
+          return;
+        }
+      } catch (_) {}
+      bar.classList.add('hidden');
+    }
+
+    function trackLastSavedTicket() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LAST_TICKET_KEY) || 'null');
+        if (!saved) return;
+        const inp = document.getElementById('lookupInput');
+        if (inp) {
+          inp.value = saved.ticket_code || saved.national_id;
+          lookupTicket();
+        }
+      } catch (_) {}
+    }
+
+    function updateEmailFinderPreview() {
+      const code = normalizeDigits(document.getElementById('emailFinderCode')?.value || '');
+      const out = document.getElementById('emailFinderOutput');
+      if (!out) return;
+      if (!code || code.length < 4) {
+        out.classList.add('hidden');
+        out.textContent = '';
+        return;
+      }
+      const dom = (portalSettings?.email_domain || 'giza1.moe.edu.eg').trim().replace(/^@/, '');
+      out.textContent = `${code}@${dom}`;
+      out.classList.remove('hidden');
+    }
+
+    function copyFoundUnifiedEmail() {
+      const out = document.getElementById('emailFinderOutput');
+      const email = (out?.textContent || '').trim();
+      if (!email) return;
+      navigator.clipboard?.writeText(email);
+      const orig = out.textContent;
+      out.textContent = `${orig}  ✓ تم النسخ`;
+      setTimeout(() => { if (out) out.textContent = orig; }, 1600);
+    }
+
+    function copyStudentResolutionText(btn) {
+      const txt = btn?.getAttribute('data-res') || '';
+      if (!txt) return;
+      navigator.clipboard?.writeText(txt);
+      const orig = btn.textContent;
+      btn.textContent = '✓ تم النسخ';
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+    }
+
+    renderLastTicketQuickBar();
 
   </script>
 </body>
