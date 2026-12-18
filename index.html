@@ -55,6 +55,44 @@
     html.dark-mode .text-amber-900, html.dark-mode .text-amber-950 { color: #fde68a !important; }
     html.dark-mode .text-emerald-900, html.dark-mode .text-emerald-950 { color: #a7f3d0 !important; }
     html.dark-mode #confirmSubmitModal .bg-white, html.dark-mode #studentCodeHelpModal .bg-white, html.dark-mode #crop4x6Modal .bg-white, html.dark-mode #successModal .bg-white, html.dark-mode #supplementModal .bg-white { background-color: #1e293b !important; color: #f1f5f9 !important; }
+  
+    /* Single-line RTL Announcement Ticker */
+    @keyframes rtlTickerScroll {
+      0% { left: 0%; transform: translateX(-100%); }
+      100% { left: 100%; transform: translateX(0%); }
+    }
+    .ticker-rtl-track {
+      position: relative;
+      overflow: hidden;
+      height: 1.75rem;
+      display: flex;
+      align-items: center;
+      direction: ltr;
+    }
+    .ticker-rtl-move {
+      position: absolute;
+      left: 0%;
+      white-space: nowrap;
+      direction: rtl;
+      will-change: left, transform;
+      animation: rtlTickerScroll var(--ticker-duration, 24s) linear infinite;
+    }
+    #urgentAnnouncementBanner:hover .ticker-rtl-move,
+    #urgentAnnouncementBanner:active .ticker-rtl-move {
+      animation-play-state: paused;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-rtl-move {
+        position: static;
+        animation: none;
+        white-space: normal;
+      }
+      .ticker-rtl-track {
+        height: auto;
+        direction: rtl;
+      }
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -114,11 +152,13 @@
     <strong>وضع المعاينة المحلي:</strong> لم يتم ربط بيانات Supabase في ملف <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">config.js</code> بعد — يتم الحفظ مؤقتاً على هذا المتصفح للتجربة.
   </div>
 
-  <!-- Urgent School Announcement Banner (Controlled from Admin Settings) -->
-  <div id="urgentAnnouncementBanner" class="hidden bg-gradient-to-l from-amber-500 via-amber-400 to-yellow-400 text-slate-950 border-b border-amber-600/30 py-2.5 px-4 text-center shadow-sm">
-    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold">
-      <span>📢 تنبيه هام:</span>
-      <span id="urgentAnnouncementText"></span>
+  <!-- Urgent School Announcement Banner (Controlled from Admin Settings - Single-Line Ticker) -->
+  <div id="urgentAnnouncementBanner" class="hidden bg-gradient-to-l from-amber-500 via-amber-400 to-yellow-400 text-slate-950 border-b border-amber-600/30 py-1.5 px-3 sm:px-4 shadow-sm" title="مرر المؤشر أو المس الشريط لإيقاف الحركة مؤقتاً">
+    <div class="max-w-7xl mx-auto flex items-center gap-2 sm:gap-3">
+      <span class="shrink-0 inline-flex items-center gap-1 bg-slate-950/90 text-amber-300 px-2.5 py-0.5 rounded-full text-xs font-extrabold shadow-sm">📢 تنبيه هام</span>
+      <div class="ticker-rtl-track flex-1">
+        <span id="urgentAnnouncementText" class="ticker-rtl-move text-xs sm:text-sm font-extrabold text-slate-950"></span>
+      </div>
     </div>
   </div>
 
@@ -737,7 +777,7 @@
         <li><strong>إيصال سداد المصروفات بالبريد أو فوري:</strong> ستجد «كود الطالب» مكوّن من 9 أرقام مطبوعاً أسفل اسم الطالب.</li>
         <li><strong>استمارة العام الماضي أو شهادة النجاح:</strong> مكتوب بوضوح بجوار الرقم القومي.</li>
         <li><strong>بوابة البريد الموحد:</strong> عند إدخال الرقم القومي في <a href="https://office365.emis.gov.eg/" target="_blank" class="text-teal-700 underline font-bold">office365.emis.gov.eg</a> يظهر الكود تلقائياً.</li>
-        <li><strong>شؤون الطلاب بالمدرسة:</strong> يمكنك الاستعلام عنه مباشرة من مسؤول الإحصاء بمدارس فضل الحديثة.</li>
+        <li><strong>شؤون الطلاب بالمدرسة:</strong> يمكنك الاستعلام عنه مباشرة من مسؤول الإحصاء بالمدرسة.</li>
       </ul>
       <button type="button" onclick="closeStudentCodeHelpModal()" class="w-full py-2 rounded-xl bg-teal-700 text-white text-xs font-extrabold">فهمت، إغلاق</button>
     </div>
@@ -839,12 +879,15 @@
         leftLogo.classList.add('hidden');
       }
 
-      // Urgent Announcement Banner
+      // Urgent Announcement Banner (Single-line animated ticker with adaptive speed)
       const annBanner = document.getElementById('urgentAnnouncementBanner');
       const annText = document.getElementById('urgentAnnouncementText');
       if (annBanner && annText) {
-        const hasAnn = Boolean(settings.announcement_active && (settings.announcement_text || '').trim());
-        annText.textContent = (settings.announcement_text || '').trim();
+        const cleanAnn = (settings.announcement_text || '').trim().replace(/\s+/g, ' ');
+        const hasAnn = Boolean(settings.announcement_active && cleanAnn);
+        annText.textContent = cleanAnn;
+        const durationSec = Math.max(15, Math.min(48, Math.round(cleanAnn.length * 0.22)));
+        annText.style.setProperty('--ticker-duration', `${durationSec}s`);
         annBanner.classList.toggle('hidden', !hasAnn);
       }
 
@@ -1629,7 +1672,7 @@
     async function downloadTicketReceiptPng() {
       const info = lastSubmittedTicket || {
         ticket_code: document.getElementById('modalTicketCode')?.textContent || 'FDL',
-        student_name: 'طالب مدارس فضل الحديثة',
+        student_name: 'طالب بالمدرسة',
         grade: '',
         section: '',
         service_type: 'الاستمارة الإلكترونية / البريد الموحد',
@@ -1668,7 +1711,7 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 32px Cairo, sans-serif';
-      const schoolTitle = document.getElementById('headerTitle')?.textContent || 'مدارس فضل الحديثة';
+      const schoolTitle = document.getElementById('headerTitle')?.textContent || 'بوابة دعم الطلاب';
       ctx.fillText(schoolTitle, 400, 110);
       ctx.fillStyle = '#CCFBF1';
       ctx.font = '700 22px Cairo, sans-serif';

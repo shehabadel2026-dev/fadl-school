@@ -6,7 +6,7 @@
   <link rel="manifest" href="./manifest-admin.json" />
   <link rel="apple-touch-icon" href="./icon-admin-192.png" />
   <meta name="theme-color" content="#0f3d75" />
-  <title>لوحة تحكم الدعم الفني — متابعة الاستمارة والبريد الموحد</title>
+  <title>لوحة تحكم</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1686,7 +1686,7 @@
           <img id="qrRightLogo" class="hidden h-20 w-20 object-contain" alt="شعار المدرسة" />
           <div class="flex-1">
             <div id="qrEduAdmin" class="text-sm font-bold text-slate-600">إدارة الدعم الفني والتحول الرقمي</div>
-            <h2 id="qrSchoolName" class="text-2xl font-extrabold text-slate-900 mt-1">مدارس فضل الحديثة</h2>
+            <h2 id="qrSchoolName" class="text-2xl font-extrabold text-slate-900 mt-1">اسم المدرسة</h2>
           </div>
           <img id="qrLeftLogo" class="hidden h-20 w-20 object-contain" alt="الشعار الثانوي" />
         </div>
@@ -1825,7 +1825,7 @@
   <div id="wallboardOverlay" class="hidden fixed inset-0 bg-slate-950 text-white z-[60] p-6 sm:p-10 flex flex-col justify-between overflow-y-auto no-print">
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
       <div>
-        <div id="wbSchoolName" class="text-2xl sm:text-4xl font-extrabold text-teal-400">مدارس فضل الحديثة</div>
+        <div id="wbSchoolName" class="text-2xl sm:text-4xl font-extrabold text-teal-400">اسم المدرسة</div>
         <div class="text-sm sm:text-base text-slate-400 mt-1">📺 شاشة المتابعة اللحظية لشكاوى الاستمارة الإلكترونية والبريد الموحد</div>
       </div>
       <div class="flex items-center gap-4">
@@ -2183,6 +2183,7 @@
       document.getElementById('s_school_name').value = currentSettings.school_name || '';
       document.getElementById('s_education_admin').value = currentSettings.education_admin || '';
       document.getElementById('sidebarSchoolName').textContent = currentSettings.school_name || 'منظومة متابعة الاستمارة';
+      syncAdminPageTitle(currentSettings.school_name);
       const mobName = document.getElementById('mobSchoolName');
       if (mobName) mobName.textContent = currentSettings.school_name || 'لوحة الدعم الفني';
       document.getElementById('sidebarEduAdmin').textContent = currentSettings.education_admin || 'والبريد المدرسي الموحد';
@@ -2378,6 +2379,9 @@
         currentSettings = updated;
         pendingLogos = { right: null, left: null };
         document.getElementById('sidebarSchoolName').textContent = updated.school_name;
+        const mobNameSave = document.getElementById('mobSchoolName');
+        if (mobNameSave) mobNameSave.textContent = updated.school_name || 'لوحة التحكم';
+        syncAdminPageTitle(updated.school_name);
         document.getElementById('sidebarEduAdmin').textContent = updated.education_admin;
         showToast('تم حفظ هوية وشعارات المدرسة وتطبيقها على بوابة الطالب والتقارير بنجاح');
       } catch (err) {
@@ -2601,7 +2605,12 @@
 
     let soundEnabled = localStorage.getItem('school_sound_alert') !== 'off';
     let unreadNewCount = 0;
-    const BASE_PAGE_TITLE = document.title;
+    let BASE_PAGE_TITLE = 'لوحة تحكم';
+    function syncAdminPageTitle(schoolName) {
+      const clean = (schoolName || '').trim();
+      BASE_PAGE_TITLE = clean ? `لوحة تحكم ${clean}` : 'لوحة تحكم';
+      document.title = unreadNewCount > 0 ? `(${unreadNewCount}) ${BASE_PAGE_TITLE}` : BASE_PAGE_TITLE;
+    }
 
     function updateSoundButtonUI() {
       const btn = document.getElementById('soundToggleBtn');
