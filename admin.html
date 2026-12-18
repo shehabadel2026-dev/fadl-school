@@ -243,7 +243,7 @@
           <button type="button" onclick="openWallboardMode()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-800 transition">📺 شاشة حية</button>
           <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت التطبيق</button>
           <a href="./index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800 transition">بوابة الطالب ↗</a>
-          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">v31</span>
+          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">v31.1</span>
         </div>
       </div>
       <!-- Internal Team Notice Banner (Visible to Staff & Admins only, never to Students) -->
@@ -2225,6 +2225,15 @@
   </div>
 
   <script>
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     const ADMIN_ISSUE_OPTIONS = {
       'الاستمارة الإلكترونية': [
         'خطأ في البيانات الأساسية (الاسم / الرقم القومي / الديانة)',
@@ -7973,20 +7982,18 @@
     // =========================================================================
     // v31 HYBRID EGYPTIAN NATIONAL ID OCR ENGINE (Local Tesseract.js + Optional Gemini Vision)
     // =========================================================================
-    let _tesseractLoadPromise = null;
-
     function loadTesseractLib() {
       if (window.Tesseract) return Promise.resolve(window.Tesseract);
-      if (_tesseractLoadPromise) return _tesseractLoadPromise;
-      _tesseractLoadPromise = new Promise((resolve, reject) => {
+      if (window._tesseractLoadPromise) return window._tesseractLoadPromise;
+      window._tesseractLoadPromise = new Promise((resolve, reject) => {
         const s = document.createElement('script');
         s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
         s.async = true;
         s.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('تعذر تحميل محرك القراءة المحلي'));
-        s.onerror = () => { _tesseractLoadPromise = null; reject(new Error('تعذر الاتصال بتحميل محرك القراءة المحلي')); };
+        s.onerror = () => { window._tesseractLoadPromise = null; reject(new Error('تعذر الاتصال بتحميل محرك القراءة المحلي')); };
         document.head.appendChild(s);
       });
-      return _tesseractLoadPromise;
+      return window._tesseractLoadPromise;
     }
 
     function normalizeArabicDigitsOcr(str) {

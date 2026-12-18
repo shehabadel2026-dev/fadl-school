@@ -137,7 +137,7 @@
           <button type="button" id="headerVideosBtn" onclick="openTutorialVideoModal(0)" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition">🎬 الشرح بالفيديو</button>
         </div>
         <img id="brandLeftLogo" class="hidden h-14 w-14 rounded-xl bg-white/95 p-1 object-contain shadow-sm shrink-0" alt="الشعار الثانوي" />
-        <span id="appVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100 select-none">v31</span>
+        <span id="appVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100 select-none">v31.1</span>
       </div>
     </div>
   </header>
@@ -878,6 +878,15 @@
   </div>
 
   <script>
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     const ISSUE_OPTIONS = {
       'الاستمارة الإلكترونية': [
         'خطأ في البيانات الأساسية (الاسم / الرقم القومي / الديانة)',
@@ -3447,20 +3456,18 @@
     // =========================================================================
     // v31 HYBRID EGYPTIAN NATIONAL ID OCR ENGINE (Local Tesseract.js + Optional Gemini Vision)
     // =========================================================================
-    let _tesseractLoadPromise = null;
-
     function loadTesseractLib() {
       if (window.Tesseract) return Promise.resolve(window.Tesseract);
-      if (_tesseractLoadPromise) return _tesseractLoadPromise;
-      _tesseractLoadPromise = new Promise((resolve, reject) => {
+      if (window._tesseractLoadPromise) return window._tesseractLoadPromise;
+      window._tesseractLoadPromise = new Promise((resolve, reject) => {
         const s = document.createElement('script');
         s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
         s.async = true;
         s.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('تعذر تحميل محرك القراءة المحلي'));
-        s.onerror = () => { _tesseractLoadPromise = null; reject(new Error('تعذر الاتصال بتحميل محرك القراءة المحلي')); };
+        s.onerror = () => { window._tesseractLoadPromise = null; reject(new Error('تعذر الاتصال بتحميل محرك القراءة المحلي')); };
         document.head.appendChild(s);
       });
-      return _tesseractLoadPromise;
+      return window._tesseractLoadPromise;
     }
 
     function normalizeArabicDigitsOcr(str) {
