@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="manifest" href="./manifest-admin.json" />
+  <link rel="apple-touch-icon" href="./icon-admin-192.png" />
   <meta name="theme-color" content="#0f3d75" />
   <title>لوحة تحكم الدعم الفني — متابعة الاستمارة والبريد الموحد</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -95,6 +96,25 @@
     html.dark-mode main .text-slate-600, html.dark-mode main .text-slate-500 { color: #cbd5e1 !important; }
     html.dark-mode main input, html.dark-mode main select, html.dark-mode main textarea, html.dark-mode #detailModal input, html.dark-mode #detailModal select, html.dark-mode #detailModal textarea { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
     html.dark-mode tbody tr:hover { background-color: #273549 !important; }
+    /* v19.2: Slim dark scrollbar for desktop sidebar on short laptop screens */
+    #desktopSidebar::-webkit-scrollbar { width: 5px; }
+    #desktopSidebar::-webkit-scrollbar-track { background: transparent; }
+    #desktopSidebar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    /* v19.2: Refined Dark Mode Contrast for tinted cards, badges, and tables */
+    html.dark-mode .bg-teal-50, html.dark-mode .bg-teal-50\/50, html.dark-mode .bg-teal-50\/70 { background-color: #132a2e !important; color: #ccfbf1 !important; border-color: #115e59 !important; }
+    html.dark-mode .bg-indigo-50, html.dark-mode .bg-indigo-50\/50 { background-color: #1e1b4b !important; color: #e0e7ff !important; border-color: #3730a3 !important; }
+    html.dark-mode .bg-sky-50, html.dark-mode .bg-sky-50\/40 { background-color: #0c2a3e !important; color: #bae6fd !important; border-color: #0369a1 !important; }
+    html.dark-mode .bg-emerald-50 { background-color: #0f291e !important; color: #a7f3d0 !important; border-color: #047857 !important; }
+    html.dark-mode .bg-amber-50, html.dark-mode .bg-amber-50\/40, html.dark-mode .bg-amber-50\/60 { background-color: #2c2210 !important; color: #fde68a !important; border-color: #92400e !important; }
+    html.dark-mode .bg-rose-50, html.dark-mode .bg-rose-50\/50, html.dark-mode .bg-rose-50\/60, html.dark-mode .bg-red-50, html.dark-mode .bg-red-50\/70 { background-color: #35121d !important; color: #fecdd3 !important; border-color: #9f1239 !important; }
+    html.dark-mode .bg-slate-100, html.dark-mode .bg-slate-100\/90 { background-color: #1e293b !important; color: #e2e8f0 !important; }
+    html.dark-mode .text-teal-900, html.dark-mode .text-teal-800, html.dark-mode .text-teal-700, html.dark-mode .text-teal-950 { color: #5eead4 !important; }
+    html.dark-mode .text-indigo-900, html.dark-mode .text-indigo-800, html.dark-mode .text-indigo-950 { color: #c7d2fe !important; }
+    html.dark-mode .text-purple-900, html.dark-mode .text-purple-800 { color: #d8b4fe !important; }
+    html.dark-mode .text-amber-900, html.dark-mode .text-amber-950, html.dark-mode .text-amber-800 { color: #fde68a !important; }
+    html.dark-mode .text-emerald-900, html.dark-mode .text-emerald-800, html.dark-mode .text-emerald-950 { color: #6ee7b7 !important; }
+    html.dark-mode .text-rose-900, html.dark-mode .text-rose-800, html.dark-mode .text-red-900, html.dark-mode .text-red-800 { color: #fda4af !important; }
+    html.dark-mode thead.bg-slate-50 { background-color: #0f172a !important; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -153,7 +173,7 @@
     </header>
 
     <!-- Right Sidebar (Desktop Mode) -->
-    <aside id="desktopSidebar" class="sidebar no-print w-64 shrink-0 text-white flex flex-col justify-between p-4 sticky top-0 h-screen">
+    <aside id="desktopSidebar" class="sidebar no-print w-64 shrink-0 text-white flex flex-col justify-between p-4 sticky top-0 h-screen overflow-y-auto">
       <div>
         <div class="px-2 py-3 mb-3 border-b border-slate-800">
           <div id="sidebarSchoolName" class="text-base font-extrabold text-white leading-snug">منظومة متابعة الاستمارة</div>
