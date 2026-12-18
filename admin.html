@@ -243,7 +243,7 @@
           <button type="button" onclick="openWallboardMode()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-800 transition">📺 شاشة حية</button>
           <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت التطبيق</button>
           <a href="./index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800 transition">بوابة الطالب ↗</a>
-          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">v31.1</span>
+          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">v32</span>
         </div>
       </div>
       <!-- Internal Team Notice Banner (Visible to Staff & Admins only, never to Students) -->
@@ -593,8 +593,31 @@
 
           <form id="manualForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <input type="text" id="m_name" required placeholder="اسم الطالب رباعي *" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            <input type="text" id="m_nid" required maxlength="14" placeholder="الرقم القومي (14 رقم) *" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
-            <input type="text" id="m_code" required placeholder="كود الطالب *" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            <input type="text" id="m_nid" required maxlength="14" oninput="updateManualExpectedCreds()" placeholder="الرقم القومي (14 رقم) *" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            <input type="text" id="m_code" required oninput="updateManualExpectedCreds()" placeholder="كود الطالب *" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            <div id="m_expectedCredsCard" class="md:col-span-2 rounded-xl bg-sky-50/90 border border-sky-200 p-3 text-xs space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-sky-950">📧 البريد الموحد وكلمة المرور المتوقعة للطالب:</span>
+                <button type="button" id="m_copyBothCredsBtn" onclick="copyManualBothCreds()" class="hidden px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-extrabold transition">📋 نسخ البريد وكلمة المرور معاً</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="bg-white rounded-lg border border-sky-200 px-2.5 py-2 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold text-slate-500">البريد الموحد المتوقع:</div>
+                    <div id="m_expectedEmailText" class="font-mono font-extrabold text-sky-900 truncate select-all" dir="ltr">— (أدخل كود الطالب)</div>
+                  </div>
+                  <button type="button" id="m_copyEmailBtn" onclick="copyManualExpectedEmail()" class="hidden shrink-0 px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[10px] font-extrabold">📋 نسخ</button>
+                </div>
+                <div class="bg-white rounded-lg border border-amber-200 px-2.5 py-2 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold text-slate-500">كلمة المرور الافتراضية المتوقعة:</div>
+                    <div id="m_expectedPassText" class="font-mono font-extrabold text-amber-900 truncate select-all" dir="ltr">Std#000000</div>
+                  </div>
+                  <button type="button" id="m_copyPassBtn" onclick="copyManualExpectedPass()" class="hidden shrink-0 px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-extrabold">📋 نسخ</button>
+                </div>
+              </div>
+              <div class="text-[10px] text-slate-600">(تُحسب كلمة المرور تلقائياً: <span class="font-mono font-bold" dir="ltr">Std#</span> متبوعة بالأرقام من الثاني إلى السابع من اليسار في الرقم القومي)</div>
+            </div>
             <input type="text" id="m_whatsapp" required placeholder="رقم الواتساب *" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
             <input type="text" id="m_extra_phone" maxlength="11" placeholder="رقم هاتف إضافي (اختياري)" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
             <input type="email" id="m_alt_email" required dir="ltr" placeholder="البريد الإلكتروني البديل *" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono text-left" />
@@ -3662,8 +3685,9 @@
       updateDetailNavControls();
 
       const copyBtn = (val, lbl) => val ? `<button type="button" onclick="copyFieldText('${String(val).replace(/'/g, "\\'")}', '${lbl}')" title="نسخ ${lbl}" class="mr-1 px-1.5 py-0.5 rounded bg-slate-200/80 hover:bg-teal-100 text-slate-700 text-[10px] font-bold transition">📋</button>` : '';
-      const emailDomain = (currentSettings.email_domain || 'giza1.moe.edu.eg').trim();
+      const emailDomain = (currentSettings.email_domain || 'giza1.moe.edu.eg').trim().replace(/^@/, '');
       const predictedEmail = c.student_code && c.student_code !== '-' ? `${c.student_code}@${emailDomain}` : '';
+      const predictedPass = computeExpectedPassword(c.national_id);
 
       const formExtraHtml = c.service_type === 'الاستمارة الإلكترونية' ? `
         <div><strong>العنوان الحالي:</strong> ${c.current_address || '—'} ${copyBtn(c.current_address, 'العنوان')}</div>
@@ -3678,8 +3702,20 @@
       const altEmailHtml = meta.altEmail
         ? `<div class="sm:col-span-2 bg-amber-50 p-2.5 rounded-lg border border-amber-200 text-amber-900 flex flex-wrap items-center justify-between gap-2"><div><strong>البريد الإلكتروني البديل:</strong> <span class="font-mono font-bold select-all" dir="ltr">${meta.altEmail}</span></div>${copyBtn(meta.altEmail, 'البريد البديل')}</div>`
         : '';
-      const predictedEmailHtml = predictedEmail
-        ? `<div class="sm:col-span-2 bg-sky-50 p-2.5 rounded-lg border border-sky-200 text-sky-900 flex flex-wrap items-center justify-between gap-2"><div><strong>البريد الموحد المتوقع:</strong> <span class="font-mono font-bold select-all" dir="ltr">${predictedEmail}</span></div>${copyBtn(predictedEmail, 'البريد الموحد')}</div>`
+      const predictedEmailHtml = (predictedEmail || predictedPass)
+        ? `<div class="sm:col-span-2 bg-sky-50/90 p-3 rounded-xl border border-sky-200 text-sky-950 space-y-2">
+             <div class="flex flex-wrap items-center justify-between gap-2">
+               <strong class="text-xs text-sky-900">📧 البريد الموحد وكلمة المرور الافتراضية المتوقعة:</strong>
+               <div class="flex flex-wrap items-center gap-1.5">
+                 ${(predictedEmail && predictedPass) ? `<button type="button" onclick="copyFieldText('${predictedEmail}\n${predictedPass}', 'البريد وكلمة المرور')" class="px-2 py-0.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-[10px] font-extrabold transition">📋 نسخ الاثنين معاً</button>` : ''}
+                 ${(predictedEmail || predictedPass) ? `<button type="button" onclick="insertExpectedCredsToResolution('${predictedEmail}', '${predictedPass}')" class="px-2 py-0.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-extrabold transition">➕ إدراج في الرد</button>` : ''}
+               </div>
+             </div>
+             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+               ${predictedEmail ? `<div class="bg-white rounded-lg border border-sky-200 px-2.5 py-1.5 flex items-center justify-between gap-1.5"><span class="text-[11px]"><strong>البريد:</strong> <span class="font-mono font-bold select-all" dir="ltr">${predictedEmail}</span></span>${copyBtn(predictedEmail, 'البريد الموحد')}</div>` : ''}
+               ${predictedPass ? `<div class="bg-amber-50/80 rounded-lg border border-amber-200 px-2.5 py-1.5 flex items-center justify-between gap-1.5"><span class="text-[11px] text-amber-950"><strong>كلمة المرور:</strong> <span class="font-mono font-extrabold select-all" dir="ltr">${predictedPass}</span></span>${copyBtn(predictedPass, 'كلمة المرور المتوقعة')}</div>` : ''}
+             </div>
+           </div>`
         : '';
 
       document.getElementById('d_infoGrid').innerHTML = `
@@ -5795,6 +5831,7 @@
         <button type="button" onclick="copyFieldText('${c.student_code || ''}', 'كود الطالب')" class="px-2 py-1 rounded-lg bg-white hover:bg-teal-100 border border-teal-200 font-bold text-slate-800">📋 الكود</button>
         <button type="button" onclick="copyFieldText('${(c.student_name || '').replace(/'/g, '')}', 'الاسم')" class="px-2 py-1 rounded-lg bg-white hover:bg-teal-100 border border-teal-200 font-bold text-slate-800">📋 الاسم</button>
         ${predictedEmail ? `<button type="button" onclick="copyFieldText('${predictedEmail}', 'البريد الموحد')" class="px-2 py-1 rounded-lg bg-white hover:bg-teal-100 border border-teal-200 font-bold text-slate-800">📋 البريد المتوقع</button>` : ''}
+        ${computeExpectedPassword(c.national_id) ? `<button type="button" onclick="copyFieldText('${computeExpectedPassword(c.national_id)}', 'كلمة المرور المتوقعة')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 font-bold text-amber-950">🔑 كلمة المرور المتوقعة</button>` : ''}
         <a href="https://moe-register.emis.gov.eg/login" target="_blank" class="px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold">🔗 الاستمارة</a>
         <a href="https://student.emis.gov.eg/login" target="_blank" class="px-2 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white font-bold">🔗 بيانات تلميذ</a>`;
     }
@@ -8300,8 +8337,75 @@
       if (addr) { const el = document.getElementById('m_address'); if (el) el.value = addr; }
       if (police) { const el = document.getElementById('m_police'); if (el) el.value = police; }
 
+      if (typeof updateManualExpectedCreds === 'function') updateManualExpectedCreds();
       closeAdminIdOcrModal();
       showToast('✓ تم توزيع بيانات البطاقة على حقول النموذج بنجاح');
+    }
+
+  
+    // =========================================================================
+    // v32: EXPECTED UNIFIED EMAIL & DEFAULT PASSWORD (Std# + digits 2..7 of NID)
+    // =========================================================================
+    function computeExpectedPassword(rawNid) {
+      const clean = normalizeArabicDigitsOcr(rawNid || '').replace(/\D/g, '');
+      if (clean.length < 7) return '';
+      return `Std#${clean.slice(1, 7)}`;
+    }
+
+    function updateManualExpectedCreds() {
+      const code = normalizeArabicDigitsOcr(document.getElementById('m_code')?.value || '').replace(/\D/g, '');
+      const nid = normalizeArabicDigitsOcr(document.getElementById('m_nid')?.value || '').replace(/\D/g, '');
+      const domain = (currentSettings?.email_domain || 'giza1.moe.edu.eg').trim().replace(/^@/, '');
+      const email = code.length >= 4 ? `${code}@${domain}` : '';
+      const pass = computeExpectedPassword(nid);
+
+      const emailEl = document.getElementById('m_expectedEmailText');
+      const passEl = document.getElementById('m_expectedPassText');
+      const btnE = document.getElementById('m_copyEmailBtn');
+      const btnP = document.getElementById('m_copyPassBtn');
+      const btnB = document.getElementById('m_copyBothCredsBtn');
+
+      if (emailEl) emailEl.textContent = email || '— (أدخل كود الطالب)';
+      if (passEl) passEl.textContent = pass || 'Std#000000';
+      btnE?.classList.toggle('hidden', !email);
+      btnP?.classList.toggle('hidden', !pass);
+      btnB?.classList.toggle('hidden', !(email && pass));
+    }
+
+    function copyManualExpectedEmail() {
+      const txt = (document.getElementById('m_expectedEmailText')?.textContent || '').trim();
+      if (txt && txt.includes('@')) copyFieldText(txt, 'البريد الموحد المتوقع');
+    }
+
+    function copyManualExpectedPass() {
+      const txt = (document.getElementById('m_expectedPassText')?.textContent || '').trim();
+      if (txt && txt !== 'Std#000000') copyFieldText(txt, 'كلمة المرور المتوقعة');
+    }
+
+    function copyManualBothCreds() {
+      const e = (document.getElementById('m_expectedEmailText')?.textContent || '').trim();
+      const p = (document.getElementById('m_expectedPassText')?.textContent || '').trim();
+      if (e.includes('@') && p && p !== 'Std#000000') {
+        copyFieldText(`البريد المدرسي الموحد:\n${e}\nكلمة المرور الافتراضية:\n${p}`, 'البريد وكلمة المرور');
+      }
+    }
+
+    function insertExpectedCredsToResolution(email, pass) {
+      const area = document.getElementById('d_resolution');
+      if (!area) return;
+      const lines = [];
+      if (email) lines.push(email);
+      if (pass) lines.push(pass);
+      if (!lines.length) return;
+      const block = lines.join('\n');
+      const cur = area.value.trim();
+      if (cur && cur.includes(block)) {
+        showToast('البريد وكلمة المرور موجودان بالفعل في خانة الرد');
+        return;
+      }
+      area.value = cur ? `${cur}\n${block}` : block;
+      if (typeof syncQuickChipStates === 'function') syncQuickChipStates();
+      showToast('✓ تم إدراج البريد وكلمة المرور في خانة الرد');
     }
 
   </script>

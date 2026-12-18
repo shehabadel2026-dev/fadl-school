@@ -137,7 +137,7 @@
           <button type="button" id="headerVideosBtn" onclick="openTutorialVideoModal(0)" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition">🎬 الشرح بالفيديو</button>
         </div>
         <img id="brandLeftLogo" class="hidden h-14 w-14 rounded-xl bg-white/95 p-1 object-contain shadow-sm shrink-0" alt="الشعار الثانوي" />
-        <span id="appVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100 select-none">v31.1</span>
+        <span id="appVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100 select-none">v32</span>
       </div>
     </div>
   </header>
@@ -623,8 +623,13 @@
             <button type="button" onclick="copyFoundUnifiedEmail()" class="px-3 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold transition">نسخ 📋</button>
           </div>
           <div id="emailFinderOutput" class="hidden rounded-xl bg-sky-50 border border-sky-200 px-3 py-2 text-xs font-mono font-bold text-sky-900 text-left select-all" dir="ltr"></div>
+          <div class="flex gap-2">
+            <input type="text" id="emailFinderNid" maxlength="14" inputmode="numeric" oninput="updateEmailFinderPreview()" placeholder="الرقم القومي (اختياري لحساب كلمة المرور تلقائياً)..."
+              class="flex-1 rounded-xl border border-amber-300 px-3 py-2 text-xs font-mono outline-none focus:border-amber-600" />
+            <button type="button" id="copyFinderPassBtn" onclick="copyFoundExpectedPass()" class="hidden px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition">نسخ 🔑</button>
+          </div>
           <div id="emailDefaultPassHint" class="rounded-xl bg-amber-50/90 border border-amber-200 px-3 py-2 text-[11px] text-amber-950 leading-relaxed space-y-0.5">
-            <div class="font-extrabold">🔑 كلمة المرور الافتراضية: <span class="font-mono text-amber-900 bg-white px-1.5 py-0.5 rounded border border-amber-300 select-all" dir="ltr">Std#000000</span></div>
+            <div class="font-extrabold">🔑 كلمة المرور الافتراضية: <span id="emailFinderPassValue" class="font-mono text-amber-900 bg-white px-1.5 py-0.5 rounded border border-amber-300 select-all" dir="ltr">Std#000000</span></div>
             <div class="text-[10px] text-amber-800">(استبدل الست أصفار بالأرقام من الثاني إلى السابع من اليسار في الرقم القومي)</div>
           </div>
         </div>
@@ -694,9 +699,20 @@
       </div>
       <h3 id="portalSuccessTitle" class="text-xl font-extrabold text-slate-800 mb-1">تم تسجيل شكواك بنجاح</h3>
       <p id="portalSuccessSubtitle" class="text-sm text-slate-500 mb-4">تم إرسال بياناتك فوراً إلى فريق الدعم الفني، احتفظ برقم المتابعة التالي:</p>
-      <div class="bg-teal-50 border border-teal-200 rounded-xl py-3 px-4 mb-4 flex items-center justify-between">
+      <div class="bg-teal-50 border border-teal-200 rounded-xl py-3 px-4 mb-3 flex items-center justify-between">
         <span id="modalTicketCode" class="text-xl font-extrabold font-mono text-teal-800 tracking-wider"></span>
         <button type="button" onclick="copyTicketCode()" class="text-xs font-bold bg-teal-700 text-white px-3 py-1.5 rounded-lg hover:bg-teal-800">نسخ الرقم</button>
+      </div>
+      <div id="successExpectedCredsBox" class="hidden mb-4 rounded-xl bg-sky-50 border border-sky-200 p-3 text-right space-y-1.5 text-xs">
+        <div class="font-extrabold text-sky-900">📧 بريدك الموحد وكلمة المرور الافتراضية المتوقعة:</div>
+        <div class="flex items-center justify-between gap-2 bg-white rounded-lg border border-sky-200 px-2.5 py-1.5">
+          <span id="succExpectedEmail" class="font-mono font-bold text-sky-900 truncate select-all" dir="ltr"></span>
+          <button type="button" onclick="copySuccessExpectedEmail()" class="shrink-0 px-2 py-0.5 rounded bg-sky-700 text-white text-[10px] font-extrabold">نسخ 📋</button>
+        </div>
+        <div class="flex items-center justify-between gap-2 bg-amber-50 rounded-lg border border-amber-200 px-2.5 py-1.5">
+          <span class="text-[11px] font-bold text-amber-950">كلمة المرور: <span id="succExpectedPass" class="font-mono font-extrabold select-all" dir="ltr"></span></span>
+          <button type="button" onclick="copySuccessExpectedPass()" class="shrink-0 px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-extrabold">نسخ 📋</button>
+        </div>
       </div>
       <div id="kioskSuccessCountdown" class="hidden mb-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-extrabold py-2 px-3"></div>
       <button type="button" onclick="downloadTicketReceiptPng()" class="w-full mb-2.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm transition">🖼️ حفظ إيصال الشكوى كصورة (PNG)</button>
@@ -1301,6 +1317,7 @@
         };
         if (!window.v19IsKiosk) saveLastTicketToDevice(ticket_code, national_id, student_name);
         document.getElementById('modalTicketCode').textContent = ticket_code;
+        populateSuccessExpectedCreds(student_code, national_id);
         document.getElementById('successModal').classList.remove('hidden');
         clearSavedDraft(false);
         if (window.v19ProcessedFiles) window.v19ProcessedFiles = {};
@@ -3831,6 +3848,62 @@
       if (typeof updateFormProgress === 'function') updateFormProgress();
       if (typeof saveDraftToLocal === 'function') saveDraftToLocal();
       closeStudentIdOcrModal();
+    }
+
+  
+    // =========================================================================
+    // v32: EXPECTED UNIFIED EMAIL & DEFAULT PASSWORD (Std# + digits 2..7 of NID)
+    // =========================================================================
+    function computeStudentExpectedPass(rawNid) {
+      const clean = normalizeArabicDigitsOcr(rawNid || '').replace(/\D/g, '');
+      if (clean.length < 7) return '';
+      return `Std#${clean.slice(1, 7)}`;
+    }
+
+    function populateSuccessExpectedCreds(studentCode, nationalId) {
+      const box = document.getElementById('successExpectedCredsBox');
+      const eEl = document.getElementById('succExpectedEmail');
+      const pEl = document.getElementById('succExpectedPass');
+      if (!box || !eEl || !pEl) return;
+      const cleanCode = normalizeArabicDigitsOcr(studentCode || '').replace(/\D/g, '');
+      const dom = (portalSettings?.email_domain || 'giza1.moe.edu.eg').trim().replace(/^@/, '');
+      const email = cleanCode.length >= 4 ? `${cleanCode}@${dom}` : '';
+      const pass = computeStudentExpectedPass(nationalId);
+      if (!email && !pass) { box.classList.add('hidden'); return; }
+      eEl.textContent = email || '—';
+      pEl.textContent = pass || 'Std#000000';
+      box.classList.remove('hidden');
+    }
+
+    function copySuccessExpectedEmail() {
+      const t = (document.getElementById('succExpectedEmail')?.textContent || '').trim();
+      if (t && t.includes('@')) navigator.clipboard?.writeText(t);
+    }
+
+    function copySuccessExpectedPass() {
+      const t = (document.getElementById('succExpectedPass')?.textContent || '').trim();
+      if (t) navigator.clipboard?.writeText(t);
+    }
+
+    const _origUpdateEmailFinderV32 = updateEmailFinderPreview;
+    updateEmailFinderPreview = function() {
+      _origUpdateEmailFinderV32();
+      const nidVal = document.getElementById('emailFinderNid')?.value || '';
+      const pass = computeStudentExpectedPass(nidVal);
+      const pVal = document.getElementById('emailFinderPassValue');
+      const pBtn = document.getElementById('copyFinderPassBtn');
+      if (pVal) pVal.textContent = pass || 'Std#000000';
+      if (pBtn) pBtn.classList.toggle('hidden', !pass);
+    };
+
+    function copyFoundExpectedPass() {
+      const pVal = document.getElementById('emailFinderPassValue');
+      const txt = (pVal?.textContent || '').trim();
+      if (!txt || txt === 'Std#000000') return;
+      navigator.clipboard?.writeText(txt);
+      const orig = pVal.textContent;
+      pVal.textContent = `${orig} ✓`;
+      setTimeout(() => { if (pVal) pVal.textContent = orig; }, 1400);
     }
 
   </script>
