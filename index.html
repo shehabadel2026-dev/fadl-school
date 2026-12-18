@@ -137,7 +137,7 @@
           <button type="button" id="headerVideosBtn" onclick="openTutorialVideoModal(0)" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition">🎬 الشرح بالفيديو</button>
         </div>
         <img id="brandLeftLogo" class="hidden h-14 w-14 rounded-xl bg-white/95 p-1 object-contain shadow-sm shrink-0" alt="الشعار الثانوي" />
-        <span id="appVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100 select-none">v29</span>
+        <span id="appVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100 select-none">v31</span>
       </div>
     </div>
   </header>
@@ -326,7 +326,17 @@
 
           <!-- STEP 1: Basic Student Data -->
           <div id="wizardStep_1" class="wizard-panel space-y-4">
-            <h3 class="text-sm font-extrabold text-teal-800 bg-teal-50/70 px-3.5 py-2 rounded-lg mb-4 border-r-4 border-teal-600">أولاً: بيانات الطالب الأساسية</h3>
+            <h3 class="text-sm font-extrabold text-teal-800 bg-teal-50/70 px-3.5 py-2 rounded-lg mb-3 border-r-4 border-teal-600">أولاً: بيانات الطالب الأساسية</h3>
+            <div id="idOcrQuickScanBar" class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 flex flex-wrap items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-indigo-950">🪪 ميزة ذكية: تعبئة البيانات تلقائياً من صورة البطاقة</div>
+                <div class="text-[11px] text-indigo-800/90 mt-0.5">صوّر أو اختر بطاقة الرقم القومي لاستخراج الاسم والرقم القومي والعنوان وقسم الشرطة وتوزيعها تلقائياً (وتُرفق بالشكوى أيضاً).</div>
+              </div>
+              <div class="shrink-0">
+                <input type="file" id="id_ocr_quick_file" accept="image/*" class="hidden" onchange="startStudentIdCardOcr(this.files?.[0], true)" />
+                <button type="button" onclick="document.getElementById('id_ocr_quick_file')?.click()" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold shadow-sm transition">📷 مسح بطاقة الرقم القومي</button>
+              </div>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">الاسم رباعي <span class="text-rose-500">*</span></label>
@@ -525,8 +535,9 @@
                   <img id="id_card_preview" class="hidden h-20 w-auto rounded-lg object-cover mb-2 border border-slate-200" alt="معاينة البطاقة" />
                   <span id="id_card_label" class="text-xs font-bold text-slate-600">اضغط لرفع صورة البطاقة الشخصية (JPG/PNG)</span>
                 </label>
-                <div id="id_card_tools" class="hidden mt-2 flex justify-center">
+                <div id="id_card_tools" class="hidden mt-2 flex flex-wrap justify-center gap-1.5">
                   <button type="button" onclick="rotateStudentFile('id_card')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 transition">↻ تدوير الصورة 90°</button>
+                  <button type="button" id="idCardStep3OcrBtn" onclick="startStudentIdCardOcrFromUploaded()" class="px-3 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold transition">🪪 سحب وتوزيع البيانات من البطاقة</button>
                 </div>
               </div>
 
@@ -575,9 +586,10 @@
           </div>
 
           <div id="lastTicketQuickBar" class="hidden mt-3 rounded-xl border border-emerald-200 bg-emerald-50/80 p-2.5 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
+            <div class="min-w-0 space-y-1">
               <div class="text-[11px] text-emerald-700 font-bold">🎫 آخر شكوى لك:</div>
               <div id="lastTicketQuickLabel" class="font-mono font-extrabold text-emerald-950 truncate"></div>
+              <div id="lastTicketLiveBadge" class="hidden"></div>
             </div>
             <button type="button" onclick="trackLastSavedTicket()" class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">متابعة فوراً</button>
           </div>
@@ -611,6 +623,10 @@
             <button type="button" onclick="copyFoundUnifiedEmail()" class="px-3 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold transition">نسخ 📋</button>
           </div>
           <div id="emailFinderOutput" class="hidden rounded-xl bg-sky-50 border border-sky-200 px-3 py-2 text-xs font-mono font-bold text-sky-900 text-left select-all" dir="ltr"></div>
+          <div id="emailDefaultPassHint" class="rounded-xl bg-amber-50/90 border border-amber-200 px-3 py-2 text-[11px] text-amber-950 leading-relaxed space-y-0.5">
+            <div class="font-extrabold">🔑 كلمة المرور الافتراضية: <span class="font-mono text-amber-900 bg-white px-1.5 py-0.5 rounded border border-amber-300 select-all" dir="ltr">Std#000000</span></div>
+            <div class="text-[10px] text-amber-800">(استبدل الست أصفار بالأرقام من الثاني إلى السابع من اليسار في الرقم القومي)</div>
+          </div>
         </div>
 
         <!-- Official Verified Ministry Links Hub -->
@@ -715,7 +731,16 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">صورة شخصية 4×6 (إن طُلبت)</label>
-            <input type="file" id="sup_photo_4x6" accept="image/*" class="block w-full text-xs text-slate-600 file:ml-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-teal-700 file:text-white file:font-bold" />
+            <input type="file" id="sup_photo_4x6" accept="image/*" onchange="handleSupPhoto4x6Select(this)" class="block w-full text-xs text-slate-600 file:ml-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-teal-700 file:text-white file:font-bold" />
+            <div id="sup_photo_4x6_previewWrap" class="hidden mt-2 p-2 rounded-xl border border-teal-200 bg-teal-50/70 space-y-2">
+              <div class="flex items-center gap-2">
+                <img id="sup_photo_4x6_preview" class="w-12 h-16 object-cover rounded-lg border border-teal-300 bg-white shrink-0" />
+                <div class="flex-1 space-y-1">
+                  <button type="button" onclick="openPhoto4x6Cropper('supplement')" class="w-full py-1.5 px-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-extrabold transition">✂️ قص تلقائي 4×6 (مستطيل + خلفية بيضاء)</button>
+                  <div id="sup_photo_4x6_status" class="text-[10px] font-bold text-teal-800">اضغط للقص التلقائي وتجهيز الصورة بمقاس الاستمارة.</div>
+                </div>
+              </div>
+            </div>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">صورة البطاقة الشخصية (إن طُلبت)</label>
@@ -806,7 +831,7 @@
   </div>
 
   <!-- v25: Rectangular 4x6 Auto-Crop + Auto-Enhancer + Student Info Strip -->
-  <div id="crop4x6Modal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+  <div id="crop4x6Modal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-[60] flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5 my-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
         <div>
@@ -1345,6 +1370,9 @@
           return;
         }
 
+        window._v30LookupCache = window._v30LookupCache || {};
+        rows.forEach(r => { if (r.ticket_code) window._v30LookupCache[r.ticket_code] = r; });
+
         container.innerHTML = rows.map(r => `
           <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -1361,8 +1389,16 @@
                      <button type="button" onclick="copyStudentResolutionText(this)" data-res="${String(r.resolution).replace(/"/g, '&quot;')}" class="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold transition">📋 نسخ الرد</button>
                    </div>
                    <div class="whitespace-pre-line">${r.resolution}</div>
+                   ${r.resolution_image_url ? `
+                     <div class="pt-2 mt-1.5 border-t border-emerald-200/80 space-y-1.5">
+                       <div class="text-[11px] font-extrabold text-emerald-800">🖼️ صورة توضيحية مرفقة من الدعم الفني:</div>
+                       <a href="${r.resolution_image_url}" target="_blank" rel="noopener" class="block overflow-hidden rounded-lg border border-emerald-300 bg-white">
+                         <img src="${r.resolution_image_url}" alt="صورة الرد" class="max-h-48 w-full object-contain bg-white" />
+                       </a>
+                       <a href="${r.resolution_image_url}" target="_blank" rel="noopener" class="inline-block text-[11px] font-extrabold text-emerald-700 hover:underline">فتح الصورة بحجم كامل ↗</a>
+                     </div>` : ''}
                  </div>`
-              : `<div class="text-xs text-slate-500">الشكوى قيد المراجعة لدى فريق الدعم الفني.</div>`
+              : (r.resolution_image_url ? `<div class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg p-2.5 space-y-1.5"><div class="text-[11px] font-extrabold text-emerald-800">🖼️ صورة توضيحية مرفقة من الدعم الفني:</div><a href="${r.resolution_image_url}" target="_blank" rel="noopener" class="block overflow-hidden rounded-lg border border-emerald-300 bg-white"><img src="${r.resolution_image_url}" alt="صورة الرد" class="max-h-48 w-full object-contain bg-white" /></a></div>` : `<div class="text-xs text-slate-500">الشكوى قيد المراجعة لدى فريق الدعم الفني.</div>`)
             }
             ${(Array.isArray(r.supplement_checklist) && r.supplement_checklist.length)
               ? `<div class="rounded-lg bg-amber-50 border border-amber-300 p-2.5 text-xs text-amber-950 space-y-1">
@@ -1386,7 +1422,22 @@
       }
     }
 
+    window.v30SupCroppedPhoto4x6 = null;
+    function handleSupPhoto4x6Select(input) {
+      window.v30SupCroppedPhoto4x6 = null;
+      const wrap = document.getElementById('sup_photo_4x6_previewWrap');
+      const img = document.getElementById('sup_photo_4x6_preview');
+      const st = document.getElementById('sup_photo_4x6_status');
+      const file = input?.files?.[0];
+      if (!file) { wrap?.classList.add('hidden'); return; }
+      if (img) img.src = URL.createObjectURL(file);
+      if (st) { st.className = 'text-[10px] font-bold text-teal-800'; st.textContent = 'اضغط للقص التلقائي وتجهيز الصورة بمقاس الاستمارة.'; }
+      wrap?.classList.remove('hidden');
+    }
+
     function openSupplementModal(ticketCode) {
+      window.v30SupCroppedPhoto4x6 = null;
+      document.getElementById('sup_photo_4x6_previewWrap')?.classList.add('hidden');
       document.getElementById('supplementForm').reset();
       document.getElementById('sup_ticket_code').value = ticketCode;
       document.getElementById('supTicketLabel').textContent = `رقم الشكوى: ${ticketCode}`;
@@ -1418,7 +1469,7 @@
         return;
       }
 
-      const photoFile = document.getElementById('sup_photo_4x6').files?.[0];
+      const photoFile = window.v30SupCroppedPhoto4x6 || document.getElementById('sup_photo_4x6').files?.[0];
       const idFile = document.getElementById('sup_id_card').files?.[0];
       const current_address = document.getElementById('sup_address').value.trim();
       const police_station = document.getElementById('sup_police').value.trim();
@@ -2089,16 +2140,55 @@
     function renderLastTicketQuickBar() {
       const bar = document.getElementById('lastTicketQuickBar');
       const lbl = document.getElementById('lastTicketQuickLabel');
+      const badge = document.getElementById('lastTicketLiveBadge');
       if (!bar || !lbl) return;
       try {
         const saved = JSON.parse(localStorage.getItem(LAST_TICKET_KEY) || 'null');
         if (saved && (saved.ticket_code || saved.national_id)) {
           lbl.textContent = saved.ticket_code + (saved.student_name ? ` — ${saved.student_name}` : '');
           bar.classList.remove('hidden');
+          if (badge) {
+            badge.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">⏳ جاري التحقق من آخر حالة...</span>';
+            badge.classList.remove('hidden');
+            refreshLastTicketLiveBadge(saved);
+          }
           return;
         }
       } catch (_) {}
       bar.classList.add('hidden');
+    }
+
+    async function refreshLastTicketLiveBadge(saved) {
+      const badge = document.getElementById('lastTicketLiveBadge');
+      if (!badge || !saved) return;
+      const q = (saved.ticket_code || saved.national_id || '').trim();
+      if (!q) return;
+      try {
+        let rows = [];
+        if (sb) {
+          const { data, error } = await sb.rpc('lookup_student_ticket', { p_query: q });
+          if (error) return;
+          rows = data || [];
+        } else {
+          const list = JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY) || '[]');
+          rows = list.filter(x => x.ticket_code?.toUpperCase() === q.toUpperCase() || x.national_id === q);
+        }
+        const r = rows.find(x => saved.ticket_code && x.ticket_code?.toUpperCase() === saved.ticket_code.toUpperCase()) || rows[0];
+        if (!r) { badge.classList.add('hidden'); return; }
+        const needsSup = r.status === 'قيد المتابعة' || (r.status !== 'تم الحل' && Array.isArray(r.supplement_checklist) && r.supplement_checklist.length > 0);
+        if (r.status === 'تم الحل') {
+          badge.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">✅ تم حل شكواك — اضغط متابعة لعرض الرد</span>';
+        } else if (needsSup) {
+          badge.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold animate-pulse">🔔 يوجد رد جديد — مطلوب استكمال بيانات</span>';
+        } else if (r.resolution || r.resolution_image_url) {
+          badge.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-extrabold">💬 يوجد رد جديد من الدعم الفني</span>';
+        } else {
+          badge.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-600 text-white text-[10px] font-bold">⏳ جاري المراجعة لدى الدعم الفني</span>';
+        }
+        badge.classList.remove('hidden');
+      } catch (_) {
+        badge.classList.add('hidden');
+      }
     }
 
     function trackLastSavedTicket() {
@@ -3097,9 +3187,12 @@
       renderCrop4x6Preview();
     }
 
-    // Override openPhoto4x6Cropper, renderCrop4x6Preview, applyPhoto4x6Crop with v25 rectangular composite
-    window.openPhoto4x6Cropper = async function() {
-      const file = (window.v19ProcessedFiles && window.v19ProcessedFiles.photo_4x6) || document.getElementById('photo_4x6_file')?.files?.[0];
+    // Override openPhoto4x6Cropper, renderCrop4x6Preview, applyPhoto4x6Crop with v25/v30 rectangular composite (main + supplement)
+    window.openPhoto4x6Cropper = async function(target = 'main') {
+      _crop4x6State.target = target === 'supplement' ? 'supplement' : 'main';
+      const file = _crop4x6State.target === 'supplement'
+        ? (window.v30SupCroppedPhoto4x6 || document.getElementById('sup_photo_4x6')?.files?.[0])
+        : ((window.v19ProcessedFiles && window.v19ProcessedFiles.photo_4x6) || document.getElementById('photo_4x6_file')?.files?.[0]);
       if (!file) return;
       const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
       const im = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = dataUrl; });
@@ -3109,15 +3202,24 @@
       const z = document.getElementById('crop4x6Zoom');
       if (z) z.value = '1';
       // Auto-fill student name + track/section/grade caption
-      const nameVal = (document.getElementById('student_name')?.value || '').trim();
-      const trackVal = (document.getElementById('track')?.value || '').trim();
-      const secVal = (document.getElementById('section')?.value || '').trim();
-      const gradeVal = (document.getElementById('grade')?.value || '').trim();
-      const metaParts = [trackVal, secVal, gradeVal].filter(Boolean);
+      let nameVal = '', metaParts = [];
+      if (_crop4x6State.target === 'supplement') {
+        const tCode = (document.getElementById('sup_ticket_code')?.value || '').trim();
+        const cached = (window._v30LookupCache || {})[tCode];
+        nameVal = (cached?.student_name || '').trim();
+        const supTrack = (document.getElementById('sup_track')?.value || '').trim();
+        metaParts = [supTrack, cached?.section, cached?.grade].filter(Boolean);
+      } else {
+        nameVal = (document.getElementById('student_name')?.value || '').trim();
+        const trackVal = (document.getElementById('track')?.value || '').trim();
+        const secVal = (document.getElementById('section')?.value || '').trim();
+        const gradeVal = (document.getElementById('grade')?.value || '').trim();
+        metaParts = [trackVal, secVal, gradeVal].filter(Boolean);
+      }
       const cn = document.getElementById('crop4x6CaptionName');
       const cm = document.getElementById('crop4x6CaptionMeta');
-      if (cn && nameVal) cn.value = nameVal;
-      if (cm && metaParts.length) cm.value = metaParts.join(' — ');
+      if (cn) cn.value = nameVal;
+      if (cm) cm.value = metaParts.join(' — ');
       document.getElementById('crop4x6Modal')?.classList.remove('hidden');
       autoFitCrop4x6();
     };
@@ -3150,15 +3252,27 @@
       const blob = await new Promise(res => out.toBlob(res, 'image/jpeg', 0.92));
       if (!blob) return;
       const croppedFile = new File([blob], 'photo_4x6_rect.jpg', { type: 'image/jpeg' });
-      window.v19ProcessedFiles = window.v19ProcessedFiles || {};
-      window.v19ProcessedFiles.photo_4x6 = croppedFile;
-      const preview = document.getElementById('preview_photo_4x6');
-      if (preview) preview.src = URL.createObjectURL(blob);
-      const statusEl = document.getElementById('photo4x6QualityBox');
-      if (statusEl) {
-        statusEl.className = 'mt-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-[11px] font-bold text-emerald-800';
-        statusEl.textContent = '✓ تم قص الصورة 4×6 بشكل مستطيل بخلفية بيضاء مع الوجه والكتفين والبيانات بنجاح.';
-        statusEl.classList.remove('hidden');
+      if (_crop4x6State.target === 'supplement') {
+        window.v30SupCroppedPhoto4x6 = croppedFile;
+        const sPrev = document.getElementById('sup_photo_4x6_preview');
+        if (sPrev) sPrev.src = URL.createObjectURL(blob);
+        const sSt = document.getElementById('sup_photo_4x6_status');
+        if (sSt) {
+          sSt.className = 'text-[10px] font-extrabold text-emerald-700';
+          sSt.textContent = '✓ تم قص الصورة 4×6 بنجاح (مستطيل + خلفية بيضاء) وجاهزة للإرسال.';
+        }
+        document.getElementById('sup_photo_4x6_previewWrap')?.classList.remove('hidden');
+      } else {
+        window.v19ProcessedFiles = window.v19ProcessedFiles || {};
+        window.v19ProcessedFiles.photo_4x6 = croppedFile;
+        const preview = document.getElementById('preview_photo_4x6');
+        if (preview) preview.src = URL.createObjectURL(blob);
+        const statusEl = document.getElementById('photo4x6QualityBox');
+        if (statusEl) {
+          statusEl.className = 'mt-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-[11px] font-bold text-emerald-800';
+          statusEl.textContent = '✓ تم قص الصورة 4×6 بشكل مستطيل بخلفية بيضاء مع الوجه والكتفين والبيانات بنجاح.';
+          statusEl.classList.remove('hidden');
+        }
       }
       closePhoto4x6Cropper();
     };
@@ -3329,6 +3443,437 @@
     });
     window.addEventListener('orientationchange', () => setTimeout(autoAdaptViewportMode, 150));
 
+  
+    // =========================================================================
+    // v31 HYBRID EGYPTIAN NATIONAL ID OCR ENGINE (Local Tesseract.js + Optional Gemini Vision)
+    // =========================================================================
+    let _tesseractLoadPromise = null;
+
+    function loadTesseractLib() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (_tesseractLoadPromise) return _tesseractLoadPromise;
+      _tesseractLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        s.async = true;
+        s.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('تعذر تحميل محرك القراءة المحلي'));
+        s.onerror = () => { _tesseractLoadPromise = null; reject(new Error('تعذر الاتصال بتحميل محرك القراءة المحلي')); };
+        document.head.appendChild(s);
+      });
+      return _tesseractLoadPromise;
+    }
+
+    function normalizeArabicDigitsOcr(str) {
+      return String(str || '')
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+    }
+
+    function isValidEgyptianNidOcr(nid) {
+      if (!/^[23]\d{13}$/.test(nid)) return false;
+      const yy = parseInt(nid.slice(1, 3), 10);
+      const mm = parseInt(nid.slice(3, 5), 10);
+      const dd = parseInt(nid.slice(5, 7), 10);
+      const gov = parseInt(nid.slice(7, 9), 10);
+      if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return false;
+      const validGovs = [1,2,3,4,11,12,13,14,15,16,17,18,19,21,22,23,24,25,26,27,28,29,31,32,33,34,35,88];
+      return validGovs.includes(gov) && yy >= 0 && yy <= 99;
+    }
+
+    function decodeEgyptianNidSummary(nid) {
+      if (!isValidEgyptianNidOcr(nid)) return null;
+      const century = nid[0] === '2' ? 1900 : 2000;
+      const year = century + parseInt(nid.slice(1, 3), 10);
+      const month = nid.slice(3, 5);
+      const day = nid.slice(5, 7);
+      const gender = (parseInt(nid[12], 10) % 2 === 1) ? 'ذكر' : 'أنثى';
+      const govMap = {
+        '01':'القاهرة','02':'الإسكندرية','03':'بورسعيد','04':'السويس','11':'دمياط','12':'الدقهلية',
+        '13':'الشرقية','14':'القليوبية','15':'كفر الشيخ','16':'الغربية','17':'المنوفية','18':'البحيرة',
+        '19':'الإسماعيلية','21':'الجيزة','22':'بني سويف','23':'الفيوم','24':'المنيا','25':'أسيوط',
+        '26':'سوهاج','27':'قنا','28':'أسوان','29':'الأقصر','31':'البحر الأحمر','32':'الوادي الجديد',
+        '33':'مطروح','34':'شمال سيناء','35':'جنوب سيناء','88':'خارج الجمهورية'
+      };
+      return { birthDate: `${year}-${month}-${day}`, gender, gov: govMap[nid.slice(7, 9)] || 'مصر' };
+    }
+
+    async function preprocessIdImageForOcr(file) {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+        r.readAsDataURL(file);
+      });
+      const im = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = () => reject(new Error('ملف صورة غير صالح'));
+        i.src = dataUrl;
+      });
+
+      // 1) Compressed color JPEG for Gemini Vision (max 1100px)
+      const aiMax = 1100;
+      let aw = im.width, ah = im.height;
+      if (aw > aiMax || ah > aiMax) {
+        const ratio = Math.min(aiMax / aw, aiMax / ah);
+        aw = Math.round(aw * ratio); ah = Math.round(ah * ratio);
+      }
+      const aiCnv = document.createElement('canvas');
+      aiCnv.width = aw; aiCnv.height = ah;
+      const aiCtx = aiCnv.getContext('2d');
+      aiCtx.fillStyle = '#ffffff';
+      aiCtx.fillRect(0, 0, aw, ah);
+      aiCtx.drawImage(im, 0, 0, aw, ah);
+      const aiBase64 = aiCnv.toDataURL('image/jpeg', 0.85);
+
+      // 2) High-contrast grayscale canvas for local Tesseract OCR (optimal width ~1400px)
+      const ocrW = Math.min(1500, Math.max(900, im.width));
+      const ocrH = Math.round(im.height * (ocrW / im.width));
+      const ocrCnv = document.createElement('canvas');
+      ocrCnv.width = ocrW; ocrCnv.height = ocrH;
+      const ctx = ocrCnv.getContext('2d');
+      ctx.drawImage(im, 0, 0, ocrW, ocrH);
+      const imgData = ctx.getImageData(0, 0, ocrW, ocrH);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        // Contrast stretch for Egyptian ID patterned background
+        const contrasted = Math.max(0, Math.min(255, (gray - 128) * 1.65 + 135));
+        const val = contrasted < 132 ? Math.max(0, contrasted - 25) : Math.min(255, contrasted + 25);
+        d[i] = d[i + 1] = d[i + 2] = val;
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      // 3) Dedicated bottom-right strip crop where the 14-digit NID sits on Egyptian ID front
+      const stripCnv = document.createElement('canvas');
+      const sx = Math.round(ocrW * 0.30);
+      const sy = Math.round(ocrH * 0.68);
+      const sw = Math.round(ocrW * 0.68);
+      const sh = Math.round(ocrH * 0.26);
+      stripCnv.width = sw; stripCnv.height = sh;
+      const sctx = stripCnv.getContext('2d');
+      sctx.drawImage(ocrCnv, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      return { aiBase64, fullCanvas: ocrCnv, nidStripCanvas: stripCnv };
+    }
+
+    function parseEgyptianIdFromLocalText(fullText, stripText) {
+      const combined = `${stripText || ''}\n${fullText || ''}`;
+      const normCombined = normalizeArabicDigitsOcr(combined);
+
+      // 1) Extract 14-digit NID (allowing spaces/dashes between digit groups)
+      let national_id = '';
+      const rawMatches = normCombined.match(/[23][\d\s\-]{13,22}/g) || [];
+      for (const m of rawMatches) {
+        const digits = m.replace(/\D/g, '');
+        if (digits.length >= 14) {
+          for (let start = 0; start <= digits.length - 14; start++) {
+            const cand = digits.slice(start, start + 14);
+            if (isValidEgyptianNidOcr(cand)) { national_id = cand; break; }
+          }
+          if (national_id) break;
+        }
+      }
+      if (!national_id) {
+        const allDigits = normCombined.replace(/\D/g, '');
+        for (let start = 0; start <= allDigits.length - 14; start++) {
+          const cand = allDigits.slice(start, start + 14);
+          if (isValidEgyptianNidOcr(cand)) { national_id = cand; break; }
+        }
+      }
+
+      // 2) Clean Arabic lines to separate Name, Address, Police Station
+      const boilerplateRe = /(جمهورية|مصر|العربية|بطاقة|تحقيق|الشخصية|وزارة|الداخلية|الرقم|القومي|تاريخ|الانتهاء|سارية)/;
+      const rawLines = String(fullText || '')
+        .split(/\r?\n/)
+        .map(l => l.replace(/[^\u0600-\u06FF0-9٠-٩\s\-\/]/g, ' ').replace(/\s+/g, ' ').trim())
+        .filter(l => l.length >= 3 && /[\u0600-\u06FF]{2,}/.test(l) && !boilerplateRe.test(l));
+
+      const pureArabicLines = [];
+      const addressLines = [];
+      const policeKeywords = /(قسم|مركز|أول|اول|ثان|ثاني|الهرم|فيصل|العمرانية|الطالبية|أكتوبر|اكتوبر|الشيخ زايد|بولاق|الدقي|العجوزة|إمبابة|امبابة|الوراق|المعادي|مدينة نصر|مصر الجديدة|شبرا|حلوان|التجمع|العبور|الشروق|الجيزة|القاهرة|الإسكندرية|الاسكندرية)/;
+      const addressHints = /(شارع|ش\s|حارة|عمارة|برج|مساكن|حي|منطقة|قرية|كفر|عزبة|المجاورة|الحي|قطعة|دور|شقة|\d|[٠-٩])/;
+
+      for (const line of rawLines) {
+        const digitsOnly = normalizeArabicDigitsOcr(line).replace(/\D/g, '');
+        if (digitsOnly.length >= 10) continue; // skip NID line
+        if (addressHints.test(line) || policeKeywords.test(line) || addressLines.length > 0) {
+          addressLines.push(line);
+        } else if (pureArabicLines.length < 2 && !/\d/.test(normalizeArabicDigitsOcr(line))) {
+          pureArabicLines.push(line);
+        } else {
+          addressLines.push(line);
+        }
+      }
+
+      const student_name = pureArabicLines.join(' ').replace(/\s+/g, ' ').trim();
+      const current_address = addressLines.join(' - ').replace(/\s+/g, ' ').trim();
+
+      let police_station = '';
+      for (let i = addressLines.length - 1; i >= 0; i--) {
+        const ln = addressLines[i];
+        const m = ln.match(/(?:قسم|مركز)\s+[\u0600-\u06FF]+(?:\s+[\u0600-\u06FF]+)?/);
+        if (m) { police_station = m[0].trim(); break; }
+        if (policeKeywords.test(ln)) {
+          const parts = ln.split(/[\-،]/).map(s => s.trim()).filter(Boolean);
+          police_station = parts[0] || ln;
+          break;
+        }
+      }
+
+      return {
+        engine: 'local_tesseract',
+        student_name,
+        national_id,
+        current_address,
+        police_station,
+        guardian_job: ''
+      };
+    }
+
+    async function runHybridEgyptianIdOcr(file, options = {}) {
+      const onProgress = typeof options.onProgress === 'function' ? options.onProgress : () => {};
+      const mode = options.mode || 'local';
+      const fnName = options.edgeFunctionName || 'ocr-national-id';
+      const sbClient = options.sbClient || null;
+
+      onProgress('🖼️ جارٍ تجهيز صورة البطاقة وتحسين التباين...');
+      const { aiBase64, fullCanvas, nidStripCanvas } = await preprocessIdImageForOcr(file);
+
+      // Try High-Accuracy Gemini Vision Edge Function first if Hybrid AI mode is enabled
+      if (mode === 'hybrid_ai' && sbClient && sbClient.functions) {
+        try {
+          onProgress('🤖 جارٍ القراءة فائقة الدقة عبر الذكاء الاصطناعي...');
+          const { data, error } = await sbClient.functions.invoke(fnName, {
+            body: { image_base64: aiBase64, mime_type: 'image/jpeg' }
+          });
+          if (!error && data && (data.student_name || data.national_id || data.current_address)) {
+            return {
+              engine: 'gemini_vision',
+              student_name: String(data.student_name || '').trim(),
+              national_id: normalizeArabicDigitsOcr(data.national_id || '').replace(/\D/g, '').slice(0, 14),
+              current_address: String(data.current_address || '').trim(),
+              police_station: String(data.police_station || '').trim(),
+              guardian_job: String(data.guardian_job || '').trim()
+            };
+          }
+        } catch (_) {
+          // Seamless fallback to local Tesseract.js
+        }
+        onProgress('💻 جارٍ التحويل التلقائي للقراءة المحلية المجانية...');
+      }
+
+      // Local In-Browser Tesseract.js (100% Free, Zero API Key)
+      onProgress('📥 جارٍ تحميل محرك القراءة العربي (مرة واحدة فقط)...');
+      const Tesseract = await loadTesseractLib();
+      onProgress('🔍 جارٍ قراءة الرقم القومي والبيانات من البطاقة...');
+      const worker = await Tesseract.createWorker('ara', 1, {
+        logger: m => {
+          if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+            onProgress(`🔍 جارٍ استخراج البيانات... (${Math.round(m.progress * 100)}%)`);
+          }
+        }
+      });
+      try {
+        const [fullRes, stripRes] = await Promise.all([
+          worker.recognize(fullCanvas),
+          worker.recognize(nidStripCanvas)
+        ]);
+        return parseEgyptianIdFromLocalText(fullRes?.data?.text || '', stripRes?.data?.text || '');
+      } finally {
+        await worker.terminate();
+      }
+    }
+
+    function getPortalIdOcrMode() {
+      const m = portalSettings?.portal_config?.id_ocr_mode;
+      return (m === 'disabled' || m === 'hybrid_ai' || m === 'local') ? m : 'local';
+    }
+
+    function applyStudentOcrVisibility() {
+      const disabled = getPortalIdOcrMode() === 'disabled';
+      const bar = document.getElementById('idOcrQuickScanBar');
+      const btn3 = document.getElementById('idCardStep3OcrBtn');
+      if (bar) bar.classList.toggle('hidden', disabled);
+      if (btn3) btn3.classList.toggle('hidden', disabled);
+    }
+
+    // Hook into applyStudentPortalConfig if defined
+    if (typeof applyStudentPortalConfig === 'function') {
+      const _origApplyCmsV31 = applyStudentPortalConfig;
+      applyStudentPortalConfig = function(settings) {
+        _origApplyCmsV31(settings);
+        applyStudentOcrVisibility();
+      };
+    }
+
+    function closeStudentIdOcrModal() {
+      document.getElementById('idOcrReviewModal')?.classList.add('hidden');
+      const qf = document.getElementById('id_ocr_quick_file');
+      if (qf) qf.value = '';
+    }
+
+    function updateStudentOcrNidStatus() {
+      const el = document.getElementById('ocr_res_nid');
+      const st = document.getElementById('ocr_res_nid_status');
+      if (!el || !st) return;
+      const clean = normalizeArabicDigitsOcr(el.value).replace(/\D/g, '').slice(0, 14);
+      el.value = clean;
+      if (!clean) { st.textContent = ''; return; }
+      const info = decodeEgyptianNidSummary(clean);
+      if (info) {
+        st.className = 'mt-1 text-[11px] font-extrabold text-emerald-700';
+        st.textContent = `✓ رقم قومي صحيح — ميلاد: ${info.birthDate} | ${info.gender} | ${info.gov}`;
+      } else {
+        st.className = 'mt-1 text-[11px] font-bold text-amber-700';
+        st.textContent = '⚠️ تأكد من صحة الـ 14 رقماً (قد يحتاج تعديل رقم واحد).';
+      }
+    }
+
+    function startStudentIdCardOcrFromUploaded() {
+      const file = (window.v19ProcessedFiles && window.v19ProcessedFiles.id_card) || document.getElementById('id_card_file')?.files?.[0];
+      if (!file) return;
+      startStudentIdCardOcr(file, false);
+    }
+
+    async function startStudentIdCardOcr(file, attachToIdUpload) {
+      if (!file) return;
+      if (getPortalIdOcrMode() === 'disabled') return;
+
+      // Also attach this photo as the complaint's ID card so student doesn't upload it twice
+      if (attachToIdUpload) {
+        window.v19ProcessedFiles = window.v19ProcessedFiles || {};
+        window.v19ProcessedFiles.id_card = file;
+        const preview = document.getElementById('id_card_preview');
+        const label = document.getElementById('id_card_label');
+        const box = document.getElementById('id_card_box');
+        const tools = document.getElementById('id_card_tools');
+        if (preview) { preview.src = URL.createObjectURL(file); preview.classList.remove('hidden'); }
+        if (label) label.textContent = '✓ تم إرفاق صورة البطاقة من المسح التلقائي';
+        if (box) box.classList.add('has-file');
+        if (tools) tools.classList.remove('hidden');
+        if (typeof updateFormProgress === 'function') updateFormProgress();
+      }
+
+      const modal = document.getElementById('idOcrReviewModal');
+      const progBox = document.getElementById('studentOcrProgressBox');
+      const progTxt = document.getElementById('studentOcrProgressText');
+      const resBox = document.getElementById('studentOcrResultBox');
+      const errBox = document.getElementById('studentOcrErrorBox');
+      const badge = document.getElementById('studentOcrEngineBadge');
+
+      modal?.classList.remove('hidden');
+      progBox?.classList.remove('hidden');
+      resBox?.classList.add('hidden');
+      errBox?.classList.add('hidden');
+      if (badge) badge.textContent = 'جارٍ التحليل...';
+
+      try {
+        const res = await runHybridEgyptianIdOcr(file, {
+          mode: getPortalIdOcrMode(),
+          edgeFunctionName: portalSettings?.portal_config?.id_ocr_fn_name || 'ocr-national-id',
+          sbClient: typeof sb !== 'undefined' ? sb : null,
+          onProgress: (txt) => { if (progTxt) progTxt.textContent = txt; }
+        });
+
+        progBox?.classList.add('hidden');
+        resBox?.classList.remove('hidden');
+        if (badge) {
+          badge.textContent = res.engine === 'gemini_vision'
+            ? '🤖 تم الاستخراج بمحرك AI Vision فائق الدقة'
+            : '💻 تم الاستخراج بالقراءة المحلية المجانية (داخل المتصفح)';
+        }
+        document.getElementById('ocr_res_name').value = res.student_name || '';
+        document.getElementById('ocr_res_nid').value = res.national_id || '';
+        document.getElementById('ocr_res_address').value = res.current_address || '';
+        document.getElementById('ocr_res_police').value = res.police_station || '';
+        updateStudentOcrNidStatus();
+      } catch (err) {
+        progBox?.classList.add('hidden');
+        if (errBox) {
+          errBox.textContent = 'تعذر قراءة البطاقة تلقائياً: ' + (err.message || err) + ' — يمكنك إدخال البيانات يدوياً بشكل طبيعي.';
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    function applyStudentOcrFields() {
+      const name = (document.getElementById('ocr_res_name')?.value || '').trim();
+      const nid = normalizeArabicDigitsOcr(document.getElementById('ocr_res_nid')?.value || '').replace(/\D/g, '').slice(0, 14);
+      const addr = (document.getElementById('ocr_res_address')?.value || '').trim();
+      const police = (document.getElementById('ocr_res_police')?.value || '').trim();
+
+      const highlightField = (el) => {
+        if (!el) return;
+        el.classList.add('ring-2', 'ring-emerald-500', 'bg-emerald-50/60');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-emerald-500', 'bg-emerald-50/60'), 2200);
+      };
+
+      if (name) { const el = document.getElementById('student_name'); if (el) { el.value = name; highlightField(el); } }
+      if (nid) {
+        const el = document.getElementById('national_id');
+        if (el) {
+          el.value = nid;
+          highlightField(el);
+          if (typeof onNationalIdLiveInput === 'function') onNationalIdLiveInput(nid);
+        }
+      }
+      if (addr) { const el = document.getElementById('current_address'); if (el) { el.value = addr; highlightField(el); } }
+      if (police) { const el = document.getElementById('police_station'); if (el) { el.value = police; highlightField(el); } }
+
+      if (typeof updateFormProgress === 'function') updateFormProgress();
+      if (typeof saveDraftToLocal === 'function') saveDraftToLocal();
+      closeStudentIdOcrModal();
+    }
+
   </script>
+
+  <!-- v31: Egyptian National ID OCR Review & Auto-Distribute Modal -->
+  <div id="idOcrReviewModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[65] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl my-8 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-800">🪪 مراجعة البيانات المستخرجة من البطاقة</h3>
+          <p id="studentOcrEngineBadge" class="text-[11px] font-bold text-indigo-700 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeStudentIdOcrModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+
+      <div id="studentOcrProgressBox" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-4 text-center space-y-2">
+        <div class="inline-block w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+        <div id="studentOcrProgressText" class="text-xs font-extrabold text-indigo-900">جارٍ قراءة بطاقة الرقم القومي...</div>
+      </div>
+
+      <div id="studentOcrResultBox" class="hidden space-y-3 text-xs">
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-900 font-bold">
+          راجع البيانات التالية وعدّل أي حرف أو رقم إن لزم الأمر، ثم اضغط «اعتماد وتوزيع البيانات» لملء الحقول تلقائياً.
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">الاسم رباعي</label>
+          <input type="text" id="ocr_res_name" placeholder="لم يتم استخراج الاسم — يمكنك كتابته هنا" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-600" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">الرقم القومي (14 رقماً)</label>
+          <input type="text" id="ocr_res_nid" maxlength="14" inputmode="numeric" oninput="updateStudentOcrNidStatus()" placeholder="14 رقماً بالإنجليزية" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono outline-none focus:border-indigo-600" />
+          <div id="ocr_res_nid_status" class="mt-1 text-[11px] font-bold"></div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">العنوان بالتفصيل (يُوزّع تلقائياً لحقل الاستمارة)</label>
+          <input type="text" id="ocr_res_address" placeholder="العنوان كما في البطاقة" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-600" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">قسم الشرطة</label>
+          <input type="text" id="ocr_res_police" placeholder="قسم الشرطة" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-600" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeStudentIdOcrModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold">إلغاء</button>
+          <button type="button" onclick="applyStudentOcrFields()" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold shadow-sm transition">✅ اعتماد وتوزيع البيانات على الحقول</button>
+        </div>
+      </div>
+
+      <div id="studentOcrErrorBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs font-bold text-rose-800"></div>
+    </div>
+  </div>
+
 </body>
 </html>
