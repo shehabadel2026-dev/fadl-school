@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f3d75" />
   <title>لوحة تحكم الدعم الفني — متابعة الاستمارة والبريد الموحد</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -84,6 +86,15 @@
     body.no-perm-manual .perm-manual { display: none !important; }
     body.no-perm-bulk .perm-bulk { display: none !important; }
     body.role-staff #mobileBottomNav { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    /* v19: Dark Mode for Admin Dashboard */
+    html.dark-mode body { background-color: #0b1120 !important; color: #e2e8f0 !important; }
+    html.dark-mode main .bg-white, html.dark-mode #detailModal .bg-white, html.dark-mode .v19-modal .bg-white { background-color: #1e293b !important; color: #e2e8f0 !important; }
+    html.dark-mode main .bg-slate-50, html.dark-mode #detailModal .bg-slate-50 { background-color: #0f172a !important; color: #e2e8f0 !important; }
+    html.dark-mode main .border-slate-200, html.dark-mode main .border-slate-200\/80, html.dark-mode main .border-slate-300, html.dark-mode #detailModal .border-slate-200 { border-color: #334155 !important; }
+    html.dark-mode main .text-slate-900, html.dark-mode main .text-slate-800, html.dark-mode main .text-slate-700, html.dark-mode #detailModal .text-slate-800, html.dark-mode #detailModal .text-slate-700 { color: #f1f5f9 !important; }
+    html.dark-mode main .text-slate-600, html.dark-mode main .text-slate-500 { color: #cbd5e1 !important; }
+    html.dark-mode main input, html.dark-mode main select, html.dark-mode main textarea, html.dark-mode #detailModal input, html.dark-mode #detailModal select, html.dark-mode #detailModal textarea { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
+    html.dark-mode tbody tr:hover { background-color: #273549 !important; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -174,6 +185,10 @@
             <span>مزامنة لحظية نشطة</span>
           </div>
           <button type="button" id="soundToggleBtn" onclick="toggleSoundAlert()" class="mt-2 w-full text-right px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 transition">🔔 التنبيه الصوتي: مفعل</button>
+          <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+            <button type="button" id="adminDarkToggleBtn" onclick="toggleAdminDarkMode()" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 transition">🌙 ليلي</button>
+            <button type="button" onclick="openWallboardMode()" class="px-2 py-1.5 rounded-lg bg-indigo-900/80 hover:bg-indigo-800 text-[11px] font-bold text-indigo-200 transition">📺 شاشة حية</button>
+          </div>
         </div>
         <a href="./index.html" target="_blank" class="block text-center py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-teal-300">فتح رابط بوابة الطالب ↗</a>
         <button type="button" onclick="logoutAdmin()" class="w-full py-2 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-xs font-bold text-rose-200">تسجيل الخروج</button>
@@ -324,6 +339,24 @@
             </table>
           </div>
         </div>
+
+        <!-- v19: Response Speed Analytics & Period Comparison (#16) + Global Activity Feed (#26) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-slate-800">⚡ مؤشر سرعة الحل والمقارنة الأسبوعية</h3>
+              <span class="text-[11px] text-slate-500">الأسبوع الحالي مقابل الماضي</span>
+            </div>
+            <div id="responseSpeedAnalyticsBody" class="grid grid-cols-3 gap-2.5 text-center"></div>
+          </div>
+          <div class="dev-only bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-purple-900">🛰️ شريط النشاط اللحظي للفريق (للمبرمج)</h3>
+              <span class="text-[11px] text-slate-500">آخر 15 إجراء</span>
+            </div>
+            <div id="globalActivityFeedBody" class="space-y-1.5 max-h-52 overflow-y-auto text-xs"></div>
+          </div>
+        </div>
       </section>
 
       <!-- VIEW 2: COMPLAINTS DIRECTORY -->
@@ -334,6 +367,9 @@
             <p id="filteredCountText" class="text-sm text-slate-500">عرض جميع الشكاوى</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
+            <button type="button" onclick="openMasterListModal()" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-xs font-bold text-white shadow-sm transition">📋 كشف المدرسة للتحقق</button>
+            <button type="button" onclick="openDataQualityModal()" class="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-xs font-bold text-white shadow-sm transition">🩺 فحص الجودة</button>
+            <button type="button" onclick="openRepeatIssuesModal()" class="px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-xs font-bold text-white shadow-sm transition">🔁 المتكررة شكاواهم</button>
             <button type="button" onclick="openHandoverSheetModal()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-xs font-bold text-white shadow-sm transition">كشف تسليم وتوقيع (A4) 📋</button>
             <button type="button" id="batchPhotoZipBtn" onclick="downloadFilteredMinistryPhotosZip()" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-xs font-bold text-white shadow-sm transition">تحميل صور 4×6 للمفلتر (ZIP) ⬇</button>
             <button type="button" onclick="exportToExcel()" class="perm-export px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-xs font-bold text-white">تصدير المفلتر Excel</button>
@@ -395,13 +431,26 @@
 
           <label class="lg:col-span-1 flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/60 px-2.5 py-2 text-xs font-bold text-rose-800 cursor-pointer select-none">
             <input type="checkbox" id="filterOverdue" onchange="renderComplaintsTable()" class="w-4 h-4 accent-rose-600" />
-            <span>متأخرة +24س</span>
+            <span id="filterOverdueLabel">متأخرة +24س</span>
           </label>
           <label class="lg:col-span-1 flex items-center justify-center gap-1.5 rounded-xl border border-red-300 bg-red-50 px-2.5 py-2 text-xs font-extrabold text-red-800 cursor-pointer select-none">
             <input type="checkbox" id="filterUrgent" onchange="renderComplaintsTable()" class="w-4 h-4 accent-red-600" />
             <span>🔥 عاجل فقط</span>
           </label>
+          <label class="lg:col-span-2 flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-2.5 py-2 text-xs font-extrabold text-emerald-800 cursor-pointer select-none">
+            <input type="checkbox" id="filterSupplemented" onchange="renderComplaintsTable()" class="w-4 h-4 accent-emerald-600" />
+            <span>✨ مستكملة من الطالب</span>
+          </label>
+          <select id="filterTag" onchange="renderComplaintsTable()" class="lg:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+            <option value="">الوسم / التصنيف: الكل</option>
+          </select>
+          <div class="lg:col-span-2 flex items-center justify-end gap-1.5">
+            <button type="button" onclick="saveCurrentQuickView()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">⭐ حفظ الفلتر كعرض سريع</button>
+          </div>
         </div>
+
+        <!-- v19: Saved Quick Views Bar (#30) -->
+        <div id="savedQuickViewsBar" class="hidden flex flex-wrap items-center gap-2 bg-slate-100/90 border border-slate-200 rounded-xl px-3 py-2 text-xs no-print"></div>
 
         <!-- Bulk Actions Bar -->
         <div id="bulkActionsBar" class="perm-bulk hidden bg-teal-900 text-white rounded-2xl p-3.5 shadow-md flex flex-wrap items-center justify-between gap-3 no-print">
@@ -416,6 +465,7 @@
               <option value="">بدون تغيير نص الحل...</option>
             </select>
             <button type="button" onclick="applyBulkUpdate()" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold transition">تطبيق على المحدد ✓</button>
+            <button type="button" onclick="printEscalationLetterForBulk()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition">📄 خطاب جماعي للإدارة</button>
             <button type="button" onclick="clearBulkSelection()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">إلغاء</button>
           </div>
         </div>
@@ -449,6 +499,19 @@
         <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
           <h2 class="text-xl font-extrabold text-slate-800 mb-1">تسجيل شكوى يدوياً (عن طريق المسؤول)</h2>
           <p class="text-xs text-slate-500 mb-5">للشكاوى الواردة حضورياً أو هاتفياً مع إمكانية تسجيل الحل فوراً</p>
+
+                    <!-- v19: Smart WhatsApp Paste Parser (#14) -->
+          <div class="mb-5 rounded-xl border border-teal-200 bg-teal-50/50 p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-teal-900">📋 لصق ذكي من رسالة واتساب (يستخرج الرقم القومي والكود والهاتف تلقائياً)</span>
+              <button type="button" onclick="parseWhatsAppToManualForm()" class="px-3 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold transition">✨ استخراج وتوزيع</button>
+            </div>
+            <textarea id="m_whatsapp_paste" rows="2" placeholder="الصق هنا رسالة ولي الأمر كاملة من واتساب واضغط (استخراج وتوزيع)..." class="w-full rounded-lg border border-teal-200 bg-white px-3 py-1.5 text-xs outline-none"></textarea>
+          </div>
+          <div id="lastManualSlipBanner" class="hidden mb-4 rounded-xl bg-emerald-50 border border-emerald-300 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="lastManualSlipText" class="font-extrabold text-emerald-900"></span>
+            <button type="button" onclick="printLastManualWalkInSlip()" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold">🧾 طباعة إيصال استلام (نصف A4)</button>
+          </div>
 
           <form id="manualForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <input type="text" id="m_name" required placeholder="اسم الطالب رباعي *" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
@@ -959,11 +1022,56 @@
               </div>
             </div>
 
+            <!-- v19: Working Hours, SLA & Custom Tags Settings (#10, #12, #23) -->
+            <div class="rounded-2xl border border-sky-200 bg-sky-50/40 p-4 space-y-3">
+              <div class="text-xs font-extrabold text-sky-900">🕒 مواعيد العمل ومهلة التأخير (SLA) والوسوم المخصصة</div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">مواعيد عمل الدعم الفني (تظهر للطلاب)</label>
+                  <input type="text" id="s_working_hours_text" placeholder="من الأحد إلى الخميس • 8:00 ص – 2:30 م" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">زمن الرد المتوقع (يظهر للطلاب)</label>
+                  <input type="text" id="s_expected_sla_text" placeholder="متوسط الرد خلال 24 ساعة عمل" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">تنبيه «متأخرة» بعد كم ساعة؟</label>
+                  <input type="number" id="s_sla_hours" min="1" max="240" value="24" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">قائمة الوسوم الإدارية الملونة (افصل بينها بفاصلة «،» أو «,»)</label>
+                <input type="text" id="s_custom_tags" placeholder="يحتاج شهادة ميلاد, تم الرفع للإدارة, تحويل من مدرسة أخرى, تم التواصل هاتفياً" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+              </div>
+            </div>
+
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
               <button type="button" onclick="openQrPosterModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold shadow-sm transition">توليد وطباعة بوستر QR للمدرسة 🖨️</button>
               <button type="submit" id="saveSettingsBtn" class="px-7 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-extrabold shadow-sm transition">حفظ وتطبيق الإعدادات على بوابة الطالب</button>
             </div>
           </form>
+        </div>
+
+        <!-- v19: Storage Meter & Old Photos Cleaner (#15, Developer Only) -->
+        <div class="dev-only bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-800">💾 مساحة التخزين ومنظّف الصور القديمة (Supabase Free 1GB)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">راقب المساحة المستهلكة من صور الطلاب ونظّف صور الشكاوى المغلقة القديمة بعد أرشفتها (مع بقاء نصوص الشكاوى سليمة).</p>
+            </div>
+            <button type="button" onclick="checkSupabaseStorageUsage()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold">🔄 فحص المساحة الآن</button>
+          </div>
+          <div id="storageMeterBox" class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-600">اضغط «فحص المساحة الآن» لحساب عدد الصور والمساحة المستهلكة من باقة التخزين المجانية.</div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <label class="text-xs font-bold text-slate-700">تنظيف صور الشكاوى «تم الحل» الأقدم من:</label>
+            <select id="storageCleanDays" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white font-bold">
+              <option value="30">30 يوماً</option>
+              <option value="60">60 يوماً</option>
+              <option value="90">90 يوماً</option>
+              <option value="7">7 أيام</option>
+            </select>
+            <button type="button" onclick="cleanOldClosedPhotos()" class="px-4 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold">🧹 أرشفة ZIP ثم حذف الصور القديمة</button>
+          </div>
         </div>
 
         <!-- Quick Solution Templates Manager -->
@@ -1358,6 +1466,9 @@
       </div>
 
       <div id="d_lockWarning" class="hidden mb-3 rounded-xl border-2 border-amber-400 bg-amber-50 px-3.5 py-2.5 text-xs font-extrabold text-amber-950"></div>
+            <!-- v19: EMIS Quick-Fill Copy Bar (#20) & Master Student List Verification (#2) -->
+      <div id="d_emisCopyBar" class="mb-3 flex flex-wrap items-center gap-1.5 bg-teal-50/70 border border-teal-200 rounded-xl p-2.5 text-[11px]"></div>
+      <div id="d_masterVerifyBanner" class="hidden mb-3 rounded-xl px-3.5 py-2 text-xs font-extrabold border"></div>
       <div id="d_infoGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 rounded-xl p-4 mb-4"></div>
 
       <div class="mb-4">
@@ -1402,6 +1513,22 @@
             <label class="block text-xs font-bold text-slate-700 mb-1">المسؤول المتابع</label>
             <input type="text" id="d_assigned" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
+          <!-- v19: Custom Admin Tags (#23) -->
+          <div class="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+            <div class="text-xs font-extrabold text-slate-700">🏷️ الوسوم الإدارية (اختر وسماً أو أكثر لفرز الشكوى):</div>
+            <div id="d_tagsPicker" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- v19: Structured Supplement Checklist (#29) -->
+          <div id="d_supplementChecklistWrap" class="sm:col-span-2 rounded-xl border border-amber-300 bg-amber-50/60 p-3 space-y-2">
+            <div class="text-xs font-extrabold text-amber-900">📋 قائمة المستندات المطلوبة من الطالب (تظهر له بوضوح عند حالة «قيد المتابعة»):</div>
+            <div id="d_supplementChecklistPicker" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
+            <div class="flex gap-1.5 pt-1">
+              <input type="text" id="d_customChecklistItem" placeholder="أضف طلباً مخصصاً آخر..." class="flex-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs" />
+              <button type="button" onclick="addCustomSupplementItem()" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">+ إضافة</button>
+            </div>
+          </div>
+
           <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 bg-red-50/70 border border-red-200 rounded-xl px-3 py-2">
             <label class="flex items-center gap-2 text-xs font-extrabold text-red-900 cursor-pointer">
               <input type="checkbox" id="d_is_urgent" class="w-4 h-4 accent-red-600" />
@@ -1416,9 +1543,16 @@
           <div id="d_activity_log" class="space-y-1.5 max-h-36 overflow-y-auto bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-[11px]"></div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">إغلاق</button>
-          <button type="button" onclick="saveComplaintUpdate()" class="px-6 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">حفظ التحديث</button>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="printStudentDossierA4()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold">🖨️ ملف الطالب (A4)</button>
+            <button type="button" onclick="printWalkInReceiptSlipById(selectedComplaintId)" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold">🧾 إيصال (نصف A4)</button>
+            <button type="button" onclick="printEscalationLetterForSingle()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold">📄 خطاب للإدارة</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">إغلاق</button>
+            <button type="button" onclick="saveComplaintUpdate()" class="px-6 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">حفظ التحديث</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1499,6 +1633,95 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- v19: Master Student List Verification Modal (#2) -->
+  <div id="masterListModal" class="v19-modal hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">📋 كشف طلاب المدرسة الرسمي (التحقق التلقائي)</h3>
+          <p class="text-xs text-slate-500">ارفع ملف Excel من شئون الطلاب (الاسم + الرقم القومي + كود الطالب) لمطابقة كل شكوى تلقائياً — يُحفظ محلياً على جهازك فقط.</p>
+        </div>
+        <button type="button" onclick="closeMasterListModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <div id="masterListStatusBox" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs font-bold text-slate-700"></div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="flex-1 cursor-pointer text-center py-2.5 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold transition">
+          <span>📂 اختيار ملف Excel لكشف المدرسة (.xlsx / .csv)</span>
+          <input type="file" id="masterListFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleMasterListExcelUpload(this)" />
+        </label>
+        <button type="button" onclick="clearMasterStudentList()" class="px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold">🗑️ مسح الكشف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v19: Bulk Data Quality Scanner Modal (#25) -->
+  <div id="dataQualityModal" class="v19-modal hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl my-8 max-h-[88vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-purple-900">🩺 فاحص جودة البيانات الجماعي</h3>
+        <button type="button" onclick="closeDataQualityModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <div id="dataQualityResults" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- v19: Repeat Issues Tracker Modal (#28) -->
+  <div id="repeatIssuesModal" class="v19-modal hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl my-8 max-h-[88vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-rose-900">🔁 الطلاب المتكررة شكاواهم (حالات تحتاج متابعة خاصة)</h3>
+        <button type="button" onclick="closeRepeatIssuesModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <div id="repeatIssuesResults" class="space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- v19: Admin 4x6 Photo Cropper Modal (#11) -->
+  <div id="adminCrop4x6Modal" class="v19-modal hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">✂️ قص وتجهيز صورة 4×6 لموقع EMIS</h3>
+          <p class="text-[11px] text-slate-500">اسحب الصورة لتوسيط الوجه ثم حمّلها بمقاس الوزارة (250×300)</p>
+        </div>
+        <button type="button" onclick="closeAdminPhotoCropper()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <div class="flex justify-center">
+        <div class="relative rounded-xl overflow-hidden border-2 border-indigo-600 bg-white select-none" style="width:250px;height:300px;touch-action:none;">
+          <canvas id="adminCropCanvas" width="250" height="300" class="cursor-grab active:cursor-grabbing block"></canvas>
+          <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div class="w-36 h-44 rounded-full border-2 border-dashed border-indigo-400/90"></div>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <div class="flex justify-between text-xs font-bold text-slate-600"><span>🔍 التكبير</span><span id="adminCropZoomLbl" class="font-mono text-indigo-700">100%</span></div>
+        <input type="range" id="adminCropZoom" min="0.5" max="3" step="0.05" value="1" oninput="renderAdminCropPreview()" class="w-full accent-indigo-600" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeAdminPhotoCropper()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">إلغاء</button>
+        <button type="button" onclick="downloadAdminCropped4x6()" class="px-5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold">⬇ تحميل الصورة المقصوصة لـ EMIS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v19: Live TV / Wallboard Fullscreen Overlay (#22) -->
+  <div id="wallboardOverlay" class="hidden fixed inset-0 bg-slate-950 text-white z-[60] p-6 sm:p-10 flex flex-col justify-between overflow-y-auto no-print">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+      <div>
+        <div id="wbSchoolName" class="text-2xl sm:text-4xl font-extrabold text-teal-400">مدارس فضل الحديثة</div>
+        <div class="text-sm sm:text-base text-slate-400 mt-1">📺 شاشة المتابعة اللحظية لشكاوى الاستمارة الإلكترونية والبريد الموحد</div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div id="wbClock" class="font-mono text-xl sm:text-3xl font-extrabold text-amber-300"></div>
+        <button type="button" onclick="closeWallboardMode()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">✕ إغلاق العرض</button>
+      </div>
+    </div>
+    <div id="wbKpiGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-4 my-6"></div>
+    <div id="wbBreakdown" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4"></div>
+    <div class="text-center text-xs text-slate-500 border-t border-slate-800 pt-3">تحديث لحظي تلقائي عبر Supabase Realtime • تحت رعاية الأستاذ الفاضل / عادل فاروق خفاجي — المدير التنفيذي للمدارس</div>
   </div>
 
   <script>
@@ -1899,6 +2122,17 @@
       if (tnTxt) tnTxt.value = currentSettings.team_notice_text || '';
       if (mmAct) mmAct.checked = Boolean(currentSettings.maintenance_mode);
       if (mmTxt) mmTxt.value = currentSettings.maintenance_message || 'جارٍ تحديث البوابة وإجراء صيانة سريعة، يرجى المحاولة بعد دقائق قليلة.';
+      const whEl = document.getElementById('s_working_hours_text');
+      const slaTxtEl = document.getElementById('s_expected_sla_text');
+      const slaHrsEl = document.getElementById('s_sla_hours');
+      const tagsEl = document.getElementById('s_custom_tags');
+      if (whEl) whEl.value = currentSettings.working_hours_text || 'من الأحد إلى الخميس • 8:00 ص – 2:30 م';
+      if (slaTxtEl) slaTxtEl.value = currentSettings.expected_sla_text || 'متوسط الرد خلال 24 ساعة عمل';
+      if (slaHrsEl) slaHrsEl.value = currentSettings.sla_hours || 24;
+      if (tagsEl) tagsEl.value = (Array.isArray(currentSettings.custom_tags) && currentSettings.custom_tags.length ? currentSettings.custom_tags : DEFAULT_ADMIN_TAGS).join('، ');
+      const odLbl = document.getElementById('filterOverdueLabel');
+      if (odLbl) odLbl.textContent = `متأخرة +${currentSettings.sla_hours || 24}س`;
+      populateTagFilterOptions();
       renderInternalTeamNotice();
       updateLogoPreviewsUI();
       updateSettingsPreview();
@@ -2005,6 +2239,10 @@
           maintenance_message: (document.getElementById('s_maintenance_message')?.value || '').trim(),
           deadline_at: document.getElementById('s_deadline_at')?.value ? new Date(document.getElementById('s_deadline_at').value).toISOString() : null,
           support_whatsapp: (document.getElementById('s_support_whatsapp')?.value || '').trim(),
+          working_hours_text: (document.getElementById('s_working_hours_text')?.value || '').trim(),
+          expected_sla_text: (document.getElementById('s_expected_sla_text')?.value || '').trim(),
+          sla_hours: Math.max(1, parseInt(document.getElementById('s_sla_hours')?.value || '24', 10) || 24),
+          custom_tags: (document.getElementById('s_custom_tags')?.value || '').split(/[،,]/).map(s => s.trim()).filter(Boolean),
           auto_assign_rules: {
             arabic: (document.getElementById('s_assign_arabic')?.value || '').trim(),
             languages: (document.getElementById('s_assign_languages')?.value || '').trim(),
@@ -2297,7 +2535,8 @@
 
     function isComplaintOverdue(c) {
       if (!c || c.status === 'تم الحل' || !c.created_at) return false;
-      return (Date.now() - new Date(c.created_at).getTime()) > 24 * 60 * 60 * 1000;
+      const hrs = Number(currentSettings?.sla_hours) || 24;
+      return (Date.now() - new Date(c.created_at).getTime()) > hrs * 60 * 60 * 1000;
     }
 
     function openOverdueComplaints() {
@@ -2458,11 +2697,13 @@
             updateUnreadBadgeUI();
             playNotificationChime();
             showToast(`🔔 شكوى جديدة وصلت: ${payload.new.student_name} (${payload.new.ticket_code})`);
+            fireDesktopNotification('شكوى جديدة وصلت', `${payload.new.student_name} — ${payload.new.ticket_code}`);
           } else if (payload.eventType === 'UPDATE' && payload.new?.status === 'مفتوحة' && payload.old?.status === 'قيد المتابعة') {
             unreadNewCount++;
             updateUnreadBadgeUI();
             playNotificationChime();
             showToast(`🔔 استكمال بيانات من الطالب: ${payload.new.student_name} (${payload.new.ticket_code})`);
+            fireDesktopNotification('استكمال بيانات من طالب', `${payload.new.student_name} — ${payload.new.ticket_code}`);
           }
           loadComplaints();
         })
@@ -2507,8 +2748,12 @@
       renderDailyTrendChart();
       renderLatestTable();
       renderTeamPerformance();
+      renderResponseSpeedAnalytics();
+      renderGlobalActivityFeed();
+      renderSavedQuickViewsBar();
       renderComplaintsTable();
       renderOfficialReport();
+      updateWallboardData();
     }
 
     function updateKPIs() {
@@ -2615,6 +2860,8 @@
       const issue = document.getElementById('filterIssue')?.value || '';
       const onlyOverdue = document.getElementById('filterOverdue')?.checked || false;
       const onlyUrgent = document.getElementById('filterUrgent')?.checked || false;
+      const onlySupplemented = document.getElementById('filterSupplemented')?.checked || false;
+      const filterTag = document.getElementById('filterTag')?.value || '';
 
       return allComplaints.filter(c => {
         if (grade && c.grade !== grade) return false;
@@ -2624,6 +2871,8 @@
         if (issue && c.issue_type !== issue) return false;
         if (onlyOverdue && !isComplaintOverdue(c)) return false;
         if (onlyUrgent && !c.is_urgent) return false;
+        if (onlySupplemented && !isRecentlySupplemented(c)) return false;
+        if (filterTag && !(Array.isArray(c.tags) && c.tags.includes(filterTag))) return false;
 
         const dateRange = document.getElementById('filterDateRange')?.value || '';
         if (dateRange && c.created_at) {
@@ -2670,8 +2919,8 @@
         return `
         <tr class="${c.is_urgent && c.status !== 'تم الحل' ? 'bg-red-50/70 hover:bg-red-50 border-r-4 border-r-red-500' : (overdue ? 'bg-rose-50/50 hover:bg-rose-50' : 'hover:bg-slate-50')}">
           <td class="py-3 px-2 text-center no-print"><input type="checkbox" ${checked} onchange="toggleBulkRow('${c.id}', this.checked)" class="w-4 h-4 accent-teal-700" /></td>
-          <td class="py-3 px-3 font-mono font-bold text-teal-800">${c.ticket_code}${c.is_urgent ? '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-extrabold">🔥 عاجل</span></div>' : ''}${isActivelyLockedByOther(c) ? `<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">👁️ يعمل عليها: ${c.locked_by}</span></div>` : ''}${overdue ? '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold">متأخرة +24س</span></div>' : ''}</td>
-          <td class="py-3 px-3 font-bold text-slate-800">${c.student_name}<div class="text-[11px] font-mono text-slate-400">${c.national_id}</div></td>
+          <td class="py-3 px-3 font-mono font-bold text-teal-800">${c.ticket_code}${c.is_urgent ? '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-extrabold">🔥 عاجل</span></div>' : ''}${isRecentlySupplemented(c) ? '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">✨ تم استكمالها</span></div>' : ''}${isActivelyLockedByOther(c) ? `<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">👁️ يعمل عليها: ${c.locked_by}</span></div>` : ''}${overdue ? `<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold">⏰ متأخرة +${Number(currentSettings?.sla_hours)||24}س</span></div>` : ''}</td>
+          <td class="py-3 px-3 font-bold text-slate-800">${c.student_name}<div class="text-[11px] font-mono text-slate-400">${c.national_id}</div>${renderMasterListMiniBadge(c)}${Array.isArray(c.tags) && c.tags.length ? `<div class="mt-1 flex flex-wrap gap-1">${c.tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9px] font-extrabold">🏷️ ${t}</span>`).join('')}</div>` : ''}</td>
           <td class="py-3 px-3 text-slate-700">${c.grade}${c.track ? `<div class="text-[11px] text-teal-700 font-bold">${c.track}</div>` : ''}</td>
           <td class="py-3 px-3">${sectionBadge(c.section)}</td>
           <td class="py-3 px-3 text-slate-600">${c.second_language || '-'}</td>
@@ -2920,6 +3169,10 @@
 
       const attWrap = document.getElementById('d_attachments');
       attWrap.innerHTML = '<div class="text-xs text-slate-400">جارٍ تحميل الصور المحمية...</div>';
+      renderEmisQuickCopyBar(c);
+      renderDetailMasterVerify(c);
+      renderDetailTagsPicker(c);
+      renderDetailSupplementChecklist(c);
       renderActivityLogUI(c);
       document.getElementById('detailModal').classList.remove('hidden');
 
@@ -2947,7 +3200,7 @@
             <img id="attPreviewImg_${idx}" src="${item.url}" class="h-28 w-full object-contain transition-transform duration-200" />
           </a>
           <a href="${item.url}" download="${item.filename}" target="_blank" class="block text-[11px] font-bold text-teal-700 hover:underline">عرض / تحميل الأصلية ⬇</a>
-          ${item.is4x6 ? `<button type="button" onclick="downloadMinistryPhoto4x6('${item.rawPath}', '${c.national_id}')" class="w-full py-1.5 px-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-extrabold transition">تجهيز لموقع الوزارة (250×300) ⬇</button>` : ''}
+          ${item.is4x6 ? `<button type="button" onclick="downloadMinistryPhoto4x6('${item.rawPath}', '${c.national_id}')" class="w-full py-1.5 px-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-extrabold transition">تجهيز لموقع الوزارة (250×300) ⬇</button><button type="button" onclick="openAdminPhotoCropper('${item.url}', '${c.national_id}')" class="w-full py-1.5 px-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-extrabold transition">✂️ قص وتوسيط 4×6 يدوياً</button>` : ''}
         </div>
       ` : `
         <div class="border border-dashed border-slate-200 rounded-xl p-3 flex items-center justify-center text-[11px] text-slate-400">${item.title}: غير مرفقة</div>
@@ -3261,14 +3514,16 @@
       const status = document.getElementById('d_status').value;
       const assigned_to = document.getElementById('d_assigned').value.trim();
       const is_urgent = Boolean(document.getElementById('d_is_urgent')?.checked);
+      const tags = getSelectedDetailTags();
+      const supplement_checklist = getSelectedSupplementChecklist();
 
       const currentObj = allComplaints.find(c => c.id === selectedComplaintId);
       const nextLog = appendActivityLog(currentObj?.activity_log, `تحديث الحالة إلى (${status})`, assigned_to ? `المسؤول: ${assigned_to}` : '');
       if (sb) {
         let { error } = await sb.from('complaints')
-          .update({ resolution, internal_notes, status, assigned_to, is_urgent, activity_log: nextLog })
+          .update({ resolution, internal_notes, status, assigned_to, is_urgent, tags, supplement_checklist, activity_log: nextLog })
           .eq('id', selectedComplaintId);
-        if (error && /(activity_log|is_urgent)/i.test(error.message || '')) {
+        if (error && /(activity_log|is_urgent|tags|supplement_checklist)/i.test(error.message || '')) {
           ({ error } = await sb.from('complaints')
             .update({ resolution, internal_notes, status, assigned_to })
             .eq('id', selectedComplaintId));
@@ -3277,7 +3532,7 @@
       } else {
         const idx = allComplaints.findIndex(c => c.id === selectedComplaintId);
         if (idx > -1) {
-          allComplaints[idx] = { ...allComplaints[idx], resolution, internal_notes, status, assigned_to, is_urgent, activity_log: nextLog };
+          allComplaints[idx] = { ...allComplaints[idx], resolution, internal_notes, status, assigned_to, is_urgent, tags, supplement_checklist, activity_log: nextLog };
           localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(allComplaints));
         }
       }
@@ -4780,6 +5035,798 @@
       });
     }
 
+
+    // =========================================================================
+    // v19 FEATURES — Admin Dashboard (Master List Verify, A4 Dossier,
+    // Supplemented Filter, Dark Mode, Admin 4x6 Cropper, Configurable SLA,
+    // Desktop Notifications, WhatsApp Parser, Storage Meter & Cleaner,
+    // Response Speed Analytics, EMIS Escalation Letter, EMIS Quick Copy Bar,
+    // Live TV Wallboard, Custom Tags, Walk-in Slip, Data Quality Scanner,
+    // Global Activity Feed, Repeat Issues Tracker, Supplement Checklist,
+    // Saved Quick Views)
+    // =========================================================================
+    const DEFAULT_ADMIN_TAGS = ['يحتاج شهادة ميلاد', 'تم الرفع للإدارة', 'تحويل من مدرسة أخرى', 'تم التواصل هاتفياً', 'تعارض رقم قومي'];
+    const DEFAULT_SUPPLEMENT_ITEMS = [
+      'صورة شخصية 4×6 بخلفية بيضاء',
+      'صورة شهادة الميلاد المميكنة',
+      'صورة بطاقة ولي الأمر',
+      'تأكيد كود الطالب الصحيح',
+      'إيصال سداد المصروفات',
+      'العنوان الحالي وقسم الشرطة'
+    ];
+    const MASTER_LIST_KEY = 'fadl_master_students_v19';
+    const SAVED_VIEWS_KEY = 'fadl_saved_views_v19';
+
+    // #1 PWA Service Worker
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // #5 Dark Mode Toggle
+    function applyAdminDarkMode(isDark) {
+      document.documentElement.classList.toggle('dark-mode', isDark);
+      const btn = document.getElementById('adminDarkToggleBtn');
+      if (btn) btn.textContent = isDark ? '☀️ نهاري' : '🌙 ليلي';
+    }
+    function toggleAdminDarkMode() {
+      const next = !document.documentElement.classList.contains('dark-mode');
+      localStorage.setItem('fadl_dark_mode', next ? '1' : '0');
+      applyAdminDarkMode(next);
+    }
+    applyAdminDarkMode(localStorage.getItem('fadl_dark_mode') === '1');
+
+    // #13 Desktop Notification API enhancement
+    function fireDesktopNotification(title, body) {
+      try {
+        if (!soundAlertEnabled || !('Notification' in window)) return;
+        if (Notification.permission === 'granted') {
+          new Notification(title, { body });
+        }
+      } catch (_) {}
+    }
+    const _origToggleSoundV19 = toggleSoundAlert;
+    toggleSoundAlert = function() {
+      _origToggleSoundV19();
+      if (soundAlertEnabled && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+    };
+
+    // #4 Recently Student-Supplemented Detector
+    function isRecentlySupplemented(c) {
+      if (!c || c.status === 'تم الحل') return false;
+      if (c.student_supplemented_at) return true;
+      if (Array.isArray(c.activity_log)) {
+        return c.activity_log.some(ev => ev && ev.actor === 'الطالب');
+      }
+      return false;
+    }
+
+    // #2 Master Student List Verification (Local Excel Roster)
+    let _masterStudentMap = null;
+    function loadMasterStudentMap() {
+      if (_masterStudentMap) return _masterStudentMap;
+      try {
+        const raw = JSON.parse(localStorage.getItem(MASTER_LIST_KEY) || '{}');
+        _masterStudentMap = raw && typeof raw === 'object' ? raw : {};
+      } catch (_) { _masterStudentMap = {}; }
+      return _masterStudentMap;
+    }
+    function verifyAgainstMasterList(c) {
+      const map = loadMasterStudentMap();
+      const total = Object.keys(map).length;
+      if (!total || !c || !c.national_id) return null;
+      const rec = map[String(c.national_id).trim()];
+      if (!rec) return { status: 'missing', label: '❓ غير موجود بكشف المدرسة' };
+      const codeMatch = !rec.code || String(rec.code).trim() === String(c.student_code || '').trim();
+      if (codeMatch) return { status: 'match', label: '✓ مطابق لكشف المدرسة', rec };
+      return { status: 'mismatch', label: `⚠️ اختلاف بالكود (الكشف: ${rec.code})`, rec };
+    }
+    function renderMasterListMiniBadge(c) {
+      const v = verifyAgainstMasterList(c);
+      if (!v) return '';
+      if (v.status === 'match') return '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold">✓ مطابق للكشف</span></div>';
+      if (v.status === 'mismatch') return `<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[9px] font-extrabold">${v.label}</span></div>`;
+      return '<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[9px] font-extrabold">❓ غير موجود بالكشف</span></div>';
+    }
+    function renderDetailMasterVerify(c) {
+      const el = document.getElementById('d_masterVerifyBanner');
+      if (!el) return;
+      const v = verifyAgainstMasterList(c);
+      if (!v) { el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      if (v.status === 'match') {
+        el.className = 'mb-3 rounded-xl px-3.5 py-2 text-xs font-extrabold border border-emerald-300 bg-emerald-50 text-emerald-900';
+        el.textContent = `✓ مطابق لكشف المدرسة الرسمي (${v.rec.name || c.student_name} — كود: ${v.rec.code || c.student_code})`;
+      } else if (v.status === 'mismatch') {
+        el.className = 'mb-3 rounded-xl px-3.5 py-2 text-xs font-extrabold border border-amber-400 bg-amber-50 text-amber-950 flex flex-wrap items-center justify-between gap-2';
+        el.innerHTML = `<span>⚠️ تعارض مع كشف المدرسة: الاسم بالكشف (${v.rec.name || '—'}) • الكود الصحيح: <strong class="font-mono">${v.rec.code}</strong></span>
+          <button type="button" onclick="copyFieldText('${v.rec.code}', 'الكود الصحيح من الكشف')" class="px-2 py-0.5 rounded bg-amber-600 text-white text-[11px]">📋 نسخ الكود الصحيح</button>`;
+      } else {
+        el.className = 'mb-3 rounded-xl px-3.5 py-2 text-xs font-extrabold border border-rose-300 bg-rose-50 text-rose-900';
+        el.textContent = '❓ هذا الرقم القومي غير موجود في كشف المدرسة المرفوع حالياً — يرجى التحقق من الرقم القومي أو شئون الطلاب.';
+      }
+    }
+    function openMasterListModal() {
+      const count = Object.keys(loadMasterStudentMap()).length;
+      const box = document.getElementById('masterListStatusBox');
+      if (box) box.textContent = count > 0
+        ? `✓ يوجد حالياً كشف محمّل يحتوي على ${count} طالباً ومفعّل للمطابقة التلقائية في الجدول.`
+        : 'لا يوجد كشف مدرسة محمّل حالياً. ارفع ملف Excel يحتوي على أعمدة (الرقم القومي، الاسم، كود الطالب).';
+      document.getElementById('masterListModal')?.classList.remove('hidden');
+    }
+    function closeMasterListModal() {
+      document.getElementById('masterListModal')?.classList.add('hidden');
+    }
+    async function handleMasterListExcelUpload(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+        const map = {};
+        let added = 0;
+        rows.forEach(r => {
+          const keys = Object.keys(r);
+          const findVal = (rx) => { const k = keys.find(x => rx.test(x)); return k ? String(r[k]).trim() : ''; };
+          const nid = normalizeImportDigits(findVal(/قومي|national|nid|هوية/i));
+          if (/^\d{14}$/.test(nid)) {
+            map[nid] = {
+              name: findVal(/اسم|name|طالب/i),
+              code: normalizeImportDigits(findVal(/كود|code/i))
+            };
+            added++;
+          }
+        });
+        if (!added) return showToast('لم يتم العثور على أرقام قومية صحيحة (14 رقم) في الملف.');
+        localStorage.setItem(MASTER_LIST_KEY, JSON.stringify(map));
+        _masterStudentMap = map;
+        openMasterListModal();
+        renderComplaintsTable();
+        showToast(`✓ تم تحميل كشف المدرسة بنجاح (${added} طالب)`);
+      } catch (err) {
+        showToast('تعذر قراءة ملف Excel: ' + err.message);
+      }
+      input.value = '';
+    }
+    function clearMasterStudentList() {
+      localStorage.removeItem(MASTER_LIST_KEY);
+      _masterStudentMap = {};
+      openMasterListModal();
+      renderComplaintsTable();
+      showToast('تم مسح كشف المدرسة المحلي');
+    }
+
+    // #20 EMIS Quick-Fill Copy Bar inside Detail Modal
+    function renderEmisQuickCopyBar(c) {
+      const bar = document.getElementById('d_emisCopyBar');
+      if (!bar || !c) return;
+      const domain = (currentSettings?.email_domain || 'giza1.moe.edu.eg').replace(/^@/, '');
+      const predictedEmail = c.student_code ? `${c.student_code}@${domain}` : '';
+      bar.innerHTML = `
+        <span class="font-extrabold text-teal-900 ml-1">⚡ نسخ سريع لـ EMIS:</span>
+        <button type="button" onclick="copyFieldText('${c.national_id || ''}', 'الرقم القومي')" class="px-2 py-1 rounded-lg bg-white hover:bg-teal-100 border border-teal-200 font-bold text-slate-800">📋 القومي</button>
+        <button type="button" onclick="copyFieldText('${c.student_code || ''}', 'كود الطالب')" class="px-2 py-1 rounded-lg bg-white hover:bg-teal-100 border border-teal-200 font-bold text-slate-800">📋 الكود</button>
+        <button type="button" onclick="copyFieldText('${(c.student_name || '').replace(/'/g, '')}', 'الاسم')" class="px-2 py-1 rounded-lg bg-white hover:bg-teal-100 border border-teal-200 font-bold text-slate-800">📋 الاسم</button>
+        ${predictedEmail ? `<button type="button" onclick="copyFieldText('${predictedEmail}', 'البريد الموحد')" class="px-2 py-1 rounded-lg bg-white hover:bg-teal-100 border border-teal-200 font-bold text-slate-800">📋 البريد المتوقع</button>` : ''}
+        <a href="https://moe-register.emis.gov.eg/login" target="_blank" class="px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold">🔗 الاستمارة</a>
+        <a href="https://student.emis.gov.eg/login" target="_blank" class="px-2 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white font-bold">🔗 بيانات تلميذ</a>`;
+    }
+
+    // #23 Custom Admin Tags
+    function getAvailableAdminTags() {
+      return (Array.isArray(currentSettings?.custom_tags) && currentSettings.custom_tags.length)
+        ? currentSettings.custom_tags
+        : DEFAULT_ADMIN_TAGS;
+    }
+    function populateTagFilterOptions() {
+      const sel = document.getElementById('filterTag');
+      if (!sel) return;
+      const cur = sel.value;
+      const tags = getAvailableAdminTags();
+      sel.innerHTML = '<option value="">الوسم / التصنيف: الكل</option>' + tags.map(t => `<option value="${t}">🏷️ ${t}</option>`).join('');
+      sel.value = cur;
+    }
+    let _activeDetailTags = new Set();
+    function renderDetailTagsPicker(c) {
+      const wrap = document.getElementById('d_tagsPicker');
+      if (!wrap) return;
+      _activeDetailTags = new Set(Array.isArray(c?.tags) ? c.tags : []);
+      const all = Array.from(new Set([...getAvailableAdminTags(), ..._activeDetailTags]));
+      wrap.innerHTML = all.map(t => {
+        const on = _activeDetailTags.has(t);
+        return `<button type="button" onclick="toggleDetailTag('${t.replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${on ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-indigo-50'}">🏷️ ${t}</button>`;
+      }).join('');
+    }
+    function toggleDetailTag(tag) {
+      if (_activeDetailTags.has(tag)) _activeDetailTags.delete(tag);
+      else _activeDetailTags.add(tag);
+      const c = allComplaints.find(x => x.id === selectedComplaintId);
+      renderDetailTagsPicker({ ...c, tags: Array.from(_activeDetailTags) });
+    }
+    function getSelectedDetailTags() { return Array.from(_activeDetailTags); }
+
+    // #29 Structured Supplement Checklist
+    let _activeSupplementItems = new Set();
+    let _extraSupplementOptions = [];
+    function renderDetailSupplementChecklist(c) {
+      const wrap = document.getElementById('d_supplementChecklistPicker');
+      if (!wrap) return;
+      const existing = Array.isArray(c?.supplement_checklist) ? c.supplement_checklist : [];
+      _activeSupplementItems = new Set(existing);
+      const items = Array.from(new Set([...DEFAULT_SUPPLEMENT_ITEMS, ..._extraSupplementOptions, ...existing]));
+      wrap.innerHTML = items.map(item => `
+        <label class="flex items-center gap-1.5 bg-white border border-amber-200 rounded-lg px-2.5 py-1.5 cursor-pointer select-none">
+          <input type="checkbox" ${ _activeSupplementItems.has(item) ? 'checked' : '' } onchange="toggleSupplementCheckItem('${item.replace(/'/g, "\'")}', this.checked)" class="w-3.5 h-3.5 accent-amber-600" />
+          <span class="text-slate-800 font-semibold">${item}</span>
+        </label>`).join('');
+    }
+    function toggleSupplementCheckItem(item, checked) {
+      if (checked) _activeSupplementItems.add(item);
+      else _activeSupplementItems.delete(item);
+    }
+    function addCustomSupplementItem() {
+      const inp = document.getElementById('d_customChecklistItem');
+      const val = (inp?.value || '').trim();
+      if (!val) return;
+      _extraSupplementOptions.push(val);
+      _activeSupplementItems.add(val);
+      inp.value = '';
+      const c = allComplaints.find(x => x.id === selectedComplaintId);
+      renderDetailSupplementChecklist({ ...c, supplement_checklist: Array.from(_activeSupplementItems) });
+    }
+    function getSelectedSupplementChecklist() { return Array.from(_activeSupplementItems); }
+
+    // #16 Response Speed Analytics & Period Comparison
+    function renderResponseSpeedAnalytics() {
+      const box = document.getElementById('responseSpeedAnalyticsBody');
+      if (!box) return;
+      const now = Date.now();
+      const weekMs = 7 * 24 * 60 * 60 * 1000;
+      const resolved = allComplaints.filter(c => c.status === 'تم الحل' && c.created_at && (c.resolved_at || c.updated_at));
+      let avgHours = 0;
+      let withinSla = 0;
+      const slaHrs = Number(currentSettings?.sla_hours) || 24;
+      if (resolved.length) {
+        const hrsList = resolved.map(c => Math.max(0.1, (new Date(c.resolved_at || c.updated_at) - new Date(c.created_at)) / 3600000));
+        avgHours = hrsList.reduce((a, b) => a + b, 0) / hrsList.length;
+        withinSla = Math.round((hrsList.filter(h => h <= slaHrs).length / hrsList.length) * 100);
+      }
+      const thisWeek = resolved.filter(c => (now - new Date(c.resolved_at || c.updated_at).getTime()) <= weekMs).length;
+      const lastWeek = resolved.filter(c => {
+        const age = now - new Date(c.resolved_at || c.updated_at).getTime();
+        return age > weekMs && age <= 2 * weekMs;
+      }).length;
+      const diff = lastWeek > 0 ? Math.round(((thisWeek - lastWeek) / lastWeek) * 100) : (thisWeek > 0 ? 100 : 0);
+      const diffBadge = diff >= 0 ? `<span class="text-emerald-700">↑ ${diff}%</span>` : `<span class="text-rose-700">↓ ${Math.abs(diff)}%</span>`;
+      box.innerHTML = `
+        <div class="rounded-xl bg-teal-50 border border-teal-200 p-3">
+          <div class="text-[11px] font-bold text-teal-800">متوسط زمن الحل</div>
+          <div class="text-xl font-extrabold font-mono text-teal-950 mt-1">${avgHours ? avgHours.toFixed(1) + 'س' : '—'}</div>
+        </div>
+        <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-3">
+          <div class="text-[11px] font-bold text-indigo-800">إنجاز هذا الأسبوع</div>
+          <div class="text-xl font-extrabold font-mono text-indigo-950 mt-1">${thisWeek}</div>
+          <div class="text-[10px] font-extrabold mt-0.5">${diffBadge} عن الماضي (${lastWeek})</div>
+        </div>
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+          <div class="text-[11px] font-bold text-emerald-800">الالتزام بـ SLA (${slaHrs}س)</div>
+          <div class="text-xl font-extrabold font-mono text-emerald-950 mt-1">${resolved.length ? withinSla + '%' : '—'}</div>
+        </div>`;
+    }
+
+    // #26 Global Live Activity Feed (Developer Only)
+    function renderGlobalActivityFeed() {
+      const box = document.getElementById('globalActivityFeedBody');
+      if (!box) return;
+      const events = [];
+      allComplaints.forEach(c => {
+        if (Array.isArray(c.activity_log)) {
+          c.activity_log.forEach(ev => {
+            if (ev && ev.at) events.push({ ...ev, ticket_code: c.ticket_code, student_name: c.student_name, id: c.id });
+          });
+        }
+      });
+      events.sort((a, b) => new Date(b.at) - new Date(a.at));
+      const top = events.slice(0, 15);
+      if (!top.length) {
+        box.innerHTML = '<div class="text-slate-400 text-center py-4">لا توجد تحركات مسجلة في السجل الزمني بعد.</div>';
+        return;
+      }
+      box.innerHTML = top.map(ev => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+          <div class="truncate">
+            <button type="button" onclick="openDetailModal('${ev.id}')" class="font-mono font-extrabold text-teal-700 hover:underline">${ev.ticket_code}</button>
+            <span class="font-bold text-slate-800 mx-1">${ev.actor || 'مسؤول'}:</span>
+            <span class="text-slate-600">${ev.action || ''}</span>
+          </div>
+          <span class="text-[10px] font-mono text-slate-400 shrink-0">${new Date(ev.at).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}</span>
+        </div>`).join('');
+    }
+
+    // #14 Smart WhatsApp Paste Parser
+    function parseWhatsAppToManualForm() {
+      const raw = (document.getElementById('m_whatsapp_paste')?.value || '').trim();
+      if (!raw) return showToast('الصق رسالة واتساب أولاً');
+      const norm = normalizeImportDigits(raw);
+      const nidMatch = norm.match(/\b[23]\d{13}\b/);
+      const phoneMatches = norm.match(/\b01[0125]\d{8}\b/g) || [];
+      const emailMatch = raw.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      const codeMatch = norm.replace(nidMatch ? nidMatch[0] : '', '').replace(/\b01[0125]\d{8}\b/g, '').match(/\b\d{8,10}\b/);
+      if (nidMatch) document.getElementById('m_nid').value = nidMatch[0];
+      if (codeMatch) document.getElementById('m_code').value = codeMatch[0];
+      if (phoneMatches[0]) document.getElementById('m_whatsapp').value = phoneMatches[0];
+      if (phoneMatches[1]) document.getElementById('m_extra_phone').value = phoneMatches[1];
+      if (emailMatch) document.getElementById('m_alt_email').value = emailMatch[0];
+      const firstLine = raw.split(/\r?\n/)[0].replace(/[^\u0600-\u06FF\s]/g, '').trim();
+      if (firstLine && firstLine.split(/\s+/).length >= 2 && !document.getElementById('m_name').value) {
+        document.getElementById('m_name').value = firstLine;
+      }
+      if (!document.getElementById('m_desc').value) document.getElementById('m_desc').value = raw;
+      showToast('✨ تم استخراج البيانات وتوزيعها بنجاح — راجع الحقول وأكمل الباقي');
+    }
+
+    // #3 Print Individual Student Dossier (A4)
+    function printStudentDossierA4() {
+      const c = allComplaints.find(x => x.id === selectedComplaintId);
+      if (!c) return;
+      const schoolName = currentSettings?.school_name || 'مدارس فضل الحديثة';
+      const eduAdmin = currentSettings?.education_admin || 'إدارة الهرم التعليمية';
+      const meta = parseComplaintMeta(c.issue_description);
+      const logHtml = (Array.isArray(c.activity_log) ? c.activity_log : []).map(ev =>
+        `<tr><td class="border p-1.5">${new Date(ev.at).toLocaleString('ar-EG')}</td><td class="border p-1.5 font-bold">${ev.actor || ''}</td><td class="border p-1.5">${ev.action || ''} ${ev.note ? '— ' + ev.note : ''}</td></tr>`
+      ).join('') || '<tr><td colspan="3" class="border p-2 text-center text-slate-400">لا يوجد سجل حركات</td></tr>';
+      const win = window.open('', '_blank');
+      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>ملف الطالب ${c.ticket_code}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+        <script src="https://cdn.tailwindcss.com"><\/script>
+        <style>body{font-family:'Cairo',sans-serif;padding:24px;}@page{size:A4 portrait;margin:12mm;}</style>
+        </head><body class="text-slate-900">
+        <div class="border-b-2 border-slate-900 pb-3 mb-4 flex justify-between items-center">
+          <div><div class="text-xs font-bold text-slate-600">${eduAdmin}</div><h1 class="text-xl font-extrabold">${schoolName}</h1><div class="text-xs font-bold text-teal-800">ملف شكوى طالب فردي — وحدة الدعم الفني والإحصاء</div></div>
+          <div class="text-left"><div class="font-mono text-lg font-extrabold text-teal-800">${c.ticket_code}</div><div class="text-xs font-bold">الحالة: ${c.status}</div></div>
+        </div>
+        <table class="w-full text-xs border-collapse mb-4">
+          <tr><td class="border p-2 bg-slate-100 font-bold w-1/4">اسم الطالب</td><td class="border p-2 font-bold">${c.student_name}</td><td class="border p-2 bg-slate-100 font-bold w-1/4">الرقم القومي</td><td class="border p-2 font-mono">${c.national_id}</td></tr>
+          <tr><td class="border p-2 bg-slate-100 font-bold">كود الطالب</td><td class="border p-2 font-mono">${c.student_code}</td><td class="border p-2 bg-slate-100 font-bold">الصف والقسم</td><td class="border p-2">${c.grade} (${c.section}) ${c.track || ''}</td></tr>
+          <tr><td class="border p-2 bg-slate-100 font-bold">الواتساب</td><td class="border p-2 font-mono">${c.whatsapp}</td><td class="border p-2 bg-slate-100 font-bold">البريد البديل</td><td class="border p-2 font-mono">${meta.altEmail || '—'}</td></tr>
+          <tr><td class="border p-2 bg-slate-100 font-bold">الخدمة ونوع المشكلة</td><td class="border p-2" colspan="3">${c.service_type} — ${c.issue_type}</td></tr>
+          <tr><td class="border p-2 bg-slate-100 font-bold">وصف الشكوى</td><td class="border p-2 whitespace-pre-line" colspan="3">${meta.cleanDesc || c.issue_description || ''}</td></tr>
+          <tr><td class="border p-2 bg-emerald-50 font-bold">الإجراء والحل الرسمي</td><td class="border p-2 whitespace-pre-line font-bold text-emerald-900" colspan="3">${c.resolution || 'قيد المراجعة'}</td></tr>
+        </table>
+        <h3 class="text-xs font-extrabold mb-1.5">سجل حركة الشكوى الزمني:</h3>
+        <table class="w-full text-[11px] border-collapse mb-6"><thead><tr class="bg-slate-100"><th class="border p-1.5">التوقيت</th><th class="border p-1.5">المسؤول</th><th class="border p-1.5">الإجراء</th></tr></thead><tbody>${logHtml}</tbody></table>
+        <div class="grid grid-cols-3 gap-4 text-center text-xs font-bold pt-8 border-t border-slate-300">
+          <div>مسؤول الإحصاء والدعم الفني<div class="mt-8 text-slate-400">.......................</div></div>
+          <div>مدير المدرسة<div class="mt-8 text-slate-400">.......................</div></div>
+          <div>تحت رعاية المدير التنفيذي<div class="mt-2 font-extrabold">أ/ عادل فاروق خفاجي</div></div>
+        </div>
+        <script>setTimeout(()=>window.print(),450);<\/script></body></html>`);
+      win.document.close();
+    }
+
+    // #18 Official EMIS Escalation Letter (A4) — Single or Bulk
+    function printEscalationLetter(list) {
+      if (!list || !list.length) return showToast('لا توجد شكاوى محددة لإنشاء الخطاب');
+      const schoolName = currentSettings?.school_name || 'مدارس فضل الحديثة';
+      const eduAdmin = currentSettings?.education_admin || 'إدارة الهرم التعليمية';
+      const today = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+      const rowsHtml = list.map((c, i) => `
+        <tr>
+          <td class="border p-1.5 text-center">${i + 1}</td>
+          <td class="border p-1.5 font-bold">${c.student_name}</td>
+          <td class="border p-1.5 font-mono text-center">${c.national_id}</td>
+          <td class="border p-1.5 font-mono text-center">${c.student_code}</td>
+          <td class="border p-1.5 text-center">${c.grade} (${c.section})</td>
+          <td class="border p-1.5">${c.issue_type}</td>
+        </tr>`).join('');
+      const win = window.open('', '_blank');
+      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>خطاب رسمي لقسم الإحصاء</title>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+        <script src="https://cdn.tailwindcss.com"><\/script>
+        <style>body{font-family:'Cairo',sans-serif;padding:28px;}@page{size:A4 portrait;margin:14mm;}</style>
+        </head><body class="text-slate-900 space-y-5">
+        <div class="border-b-2 border-slate-900 pb-3 flex justify-between items-start">
+          <div><div class="text-xs font-bold">مديرية التربية والتعليم بالجيزة</div><div class="text-xs font-bold">${eduAdmin}</div><div class="text-lg font-extrabold">${schoolName}</div></div>
+          <div class="text-xs font-bold text-left">التاريخ: ${today}</div>
+        </div>
+        <div class="text-sm font-extrabold">السيد الأستاذ الفاضل / مدير قسم الإحصاء والمعلومات — ${eduAdmin}</div>
+        <div class="text-sm font-bold text-center">تحية طيبة وبعد،،،</div>
+        <p class="text-sm leading-relaxed">نتشرف بأن نحيط سيادتكم علماً بوجود حالات لطلاب بالمدرسة تحتاج إلى تدخل ومراجعة فنية على قاعدة البيانات المركزية (EMIS / البريد الموحد / الاستمارة الإلكترونية) وفق البيان الموضح بالجدول التالي، ونرجو من سيادتكم التكرم بالتوجيه لاتخاذ اللازم حتى يتمكن الطلاب من اعتماد استماراتهم الامتحانية في الموعد المحدد:</p>
+        <table class="w-full text-xs border-collapse">
+          <thead><tr class="bg-slate-100"><th class="border p-2">م</th><th class="border p-2">اسم الطالب</th><th class="border p-2">الرقم القومي</th><th class="border p-2">كود الطالب</th><th class="border p-2">الصف والقسم</th><th class="border p-2">المطلوب / المشكلة</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div class="text-sm font-bold text-center pt-2">وتفضلوا بقبول فائق الاحترام والتقدير،،،</div>
+        <div class="grid grid-cols-3 gap-4 text-center text-xs font-bold pt-8">
+          <div>مسؤول الإحصاء بالمدرسة<div class="mt-8 text-slate-400">.......................</div></div>
+          <div>مدير المدرسة<div class="mt-8 text-slate-400">.......................</div></div>
+          <div>يعتمد / المدير التنفيذي للمدارس<div class="mt-3 font-extrabold">أ/ عادل فاروق خفاجي</div></div>
+        </div>
+        <script>setTimeout(()=>window.print(),450);<\/script></body></html>`);
+      win.document.close();
+    }
+    function printEscalationLetterForSingle() {
+      const c = allComplaints.find(x => x.id === selectedComplaintId);
+      if (c) printEscalationLetter([c]);
+    }
+    function printEscalationLetterForBulk() {
+      const list = allComplaints.filter(c => selectedBulkIds.has(c.id));
+      printEscalationLetter(list);
+    }
+
+    // #24 Walk-in Half-A4 Receipt Slip with QR
+    function printWalkInReceiptSlip(c) {
+      if (!c) return;
+      const schoolName = currentSettings?.school_name || 'مدارس فضل الحديثة';
+      const slaTxt = currentSettings?.expected_sla_text || 'متوسط الرد خلال 24 ساعة عمل';
+      const portalBase = window.location.href.replace(/admin\.html.*$/, 'index.html');
+      const trackUrl = `${portalBase}?ticket=${encodeURIComponent(c.ticket_code)}`;
+      const win = window.open('', '_blank');
+      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>إيصال استلام ${c.ticket_code}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet"/>
+        <script src="https://cdn.tailwindcss.com"><\/script>
+        <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"><\/script>
+        <style>body{font-family:'Cairo',sans-serif;padding:18px;}@page{size:A5 portrait;margin:10mm;}</style>
+        </head><body class="text-slate-900">
+        <div class="border-2 border-slate-900 rounded-2xl p-5 max-w-md mx-auto space-y-3">
+          <div class="text-center border-b border-slate-300 pb-2">
+            <div class="text-base font-extrabold">${schoolName}</div>
+            <div class="text-xs font-bold text-teal-800">إيصال استلام شكوى دعم فني</div>
+          </div>
+          <div class="bg-teal-50 border border-teal-200 rounded-xl p-2.5 text-center">
+            <div class="text-[11px] font-bold text-slate-600">رقم التذكرة للمتابعة من المنزل</div>
+            <div class="text-2xl font-mono font-extrabold text-teal-900">${c.ticket_code}</div>
+          </div>
+          <div class="text-xs space-y-1">
+            <div><strong>الطالب:</strong> ${c.student_name}</div>
+            <div><strong>الصف:</strong> ${c.grade} (${c.section})</div>
+            <div><strong>الخدمة:</strong> ${c.service_type} — ${c.issue_type}</div>
+            <div><strong>التاريخ:</strong> ${new Date().toLocaleString('ar-EG')}</div>
+          </div>
+          <div class="flex flex-col items-center pt-2">
+            <div id="slipQr"></div>
+            <div class="text-[10px] text-slate-500 mt-1.5">امسح الكود لمتابعة حالة الشكوى والرد الرسمي فوراً</div>
+            <div class="text-[11px] font-bold text-teal-800 mt-1">${slaTxt}</div>
+          </div>
+        </div>
+        <script>
+          new QRCode(document.getElementById('slipQr'), { text: ${JSON.stringify(trackUrl)}, width: 120, height: 120 });
+          setTimeout(()=>window.print(), 500);
+        <\/script></body></html>`);
+      win.document.close();
+    }
+    function printWalkInReceiptSlipById(id) {
+      const c = allComplaints.find(x => x.id === id);
+      if (c) printWalkInReceiptSlip(c);
+    }
+    function printLastManualWalkInSlip() {
+      if (window._lastManualCreatedComplaint) printWalkInReceiptSlip(window._lastManualCreatedComplaint);
+    }
+
+    // #25 Bulk Data Quality Scanner
+    function openDataQualityModal() {
+      const issues = [];
+      const nidNames = {};
+      allComplaints.forEach(c => {
+        if (c.national_id) {
+          if (!nidNames[c.national_id]) nidNames[c.national_id] = new Set();
+          nidNames[c.national_id].add((c.student_name || '').trim());
+        }
+        if (c.status === 'تم الحل' && !(c.resolution || '').trim()) {
+          issues.push({ type: 'شكوى محلولة بدون نص رد', c, badge: 'bg-amber-100 text-amber-900' });
+        }
+        if (!/^\d{14}$/.test(String(c.national_id || '').trim())) {
+          issues.push({ type: 'رقم قومي غير مكتمل (ليس 14 رقم)', c, badge: 'bg-rose-100 text-rose-800' });
+        }
+        if (String(c.student_code || '').trim().length < 7) {
+          issues.push({ type: 'كود طالب قصير أو ناقص', c, badge: 'bg-purple-100 text-purple-800' });
+        }
+        if (c.service_type === 'الاستمارة الإلكترونية' && !c.photo_4x6_path && c.status !== 'تم الحل') {
+          issues.push({ type: 'شكوى استمارة بدون صورة 4×6 مرفقة', c, badge: 'bg-sky-100 text-sky-900' });
+        }
+      });
+      Object.entries(nidNames).forEach(([nid, set]) => {
+        if (set.size > 1) {
+          const sample = allComplaints.find(x => x.national_id === nid);
+          if (sample) issues.push({ type: `تضارب أسماء لنفس الرقم القومي (${Array.from(set).join(' / ')})`, c: sample, badge: 'bg-red-100 text-red-900' });
+        }
+      });
+      const box = document.getElementById('dataQualityResults');
+      if (box) {
+        box.innerHTML = !issues.length
+          ? '<div class="p-6 text-center rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold">🎉 ممتاز! جميع الشكاوى المسجلة سليمة ولا توجد أخطاء بيانات مكتشفة.</div>'
+          : `<div class="text-xs font-bold text-slate-600 mb-2">تم اكتشاف <strong>${issues.length}</strong> ملاحظة جودة:</div>` + issues.slice(0, 60).map(item => `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${item.badge}">${item.type}</span>
+                <span class="font-bold text-slate-800 mx-1.5">${item.c.student_name}</span>
+                <span class="font-mono text-teal-700">${item.c.ticket_code}</span>
+              </div>
+              <button type="button" onclick="closeDataQualityModal(); openDetailModal('${item.c.id}')" class="px-3 py-1 rounded-lg bg-teal-700 text-white text-[11px] font-bold">فتح للتعديل</button>
+            </div>`).join('');
+      }
+      document.getElementById('dataQualityModal')?.classList.remove('hidden');
+    }
+    function closeDataQualityModal() { document.getElementById('dataQualityModal')?.classList.add('hidden'); }
+
+    // #28 Repeat Issues Tracker
+    function openRepeatIssuesModal() {
+      const grouped = {};
+      allComplaints.forEach(c => {
+        const key = (c.national_id || c.student_name || '').trim();
+        if (!key) return;
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(c);
+      });
+      const repeats = Object.values(grouped).filter(arr => arr.length >= 2).sort((a, b) => b.length - a.length);
+      const box = document.getElementById('repeatIssuesResults');
+      if (box) {
+        box.innerHTML = !repeats.length
+          ? '<div class="p-6 text-center rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold">لا يوجد طلاب متكررة شكاواهم حالياً.</div>'
+          : repeats.map(arr => {
+              const first = arr[0];
+              return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-slate-900">${first.student_name} <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] mr-1">${arr.length} شكاوى</span></div>
+                  <div class="text-[11px] text-slate-500 font-mono">${first.national_id} • ${first.grade} (${first.section})</div>
+                  <div class="text-[11px] text-slate-600 mt-1">${arr.map(x => `${x.ticket_code} (${x.status})`).join(' • ')}</div>
+                </div>
+                <button type="button" onclick="closeRepeatIssuesModal(); document.getElementById('filterSearch').value='${first.national_id}'; renderComplaintsTable();" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">عرض كل شكاواه</button>
+              </div>`;
+            }).join('');
+      }
+      document.getElementById('repeatIssuesModal')?.classList.remove('hidden');
+    }
+    function closeRepeatIssuesModal() { document.getElementById('repeatIssuesModal')?.classList.add('hidden'); }
+
+    // #30 Saved Quick Views Bar
+    function getSavedQuickViews() {
+      try { return JSON.parse(localStorage.getItem(SAVED_VIEWS_KEY) || '[]'); } catch (_) { return []; }
+    }
+    function saveCurrentQuickView() {
+      const name = prompt('اكتب اسماً مختصراً لهذا العرض المفضّل (مثال: لغات + قيد الانتظار):');
+      if (!name || !name.trim()) return;
+      const view = {
+        id: Date.now().toString(),
+        name: name.trim(),
+        q: document.getElementById('filterSearch')?.value || '',
+        grade: document.getElementById('filterGrade')?.value || '',
+        section: document.getElementById('filterSection')?.value || '',
+        service: document.getElementById('filterService')?.value || '',
+        status: document.getElementById('filterStatus')?.value || '',
+        issue: document.getElementById('filterIssue')?.value || '',
+        overdue: Boolean(document.getElementById('filterOverdue')?.checked),
+        urgent: Boolean(document.getElementById('filterUrgent')?.checked),
+        supplemented: Boolean(document.getElementById('filterSupplemented')?.checked),
+        tag: document.getElementById('filterTag')?.value || ''
+      };
+      const list = getSavedQuickViews();
+      list.push(view);
+      localStorage.setItem(SAVED_VIEWS_KEY, JSON.stringify(list));
+      renderSavedQuickViewsBar();
+      showToast('⭐ تم حفظ العرض السريع');
+    }
+    function applySavedQuickView(id) {
+      const v = getSavedQuickViews().find(x => x.id === id);
+      if (!v) return;
+      if (document.getElementById('filterSearch')) document.getElementById('filterSearch').value = v.q || '';
+      if (document.getElementById('filterGrade')) document.getElementById('filterGrade').value = v.grade || '';
+      if (document.getElementById('filterSection')) document.getElementById('filterSection').value = v.section || '';
+      if (document.getElementById('filterService')) document.getElementById('filterService').value = v.service || '';
+      if (document.getElementById('filterStatus')) document.getElementById('filterStatus').value = v.status || '';
+      if (document.getElementById('filterIssue')) document.getElementById('filterIssue').value = v.issue || '';
+      if (document.getElementById('filterOverdue')) document.getElementById('filterOverdue').checked = Boolean(v.overdue);
+      if (document.getElementById('filterUrgent')) document.getElementById('filterUrgent').checked = Boolean(v.urgent);
+      if (document.getElementById('filterSupplemented')) document.getElementById('filterSupplemented').checked = Boolean(v.supplemented);
+      if (document.getElementById('filterTag')) document.getElementById('filterTag').value = v.tag || '';
+      renderComplaintsTable();
+    }
+    function deleteSavedQuickView(id) {
+      const list = getSavedQuickViews().filter(x => x.id !== id);
+      localStorage.setItem(SAVED_VIEWS_KEY, JSON.stringify(list));
+      renderSavedQuickViewsBar();
+    }
+    function renderSavedQuickViewsBar() {
+      const bar = document.getElementById('savedQuickViewsBar');
+      if (!bar) return;
+      const list = getSavedQuickViews();
+      if (!list.length) { bar.classList.add('hidden'); return; }
+      bar.classList.remove('hidden');
+      bar.innerHTML = '<span class="font-extrabold text-slate-600">⭐ عروضك المحفوظة:</span>' + list.map(v => `
+        <span class="inline-flex items-center gap-1 bg-white border border-slate-300 rounded-full px-2.5 py-1 shadow-sm">
+          <button type="button" onclick="applySavedQuickView('${v.id}')" class="font-bold text-teal-800 hover:underline">${v.name}</button>
+          <button type="button" onclick="deleteSavedQuickView('${v.id}')" class="text-slate-400 hover:text-rose-600 font-bold">×</button>
+        </span>`).join('');
+    }
+
+    // #11 Admin 4x6 Photo Cropper for EMIS
+    const _adminCrop = { img: null, x: 0, y: 0, dragging: false, sx: 0, sy: 0, nid: '' };
+    function openAdminPhotoCropper(url, nid) {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => {
+        _adminCrop.img = im; _adminCrop.x = 0; _adminCrop.y = 0; _adminCrop.nid = nid || 'student';
+        const z = document.getElementById('adminCropZoom'); if (z) z.value = '1';
+        document.getElementById('adminCrop4x6Modal')?.classList.remove('hidden');
+        renderAdminCropPreview();
+      };
+      im.onerror = () => showToast('تعذر تحميل الصورة للقص');
+      im.src = url;
+    }
+    function closeAdminPhotoCropper() { document.getElementById('adminCrop4x6Modal')?.classList.add('hidden'); }
+    function renderAdminCropPreview() {
+      const c = document.getElementById('adminCropCanvas');
+      const im = _adminCrop.img;
+      if (!c || !im) return;
+      const zoom = parseFloat(document.getElementById('adminCropZoom')?.value || '1');
+      const lbl = document.getElementById('adminCropZoomLbl');
+      if (lbl) lbl.textContent = Math.round(zoom * 100) + '%';
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, c.width, c.height);
+      const base = Math.max(c.width / im.width, c.height / im.height);
+      const w = im.width * base * zoom, h = im.height * base * zoom;
+      ctx.drawImage(im, (c.width - w) / 2 + _adminCrop.x, (c.height - h) / 2 + _adminCrop.y, w, h);
+    }
+    (function initAdminCropDrag() {
+      const c = document.getElementById('adminCropCanvas');
+      if (!c) return;
+      const pt = (e) => e.touches ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : { x: e.clientX, y: e.clientY };
+      const dn = (e) => { const p = pt(e); _adminCrop.dragging = true; _adminCrop.sx = p.x - _adminCrop.x; _adminCrop.sy = p.y - _adminCrop.y; };
+      const mv = (e) => { if (!_adminCrop.dragging) return; e.preventDefault(); const p = pt(e); _adminCrop.x = p.x - _adminCrop.sx; _adminCrop.y = p.y - _adminCrop.sy; renderAdminCropPreview(); };
+      const up = () => { _adminCrop.dragging = false; };
+      c.addEventListener('mousedown', dn); window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up);
+      c.addEventListener('touchstart', dn, { passive: false }); c.addEventListener('touchmove', mv, { passive: false }); c.addEventListener('touchend', up);
+    })();
+    function downloadAdminCropped4x6() {
+      const c = document.getElementById('adminCropCanvas');
+      if (!c) return;
+      const a = document.createElement('a');
+      a.download = `${_adminCrop.nid || 'student'}_4x6_EMIS.jpg`;
+      a.href = c.toDataURL('image/jpeg', 0.92);
+      a.click();
+      closeAdminPhotoCropper();
+      showToast('✓ تم تحميل الصورة المقصوصة بمقاس 250×300 جاهزة لـ EMIS');
+    }
+
+    // #15 Storage Meter & Old Photos Cleaner (Developer Only)
+    async function checkSupabaseStorageUsage() {
+      const box = document.getElementById('storageMeterBox');
+      if (!box) return;
+      if (!sb) { box.textContent = 'يعمل فحص مساحة التخزين عند الاتصال المباشر بـ Supabase فقط.'; return; }
+      box.textContent = 'جارٍ فحص ملفات مجلد student-documents...';
+      try {
+        const folders = ['id_cards', 'photos_4x6', 'error_screenshots'];
+        let totalFiles = 0; let totalBytes = 0;
+        for (const folder of folders) {
+          const { data } = await sb.storage.from('student-documents').list(folder, { limit: 1000 });
+          if (Array.isArray(data)) {
+            data.forEach(item => {
+              if (item && item.name && item.metadata && item.metadata.size) {
+                totalFiles++; totalBytes += Number(item.metadata.size) || 0;
+              }
+            });
+          }
+        }
+        const mb = (totalBytes / (1024 * 1024)).toFixed(2);
+        const pct = Math.min(100, (totalBytes / (1024 * 1024 * 1024)) * 100).toFixed(2);
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 font-extrabold text-slate-800 mb-2">
+            <span>عدد الصور المحفوظة: <strong class="text-teal-700">${totalFiles}</strong> ملف</span>
+            <span>المساحة المستهلكة: <strong class="font-mono text-indigo-700">${mb} MB</strong> من 1024 MB (${pct}%)</span>
+          </div>
+          <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-teal-600" style="width:${Math.max(1, Number(pct))}%"></div></div>`;
+      } catch (err) {
+        box.textContent = 'تعذر فحص المساحة: ' + err.message;
+      }
+    }
+    async function cleanOldClosedPhotos() {
+      if (!sb) return showToast('غير متاح في الوضع التجريبي');
+      const days = parseInt(document.getElementById('storageCleanDays')?.value || '30', 10);
+      const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+      const targets = allComplaints.filter(c =>
+        c.status === 'تم الحل' &&
+        new Date(c.resolved_at || c.updated_at || c.created_at).getTime() < cutoff &&
+        (c.id_card_path || c.photo_4x6_path || c.error_screenshot_path)
+      );
+      if (!targets.length) return showToast(`لا توجد صور لشكاوى مغلقة أقدم من ${days} يوماً.`);
+      if (!confirm(`سيتم تنزيل أرشيف ZIP لصور ${targets.length} شكوى مغلقة ثم حذف صورها من التخزين مع الإبقاء على بيانات الشكاوى النصية. هل تريد المتابعة؟`)) return;
+      try {
+        const zip = new JSZip();
+        const pathsToRemove = [];
+        for (const c of targets) {
+          for (const [k, suffix] of [['id_card_path', 'ID'], ['photo_4x6_path', '4x6'], ['error_screenshot_path', 'ERR']]) {
+            if (c[k]) {
+              const blob = await fetchAttachmentBlob(c[k]);
+              if (blob) zip.file(`${c.ticket_code}_${c.national_id}_${suffix}.jpg`, blob);
+              pathsToRemove.push(c[k]);
+            }
+          }
+        }
+        const zBlob = await zip.generateAsync({ type: 'blob' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(zBlob);
+        a.download = `archive_old_photos_${days}d_${new Date().toISOString().slice(0, 10)}.zip`;
+        a.click();
+        if (pathsToRemove.length) {
+          for (let i = 0; i < pathsToRemove.length; i += 100) {
+            await sb.storage.from('student-documents').remove(pathsToRemove.slice(i, i + 100));
+          }
+          for (const c of targets) {
+            await sb.from('complaints').update({ id_card_path: null, photo_4x6_path: null, error_screenshot_path: null }).eq('id', c.id);
+          }
+        }
+        showToast(`✓ تم أرشفة وتنظيف صور ${targets.length} شكوى بنجاح`);
+        checkSupabaseStorageUsage();
+        loadComplaints();
+      } catch (err) {
+        showToast('حدث خطأ أثناء التنظيف: ' + err.message);
+      }
+    }
+
+    // #22 Live TV / Wallboard Mode (?board=1)
+    let _wbClockTimer = null;
+    function openWallboardMode() {
+      const el = document.getElementById('wallboardOverlay');
+      if (!el) return;
+      el.classList.remove('hidden');
+      updateWallboardData();
+      if (_wbClockTimer) clearInterval(_wbClockTimer);
+      const tick = () => {
+        const c = document.getElementById('wbClock');
+        if (c) c.textContent = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      };
+      tick();
+      _wbClockTimer = setInterval(tick, 1000);
+    }
+    function closeWallboardMode() {
+      document.getElementById('wallboardOverlay')?.classList.add('hidden');
+      if (_wbClockTimer) clearInterval(_wbClockTimer);
+    }
+    function updateWallboardData() {
+      const el = document.getElementById('wallboardOverlay');
+      if (!el || el.classList.contains('hidden')) return;
+      const sn = document.getElementById('wbSchoolName');
+      if (sn) sn.textContent = currentSettings?.school_name || 'مدارس فضل الحديثة';
+      const total = allComplaints.length;
+      const open = allComplaints.filter(c => c.status === 'مفتوحة').length;
+      const prog = allComplaints.filter(c => c.status === 'قيد المتابعة').length;
+      const done = allComplaints.filter(c => c.status === 'تم الحل').length;
+      const urgent = allComplaints.filter(c => c.is_urgent && c.status !== 'تم الحل').length;
+      const grid = document.getElementById('wbKpiGrid');
+      if (grid) {
+        grid.innerHTML = [
+          ['إجمالي الشكاوى', total, 'border-slate-700 bg-slate-900 text-white'],
+          ['قيد الانتظار', open, 'border-sky-600 bg-sky-950/60 text-sky-300'],
+          ['قيد المتابعة', prog, 'border-amber-600 bg-amber-950/60 text-amber-300'],
+          ['تم الحل', done, 'border-emerald-600 bg-emerald-950/60 text-emerald-300'],
+          ['🔥 عاجل مفتوح', urgent, 'border-red-600 bg-red-950/60 text-red-300']
+        ].map(([lbl, val, cls]) => `<div class="rounded-2xl border-2 ${cls} p-5 text-center"><div class="text-sm font-bold opacity-80">${lbl}</div><div class="text-4xl sm:text-5xl font-mono font-extrabold mt-2">${val}</div></div>`).join('');
+      }
+      const ar = allComplaints.filter(c => c.section === 'عربي');
+      const lg = allComplaints.filter(c => c.section === 'لغات');
+      const arDone = ar.filter(c => c.status === 'تم الحل').length;
+      const lgDone = lg.filter(c => c.status === 'تم الحل').length;
+      const arPct = ar.length ? Math.round((arDone / ar.length) * 100) : 0;
+      const lgPct = lg.length ? Math.round((lgDone / lg.length) * 100) : 0;
+      const br = document.getElementById('wbBreakdown');
+      if (br) {
+        br.innerHTML = `
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-2">
+            <div class="flex justify-between text-lg font-extrabold"><span class="text-emerald-400">القسم العربي</span><span class="font-mono">${arDone} / ${ar.length} (${arPct}%)</span></div>
+            <div class="w-full h-4 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 transition-all" style="width:${arPct}%"></div></div>
+          </div>
+          <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-2">
+            <div class="flex justify-between text-lg font-extrabold"><span class="text-amber-300">قسم اللغات</span><span class="font-mono">${lgDone} / ${lg.length} (${lgPct}%)</span></div>
+            <div class="w-full h-4 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400 transition-all" style="width:${lgPct}%"></div></div>
+          </div>`;
+      }
+    }
+    if (new URLSearchParams(window.location.search).get('board') === '1') {
+      setTimeout(openWallboardMode, 1200);
+    }
   </script>
 </body>
 </html>

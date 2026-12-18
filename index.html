@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>بوابة دعم الطلاب — الاستمارة الإلكترونية والبريد الموحد</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f3d75" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -28,6 +31,21 @@
     body.mode-mobile #studentComplaintForm .md\:col-span-2 { grid-column: span 1 / span 1 !important; }
     body.mode-mobile header .max-w-7xl { max-width: 520px !important; flex-direction: column !important; align-items: stretch !important; }
     body.mode-desktop #submitSection, body.mode-desktop #lookupSection { display: block !important; }
+    /* v19: Large Font Accessibility Mode (A+) */
+    html.large-font { font-size: 18.5px; }
+    /* v19: Dark Mode */
+    html.dark-mode body { background-color: #0b1120 !important; color: #e2e8f0 !important; }
+    html.dark-mode .bg-white, html.dark-mode .bg-slate-50, html.dark-mode .bg-slate-50\/70 { background-color: #1e293b !important; color: #e2e8f0 !important; }
+    html.dark-mode .bg-teal-50\/30, html.dark-mode .bg-teal-50\/70, html.dark-mode .bg-teal-50 { background-color: #132a2e !important; color: #ccfbf1 !important; }
+    html.dark-mode .bg-amber-50, html.dark-mode .bg-amber-50\/70 { background-color: #2c2210 !important; color: #fde68a !important; }
+    html.dark-mode .bg-emerald-50 { background-color: #0f291e !important; color: #a7f3d0 !important; }
+    html.dark-mode .border-slate-200, html.dark-mode .border-slate-200\/80, html.dark-mode .border-slate-300, html.dark-mode .border-slate-100 { border-color: #334155 !important; }
+    html.dark-mode .text-slate-900, html.dark-mode .text-slate-800, html.dark-mode .text-slate-700 { color: #f1f5f9 !important; }
+    html.dark-mode .text-slate-600, html.dark-mode .text-slate-500 { color: #cbd5e1 !important; }
+    html.dark-mode .text-teal-800, html.dark-mode .text-teal-700 { color: #5eead4 !important; }
+    html.dark-mode input, html.dark-mode select, html.dark-mode textarea { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
+    html.dark-mode .upload-box { background-color: #0f172a !important; border-color: #475569 !important; }
+    html.dark-mode .upload-box.has-file { background-color: #0f291e !important; border-color: #10b981 !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -56,6 +74,11 @@
           <button type="button" data-device-mode="desktop" onclick="setDeviceMode('desktop', true)" class="mode-switch-btn px-2.5 py-1 rounded-lg text-xs font-bold text-teal-100 transition">🖥️ كمبيوتر</button>
           <button type="button" data-device-mode="mobile" onclick="setDeviceMode('mobile', true)" class="mode-switch-btn px-2.5 py-1 rounded-lg text-xs font-bold text-teal-100 transition">📱 موبايل</button>
         </div>
+        <div class="flex items-center gap-1 bg-slate-950/35 p-1 rounded-xl border border-white/20">
+          <button type="button" id="darkModeToggleBtn" onclick="toggleDarkMode()" title="الوضع الليلي / النهاري" class="px-2.5 py-1 rounded-lg text-xs font-bold text-teal-100 hover:bg-white/15 transition">🌙</button>
+          <button type="button" id="largeFontToggleBtn" onclick="toggleLargeFont()" title="تكبير الخط لأولياء الأمور" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-teal-100 hover:bg-white/15 transition">A+</button>
+          <button type="button" id="pwaInstallBtn" onclick="triggerPwaInstall()" class="hidden px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-white transition">📲 تثبيت</button>
+        </div>
         <div class="flex items-center gap-2 bg-white/10 p-1 rounded-xl border border-white/15">
           <button type="button" id="tabSubmitBtn" onclick="switchMobileView('submit')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-teal-600 text-white transition">تقديم شكوى جديدة</button>
           <button type="button" id="tabLookupBtn" onclick="switchMobileView('lookup')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-teal-100 hover:bg-white/10 transition">الاستعلام عن شكوى</button>
@@ -65,6 +88,17 @@
       </div>
     </div>
   </header>
+  <!-- v19: Kiosk Mode Banner (?kiosk=1) -->
+  <div id="kioskModeBanner" class="hidden bg-indigo-900 text-white text-xs sm:text-sm py-2 px-4 text-center font-bold flex flex-wrap items-center justify-center gap-3">
+    <span>🖥️ وضع معمل الحاسب مفعّل — يتم مسح البيانات تلقائياً بعد كل شكوى حفاظاً على خصوصية الطلاب</span>
+    <button type="button" onclick="kioskResetNow()" class="px-2.5 py-0.5 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-extrabold">طالب جديد الآن ↻</button>
+  </div>
+  <!-- v19: Support Working Hours & SLA Bar -->
+  <div id="workingHoursBar" class="bg-teal-900/95 text-teal-50 text-[11px] sm:text-xs py-1.5 px-4 text-center flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+    <span>🕒 مواعيد الدعم الفني: <strong id="workingHoursText">من الأحد إلى الخميس • 8:00 ص – 2:30 م</strong></span>
+    <span class="opacity-50 hidden sm:inline">|</span>
+    <span>⚡ زمن الاستجابة المتوقع: <strong id="expectedSlaText">متوسط الرد خلال 24 ساعة عمل</strong></span>
+  </div>
 
   <!-- Demo Mode Notice -->
   <div id="demoBanner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm py-2.5 px-4 text-center">
@@ -179,6 +213,34 @@
           <button type="button" onclick="clearSavedDraft(true)" class="px-2.5 py-1 rounded-lg bg-white border border-sky-300 text-sky-800 hover:bg-sky-100 font-extrabold transition">مسح المسودة والبدء من جديد</button>
         </div>
 
+        <!-- v19: Interactive Pre-Check Troubleshooter (#21) -->
+        <details id="preTroubleshooterCard" class="mb-5 rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5 sm:p-4">
+          <summary class="cursor-pointer font-extrabold text-sm text-indigo-900 flex items-center justify-between gap-2 select-none">
+            <span>🔍 جرّب الحل السريع في 30 ثانية قبل إرسال شكوى (قد تحل مشكلتك فوراً!)</span>
+            <span class="text-xs font-bold text-indigo-600">اضغط للفتح ▾</span>
+          </summary>
+          <div class="mt-3 space-y-3">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="showQuickFixGuide('password')" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-100 text-xs font-bold text-indigo-900 transition">🔑 نسيت كلمة سر البريد الموحد</button>
+              <button type="button" onclick="showQuickFixGuide('photo')" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-100 text-xs font-bold text-indigo-900 transition">📷 رفض الصورة 4×6 على الموقع</button>
+              <button type="button" onclick="showQuickFixGuide('activate')" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-100 text-xs font-bold text-indigo-900 transition">📧 تفعيل البريد الموحد لأول مرة</button>
+              <button type="button" onclick="showQuickFixGuide('data')" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-100 text-xs font-bold text-indigo-900 transition">📝 خطأ في الاسم أو الشعبة</button>
+            </div>
+            <div id="quickFixGuideBox" class="hidden rounded-xl bg-white border border-indigo-200 p-3.5 text-xs space-y-2.5"></div>
+          </div>
+        </details>
+
+        <!-- v19: Live Form Completion Progress Bar (#9) -->
+        <div id="formProgressWrap" class="mb-5 rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1.5">
+            <span>📊 نسبة اكتمال بيانات الشكوى</span>
+            <span id="formProgressPct" class="font-mono text-teal-700 font-extrabold">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="formProgressBar" class="h-full bg-gradient-to-l from-teal-500 to-emerald-500 transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+
         <form id="studentComplaintForm" class="space-y-6" novalidate>
           <!-- Block 1: Basic Student Data -->
           <div>
@@ -199,7 +261,10 @@
               </div>
 
               <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1.5">كود الطالب <span class="text-rose-500">*</span></label>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-sm font-bold text-slate-700">كود الطالب <span class="text-rose-500">*</span></label>
+                  <button type="button" onclick="openStudentCodeHelpModal()" class="text-[11px] font-extrabold text-teal-700 hover:underline">❓ أين أجد كود الطالب؟</button>
+                </div>
                 <input type="text" id="student_code" required inputmode="numeric" placeholder="أدخل كود الطالب"
                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none" />
               </div>
@@ -302,6 +367,7 @@
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">نوع المشكلة <span class="text-rose-500">*</span></label>
                 <select id="issue_type" required onchange="handleIssueTypeChange()"
                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none"></select>
+                <div id="issueSmartTipBox" class="hidden mt-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900 font-semibold leading-relaxed"></div>
               </div>
 
 
@@ -344,6 +410,10 @@
                   <div id="photo_4x6_quality_badge" class="hidden mb-2 px-2.5 py-1 rounded-lg text-[11px] font-bold text-center"></div>
                   <span id="photo_4x6_label" class="text-xs font-bold text-slate-600">اضغط لرفع صورة 4×6 بخلفية بيضاء (JPG/PNG)</span>
                 </label>
+                <div id="photo_4x6_tools" class="hidden mt-2 flex flex-wrap items-center justify-center gap-2">
+                  <button type="button" onclick="rotateStudentFile('photo_4x6')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 transition">↻ تدوير 90°</button>
+                  <button type="button" onclick="openPhoto4x6Cropper()" class="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm transition">✂️ قص وتوسيط 4×6 لـ EMIS</button>
+                </div>
               </div>
             </div>
           </div>
@@ -359,6 +429,9 @@
                   <img id="id_card_preview" class="hidden h-20 w-auto rounded-lg object-cover mb-2 border border-slate-200" alt="معاينة البطاقة" />
                   <span id="id_card_label" class="text-xs font-bold text-slate-600">اضغط لرفع صورة البطاقة الشخصية (JPG/PNG)</span>
                 </label>
+                <div id="id_card_tools" class="hidden mt-2 flex justify-center">
+                  <button type="button" onclick="rotateStudentFile('id_card')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 transition">↻ تدوير الصورة 90°</button>
+                </div>
               </div>
 
               <div>
@@ -368,6 +441,9 @@
                   <img id="error_preview" class="hidden h-20 w-auto rounded-lg object-cover mb-2 border border-slate-200" alt="معاينة الخطأ" />
                   <span id="error_label" class="text-xs font-semibold text-slate-500">يمكنك إرفاق لقطة شاشة لرسالة الخطأ لتسريع الحل</span>
                 </label>
+                <div id="error_tools" class="hidden mt-2 flex justify-center">
+                  <button type="button" onclick="rotateStudentFile('error')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 transition">↻ تدوير الصورة 90°</button>
+                </div>
               </div>
             </div>
           </div>
@@ -499,7 +575,9 @@
         <span id="modalTicketCode" class="text-xl font-extrabold font-mono text-teal-800 tracking-wider"></span>
         <button type="button" onclick="copyTicketCode()" class="text-xs font-bold bg-teal-700 text-white px-3 py-1.5 rounded-lg hover:bg-teal-800">نسخ الرقم</button>
       </div>
+      <div id="kioskSuccessCountdown" class="hidden mb-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-extrabold py-2 px-3"></div>
       <button type="button" onclick="downloadTicketReceiptPng()" class="w-full mb-2.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm transition">🖼️ حفظ إيصال الشكوى كصورة (PNG)</button>
+      <button type="button" onclick="startSiblingComplaint()" class="w-full mb-2.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow-sm transition">👨‍👧‍👦 تسجيل شكوى لطالب آخر (أخ/أخت)</button>
       <button type="button" onclick="closeSuccessModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold">حسناً</button>
     </div>
   </div>
@@ -584,6 +662,71 @@
           <button type="submit" id="supSubmitBtn" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold transition">إرسال البيانات المستكملة</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- v19: Pre-Submission Confirmation Modal (#6) -->
+  <div id="confirmSubmitModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 my-6">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">📋 مراجعة بيانات الشكوى قبل الإرسال</h3>
+        <button type="button" onclick="closeConfirmSubmitModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">تأكد من صحة الرقم القومي وكود الطالب ورقم الواتساب قبل التأكيد النهائي:</p>
+      <div id="confirmSubmitSummary" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs space-y-2"></div>
+      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeConfirmSubmitModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100">✎ تعديل البيانات</button>
+        <button type="button" id="confirmFinalSubmitBtn" onclick="executeConfirmedSubmission()" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-extrabold shadow-sm">✓ تأكيد وإرسال نهائي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v19: Student Code Help Modal (#7) -->
+  <div id="studentCodeHelpModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <h3 class="text-base font-extrabold text-teal-800">❓ أين أجد كود الطالب؟</h3>
+        <button type="button" onclick="closeStudentCodeHelpModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <ul class="text-xs sm:text-sm text-slate-700 space-y-2.5 list-disc pr-5 leading-relaxed">
+        <li><strong>إيصال سداد المصروفات بالبريد أو فوري:</strong> ستجد «كود الطالب» مكوّن من 9 أرقام مطبوعاً أسفل اسم الطالب.</li>
+        <li><strong>استمارة العام الماضي أو شهادة النجاح:</strong> مكتوب بوضوح بجوار الرقم القومي.</li>
+        <li><strong>بوابة البريد الموحد:</strong> عند إدخال الرقم القومي في <a href="https://office365.emis.gov.eg/" target="_blank" class="text-teal-700 underline font-bold">office365.emis.gov.eg</a> يظهر الكود تلقائياً.</li>
+        <li><strong>شؤون الطلاب بالمدرسة:</strong> يمكنك الاستعلام عنه مباشرة من مسؤول الإحصاء بمدارس فضل الحديثة.</li>
+      </ul>
+      <button type="button" onclick="closeStudentCodeHelpModal()" class="w-full py-2 rounded-xl bg-teal-700 text-white text-xs font-extrabold">فهمت، إغلاق</button>
+    </div>
+  </div>
+
+  <!-- v19: Interactive 4x6 Photo Cropper Modal (#11) -->
+  <div id="crop4x6Modal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">✂️ قص وتوسيط الصورة الشخصية 4×6</h3>
+          <p class="text-[11px] text-slate-500">اسحب الصورة لتوسيط الوجه واستخدم شريط التكبير</p>
+        </div>
+        <button type="button" onclick="closePhoto4x6Cropper()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <div class="flex justify-center">
+        <div class="relative rounded-xl overflow-hidden border-2 border-teal-600 shadow-inner bg-slate-100 select-none" style="width:240px;height:360px;touch-action:none;">
+          <canvas id="crop4x6Canvas" width="240" height="360" class="cursor-grab active:cursor-grabbing block"></canvas>
+          <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div class="w-36 h-48 rounded-full border-2 border-dashed border-white/80 shadow-[0_0_0_9999px_rgba(15,23,42,0.18)]"></div>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs font-bold text-slate-600">
+          <span>🔍 التكبير والتصغير</span>
+          <span id="crop4x6ZoomLabel" class="font-mono text-teal-700">100%</span>
+        </div>
+        <input type="range" id="crop4x6Zoom" min="0.6" max="3" step="0.05" value="1" oninput="renderCrop4x6Preview()" class="w-full accent-teal-600" />
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" onclick="closePhoto4x6Cropper()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">إلغاء</button>
+        <button type="button" onclick="applyPhoto4x6Crop()" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">✓ اعتماد المقاس 4×6</button>
+      </div>
     </div>
   </div>
 
@@ -783,6 +926,10 @@
       const box = document.getElementById(boxId);
       const img = document.getElementById(imgId);
       const label = document.getElementById(labelId);
+      const prefix = boxId.replace('_box', '');
+      if (window.v19ProcessedFiles) delete window.v19ProcessedFiles[prefix];
+      const toolsEl = document.getElementById(`${prefix}_tools`);
+      if (toolsEl) toolsEl.classList.toggle('hidden', !file);
       if (!file) return;
 
       const reader = new FileReader();
@@ -880,9 +1027,9 @@
       const police_station = isElectronicForm ? document.getElementById('police_station').value.trim() : null;
       const guardian_job = isElectronicForm ? document.getElementById('guardian_job').value.trim() : null;
 
-      const idCardFile = document.getElementById('id_card_file').files?.[0];
-      const photo4x6File = isElectronicForm ? document.getElementById('photo_4x6_file').files?.[0] : null;
-      const errorFile = document.getElementById('error_screenshot_file').files?.[0];
+      const idCardFile = (window.v19ProcessedFiles && window.v19ProcessedFiles.id_card) || document.getElementById('id_card_file').files?.[0];
+      const photo4x6File = isElectronicForm ? ((window.v19ProcessedFiles && window.v19ProcessedFiles.photo_4x6) || document.getElementById('photo_4x6_file').files?.[0]) : null;
+      const errorFile = (window.v19ProcessedFiles && window.v19ProcessedFiles.error) || document.getElementById('error_screenshot_file').files?.[0];
 
       if (!student_name || student_name.split(/\s+/).length < 2) return showError('يرجى كتابة اسم الطالب كاملاً.');
       if (!/^\d{14}$/.test(national_id)) return showError('الرقم القومي يجب أن يتكون من 14 رقماً صحيحاً.');
@@ -912,6 +1059,18 @@
       }
 
       if (!idCardFile) return showError('رفع صورة البطاقة الشخصية للطالب إجباري.');
+
+      // v19: Pre-submission confirmation modal (#6)
+      if (!window._v19ConfirmedSubmit) {
+        window._v19LastFamilyContext = { whatsapp, extra_phone, alt_email, section, current_address, police_station, guardian_job };
+        openConfirmSubmitModal({
+          student_name, national_id, student_code, whatsapp, grade, section,
+          service_type, issue_type, alt_email,
+          has4x6: !!photo4x6File, hasIdCard: !!idCardFile, hasError: !!errorFile
+        });
+        return;
+      }
+      window._v19ConfirmedSubmit = false;
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
@@ -980,12 +1139,14 @@
           issue_type,
           created_at: new Date().toISOString()
         };
-        saveLastTicketToDevice(ticket_code, national_id, student_name);
+        if (!window.v19IsKiosk) saveLastTicketToDevice(ticket_code, national_id, student_name);
         document.getElementById('modalTicketCode').textContent = ticket_code;
         document.getElementById('successModal').classList.remove('hidden');
         clearSavedDraft(false);
+        if (window.v19ProcessedFiles) window.v19ProcessedFiles = {};
         document.getElementById('studentComplaintForm').reset();
         resetFormState();
+        if (window.v19IsKiosk) startKioskSuccessCountdown();
       } catch (err) {
         showError(err.message || 'حدث خطأ أثناء حفظ الشكوى، يرجى المحاولة مرة أخرى.');
       } finally {
@@ -1077,10 +1238,20 @@
                  </div>`
               : `<div class="text-xs text-slate-500">الشكوى قيد المراجعة لدى فريق الدعم الفني.</div>`
             }
-            ${r.status === 'قيد المتابعة'
-              ? `<button type="button" onclick="openSupplementModal('${r.ticket_code}')" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition">استكمال البيانات أو الصور الناقصة ✎</button>`
+            ${(Array.isArray(r.supplement_checklist) && r.supplement_checklist.length)
+              ? `<div class="rounded-lg bg-amber-50 border border-amber-300 p-2.5 text-xs text-amber-950 space-y-1">
+                   <div class="font-extrabold text-amber-900">📋 المستندات/البيانات المطلوبة منك للاستكمال:</div>
+                   <ul class="space-y-1 pr-1">${r.supplement_checklist.map(item => `<li class="flex items-start gap-1.5"><span class="text-amber-600 font-bold">☐</span><span>${item}</span></li>`).join('')}</ul>
+                 </div>`
               : ''
             }
+            <div class="flex flex-wrap gap-2 pt-1">
+              ${r.status === 'قيد المتابعة'
+                ? `<button type="button" onclick="openSupplementModal('${r.ticket_code}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition">استكمال البيانات أو الصور الناقصة ✎</button>`
+                : ''
+              }
+              <button type="button" data-card="${encodeURIComponent(JSON.stringify({ticket_code:r.ticket_code,student_name:r.student_name,grade:r.grade,section:r.section,status:r.status,resolution:r.resolution||'',service_type:r.service_type,issue_type:r.issue_type}))}" onclick="downloadStatusCardPngFromBtn(this)" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-sm transition">🖼️ بطاقة الحالة (للواتساب)</button>
+            </div>
           </div>
         `).join('');
       } catch (err) {
@@ -1850,6 +2021,468 @@
 
     renderLastTicketQuickBar();
 
+
+    // =========================================================================
+    // v19 FEATURES — Student Portal (PWA, Dark Mode, Large Font, Progress Bar,
+    // Working Hours, Smart Tips, Troubleshooter, Photo Rotate & 4x6 Cropper,
+    // Pre-Submit Confirm, Sibling Shortcut, Kiosk Mode, Status Card PNG)
+    // =========================================================================
+    window.v19ProcessedFiles = {};
+    window._v19ConfirmedSubmit = false;
+    window._v19LastFamilyContext = null;
+    window.v19IsKiosk = new URLSearchParams(window.location.search).get('kiosk') === '1';
+
+    // #1 PWA Registration & Install Prompt
+    let _v19DeferredPwaPrompt = null;
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      _v19DeferredPwaPrompt = e;
+      const btn = document.getElementById('pwaInstallBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+    async function triggerPwaInstall() {
+      if (!_v19DeferredPwaPrompt) return;
+      _v19DeferredPwaPrompt.prompt();
+      await _v19DeferredPwaPrompt.userChoice;
+      _v19DeferredPwaPrompt = null;
+      const btn = document.getElementById('pwaInstallBtn');
+      if (btn) btn.classList.add('hidden');
+    }
+
+    // #5 Dark Mode Toggle
+    function applyDarkModeUI(isDark) {
+      document.documentElement.classList.toggle('dark-mode', isDark);
+      const btn = document.getElementById('darkModeToggleBtn');
+      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+    }
+    function toggleDarkMode() {
+      const next = !document.documentElement.classList.contains('dark-mode');
+      localStorage.setItem('fadl_dark_mode', next ? '1' : '0');
+      applyDarkModeUI(next);
+    }
+    applyDarkModeUI(localStorage.getItem('fadl_dark_mode') === '1');
+
+    // #9 Large Font Toggle (A+)
+    function applyLargeFontUI(isLarge) {
+      document.documentElement.classList.toggle('large-font', isLarge);
+      const btn = document.getElementById('largeFontToggleBtn');
+      if (btn) btn.classList.toggle('bg-amber-400', isLarge);
+      if (btn) btn.classList.toggle('text-slate-950', isLarge);
+    }
+    function toggleLargeFont() {
+      const next = !document.documentElement.classList.contains('large-font');
+      localStorage.setItem('fadl_large_font', next ? '1' : '0');
+      applyLargeFontUI(next);
+    }
+    applyLargeFontUI(localStorage.getItem('fadl_large_font') === '1');
+
+    // #10 Working Hours & SLA sync (wraps applyBrandingToHeader)
+    const _origApplyBrandingV19 = applyBrandingToHeader;
+    applyBrandingToHeader = function(settings) {
+      _origApplyBrandingV19(settings);
+      if (!settings) return;
+      const wh = document.getElementById('workingHoursText');
+      const sla = document.getElementById('expectedSlaText');
+      if (wh && settings.working_hours_text) wh.textContent = settings.working_hours_text;
+      if (sla && settings.expected_sla_text) sla.textContent = settings.expected_sla_text;
+    };
+
+    // #17 Kiosk Mode Init
+    let _v19KioskTimer = null;
+    if (window.v19IsKiosk) {
+      const kb = document.getElementById('kioskModeBanner');
+      if (kb) kb.classList.remove('hidden');
+      try { localStorage.removeItem('fadl_student_draft_v14'); localStorage.removeItem('fadl_last_ticket_v18'); } catch(_) {}
+    }
+    function kioskResetNow() {
+      if (_v19KioskTimer) clearInterval(_v19KioskTimer);
+      closeSuccessModal();
+      document.getElementById('studentComplaintForm').reset();
+      window.v19ProcessedFiles = {};
+      resetFormState();
+      updateFormProgressBar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function startKioskSuccessCountdown() {
+      const el = document.getElementById('kioskSuccessCountdown');
+      if (!el) return;
+      let sec = 10;
+      el.classList.remove('hidden');
+      el.textContent = `🖥️ سيتم تجهيز النموذج للطالب التالي تلقائياً خلال ${sec} ثوانٍ...`;
+      if (_v19KioskTimer) clearInterval(_v19KioskTimer);
+      _v19KioskTimer = setInterval(() => {
+        sec--;
+        if (sec <= 0) {
+          clearInterval(_v19KioskTimer);
+          kioskResetNow();
+        } else {
+          el.textContent = `🖥️ سيتم تجهيز النموذج للطالب التالي تلقائياً خلال ${sec} ثوانٍ...`;
+        }
+      }, 1000);
+    }
+
+    // #9 Live Form Completion Progress Bar
+    function updateFormProgressBar() {
+      const isElec = document.getElementById('service_type')?.value === 'الاستمارة الإلكترونية';
+      const grade = document.getElementById('grade')?.value || '';
+      const checks = [
+        () => (document.getElementById('student_name')?.value.trim().split(/\s+/).length || 0) >= 2,
+        () => /^\d{14}$/.test(normalizeDigits(document.getElementById('national_id')?.value || '')),
+        () => Boolean(normalizeDigits(document.getElementById('student_code')?.value || '')),
+        () => /^01[0125]\d{8}$/.test(normalizeDigits(document.getElementById('whatsapp')?.value || '')),
+        () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('alt_email')?.value.trim() || ''),
+        () => Boolean(grade),
+        () => Boolean(document.getElementById('section')?.value),
+        () => Boolean(document.getElementById('second_language')?.value),
+        () => Boolean(document.getElementById('issue_type')?.value),
+        () => Boolean(document.getElementById('issue_description')?.value.trim()),
+        () => Boolean((window.v19ProcessedFiles && window.v19ProcessedFiles.id_card) || document.getElementById('id_card_file')?.files?.[0])
+      ];
+      if (typeof SECONDARY_GRADES !== 'undefined' && SECONDARY_GRADES.includes(grade)) {
+        checks.push(() => Boolean(document.getElementById('track')?.value));
+      }
+      if (isElec) {
+        checks.push(() => Boolean(document.getElementById('current_address')?.value.trim()));
+        checks.push(() => Boolean(document.getElementById('police_station')?.value.trim()));
+        checks.push(() => Boolean(document.getElementById('guardian_job')?.value.trim()));
+        checks.push(() => Boolean((window.v19ProcessedFiles && window.v19ProcessedFiles.photo_4x6) || document.getElementById('photo_4x6_file')?.files?.[0]));
+      }
+      const done = checks.filter(fn => fn()).length;
+      const pct = Math.round((done / checks.length) * 100);
+      const bar = document.getElementById('formProgressBar');
+      const lbl = document.getElementById('formProgressPct');
+      if (bar) bar.style.width = pct + '%';
+      if (lbl) lbl.textContent = pct + '%';
+    }
+    document.getElementById('studentComplaintForm')?.addEventListener('input', updateFormProgressBar);
+    document.getElementById('studentComplaintForm')?.addEventListener('change', updateFormProgressBar);
+    setTimeout(updateFormProgressBar, 300);
+
+    // #7 Smart Issue-Specific Tip Box + Student Code Help Modal
+    function updateSmartIssueTip() {
+      const box = document.getElementById('issueSmartTipBox');
+      const val = (document.getElementById('issue_type')?.value || '').trim();
+      if (!box) return;
+      let tip = '';
+      if (/كلمة.*المرور|الباسورد|نسيان/.test(val)) {
+        tip = '💡 نصيحة سريعة: تأكد من كتابة البريد البديل (Gmail) بدقة، لأن كلمة المرور المؤقتة الجديدة تُرسل إليك للرد بها في صفحة المتابعة.';
+      } else if (/صورة|4×6|مقاس/.test(val)) {
+        tip = '💡 نصيحة سريعة: ارفع صورة واضحة بخلفية بيضاء، ثم اضغط زر «✂️ قص وتوسيط 4×6» أسفل المعاينة لضبطها لمقاس الوزارة تلقائياً.';
+      } else if (/بيانات|اسم|رقم قومي|شعبة|لغة/.test(val)) {
+        tip = '💡 نصيحة سريعة: اكتب التصحيح المطلوب بوضوح في «وصف المشكلة» وتأكد من وضوح صورة شهادة الميلاد أو البطاقة الشخصية.';
+      } else if (/تفعيل|غير مفعل|أول مرة/.test(val)) {
+        tip = '💡 نصيحة سريعة: جرّب أولاً أداة «معرفة البريد الموحد المتوقع» بالعمود الجانبي وتأكد من إدخال الكود الصحيح المكوّن من 9 أرقام.';
+      } else if (val) {
+        tip = '💡 نصيحة سريعة: إرفاق لقطة شاشة (Screenshot) لرسالة الخطأ التي ظهرت لك يساعد فريق الدعم في حل شكواك خلال وقت قياسي.';
+      }
+      if (tip) {
+        box.textContent = tip;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+    const _origHandleIssueV19 = handleIssueTypeChange;
+    handleIssueTypeChange = function() {
+      _origHandleIssueV19();
+      updateSmartIssueTip();
+      updateFormProgressBar();
+    };
+    setTimeout(updateSmartIssueTip, 350);
+
+    function openStudentCodeHelpModal() {
+      document.getElementById('studentCodeHelpModal')?.classList.remove('hidden');
+    }
+    function closeStudentCodeHelpModal() {
+      document.getElementById('studentCodeHelpModal')?.classList.add('hidden');
+    }
+
+    // #21 Interactive Pre-Check Troubleshooter
+    const V19_QUICK_GUIDES = {
+      password: {
+        title: '🔑 خطوات استعادة كلمة سر البريد الموحد بسرعة:',
+        steps: [
+          'ادخل على موقع البريد الموحد: office365.emis.gov.eg واختر «حساب الطالب».',
+          'أدخل الرقم القومي وكود الطالب ثم اضغط «التحقق من البيانات» واضغط «إعادة تعيين كلمة المرور».',
+          'إذا ظهرت رسالة خطأ أو رقم الهاتف القديم غير متاح، افتح شكوى جديدة بالأسفل وسنقوم بإعادة تعيينها لك.'
+        ],
+        service: 'البريد المدرسي الموحد'
+      },
+      photo: {
+        title: '📷 حل مشكلة رفض الصورة الشخصية 4×6:',
+        steps: [
+          'تأكد أن الصورة حديثة وواضحة وبخلفية بيضاء تماماً وبدون فلاتر.',
+          'يجب أن يكون حجم الصورة أقل من 100 كيلوبايت وبمقاس طولي 4×6.',
+          'إذا استمر الرفض، ارفعها هنا في النموذج واضغط زر «✂️ قص وتوسيط 4×6» وسنرفعها لك على الاستمارة.'
+        ],
+        service: 'الاستمارة الإلكترونية'
+      },
+      activate: {
+        title: '📧 تفعيل البريد الموحد لأول مرة:',
+        steps: [
+          'افتح office365.emis.gov.eg ثم «حساب الطالب» وأدخل الرقم القومي والكود.',
+          'أدخل رقم موبايل حالي وبريد Gmail بديل لاستلام كود التأكيد.',
+          'احفظ كلمة المرور التي تظهر في الشاشة الأخيرة (تبدأ عادةً بـ Std#).'
+        ],
+        service: 'البريد المدرسي الموحد'
+      },
+      data: {
+        title: '📝 تعديل خطأ في الاسم أو الشعبة أو اللغة الثانية:',
+        steps: [
+          'لا تضغط «حفظ نهائي / اعتماد» في الاستمارة إذا كان هناك أي خطأ في بياناتك.',
+          'جهّز صورة واضحة من البطاقة الشخصية أو شهادة الميلاد المميكنة.',
+          'افتح شكوى «الاستمارة الإلكترونية» بالأسفل وسيتولى مسؤول الإحصاء التعديل فوراً.'
+        ],
+        service: 'الاستمارة الإلكترونية'
+      }
+    };
+    function showQuickFixGuide(key) {
+      const g = V19_QUICK_GUIDES[key];
+      const box = document.getElementById('quickFixGuideBox');
+      if (!g || !box) return;
+      box.innerHTML = `
+        <div class="font-extrabold text-indigo-900">${g.title}</div>
+        <ol class="list-decimal pr-5 space-y-1 text-slate-700">${g.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" onclick="markQuickFixSolved()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">✓ تمام، انحلت المشكلة</button>
+          <button type="button" onclick="proceedToComplaintFromGuide('${g.service}')" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold">ما زلت أحتاج مساعدة (أكمل الشكوى)</button>
+        </div>`;
+      box.classList.remove('hidden');
+    }
+    function markQuickFixSolved() {
+      const box = document.getElementById('quickFixGuideBox');
+      if (box) box.innerHTML = '<div class="text-emerald-700 font-extrabold py-1">🎉 يسعدنا أن مشكلتك انحلت بنجاح! بالتوفيق في امتحاناتك.</div>';
+    }
+    function proceedToComplaintFromGuide(service) {
+      selectSegmented('service_type', service);
+      const det = document.getElementById('preTroubleshooterCard');
+      if (det) det.open = false;
+      document.getElementById('student_name')?.focus();
+    }
+
+    // #8 Student-side Photo Rotation (90 deg) before upload
+    async function rotateStudentFile(prefix) {
+      const inputMap = { photo_4x6: 'photo_4x6_file', id_card: 'id_card_file', error: 'error_screenshot_file' };
+      const imgMap = { photo_4x6: 'photo_4x6_preview', id_card: 'id_card_preview', error: 'error_preview' };
+      const file = (window.v19ProcessedFiles && window.v19ProcessedFiles[prefix]) || document.getElementById(inputMap[prefix])?.files?.[0];
+      if (!file) return;
+      const dataUrl = await new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.readAsDataURL(file);
+      });
+      const image = await new Promise((resolve) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.src = dataUrl;
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = image.height;
+      canvas.height = image.width;
+      const ctx = canvas.getContext('2d');
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(image, -image.width / 2, -image.height / 2);
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.9));
+      const newFile = new File([blob], `${prefix}_rotated.jpg`, { type: 'image/jpeg' });
+      window.v19ProcessedFiles[prefix] = newFile;
+      const outUrl = canvas.toDataURL('image/jpeg', 0.9);
+      const previewImg = document.getElementById(imgMap[prefix]);
+      if (previewImg) { previewImg.src = outUrl; previewImg.classList.remove('hidden'); }
+      if (prefix === 'photo_4x6' && typeof analyzePhoto4x6Quality === 'function') analyzePhoto4x6Quality(outUrl);
+    }
+
+    // #11 Interactive 4x6 Photo Cropper Modal
+    const _crop4x6State = { img: null, x: 0, y: 0, dragging: false, startX: 0, startY: 0 };
+    async function openPhoto4x6Cropper() {
+      const file = (window.v19ProcessedFiles && window.v19ProcessedFiles.photo_4x6) || document.getElementById('photo_4x6_file')?.files?.[0];
+      if (!file) return;
+      const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
+      const im = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.src = dataUrl; });
+      _crop4x6State.img = im;
+      _crop4x6State.x = 0;
+      _crop4x6State.y = 0;
+      const z = document.getElementById('crop4x6Zoom');
+      if (z) z.value = '1';
+      document.getElementById('crop4x6Modal')?.classList.remove('hidden');
+      renderCrop4x6Preview();
+    }
+    function closePhoto4x6Cropper() {
+      document.getElementById('crop4x6Modal')?.classList.add('hidden');
+    }
+    function renderCrop4x6Preview() {
+      const canvas = document.getElementById('crop4x6Canvas');
+      const im = _crop4x6State.img;
+      if (!canvas || !im) return;
+      const zoom = parseFloat(document.getElementById('crop4x6Zoom')?.value || '1');
+      const zLbl = document.getElementById('crop4x6ZoomLabel');
+      if (zLbl) zLbl.textContent = Math.round(zoom * 100) + '%';
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const baseScale = Math.max(canvas.width / im.width, canvas.height / im.height);
+      const drawW = im.width * baseScale * zoom;
+      const drawH = im.height * baseScale * zoom;
+      const dx = (canvas.width - drawW) / 2 + _crop4x6State.x;
+      const dy = (canvas.height - drawH) / 2 + _crop4x6State.y;
+      ctx.drawImage(im, dx, dy, drawW, drawH);
+    }
+    (function initCrop4x6Drag() {
+      const c = document.getElementById('crop4x6Canvas');
+      if (!c) return;
+      const getPt = (e) => e.touches ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : { x: e.clientX, y: e.clientY };
+      const down = (e) => { const p = getPt(e); _crop4x6State.dragging = true; _crop4x6State.startX = p.x - _crop4x6State.x; _crop4x6State.startY = p.y - _crop4x6State.y; };
+      const move = (e) => { if (!_crop4x6State.dragging) return; e.preventDefault(); const p = getPt(e); _crop4x6State.x = p.x - _crop4x6State.startX; _crop4x6State.y = p.y - _crop4x6State.startY; renderCrop4x6Preview(); };
+      const up = () => { _crop4x6State.dragging = false; };
+      c.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+      c.addEventListener('touchstart', down, { passive: false }); c.addEventListener('touchmove', move, { passive: false }); c.addEventListener('touchend', up);
+    })();
+    async function applyPhoto4x6Crop() {
+      const im = _crop4x6State.img;
+      if (!im) return;
+      const zoom = parseFloat(document.getElementById('crop4x6Zoom')?.value || '1');
+      const out = document.createElement('canvas');
+      out.width = 400; out.height = 600;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, 400, 600);
+      const ratio = 400 / 240;
+      const baseScale = Math.max(240 / im.width, 360 / im.height);
+      const drawW = im.width * baseScale * zoom * ratio;
+      const drawH = im.height * baseScale * zoom * ratio;
+      const dx = (400 - drawW) / 2 + _crop4x6State.x * ratio;
+      const dy = (600 - drawH) / 2 + _crop4x6State.y * ratio;
+      ctx.drawImage(im, dx, dy, drawW, drawH);
+      const blob = await new Promise(res => out.toBlob(res, 'image/jpeg', 0.9));
+      window.v19ProcessedFiles.photo_4x6 = new File([blob], 'photo_4x6_cropped.jpg', { type: 'image/jpeg' });
+      const outUrl = out.toDataURL('image/jpeg', 0.9);
+      const prev = document.getElementById('photo_4x6_preview');
+      if (prev) { prev.src = outUrl; prev.classList.remove('hidden'); }
+      const lbl = document.getElementById('photo_4x6_label');
+      if (lbl) lbl.textContent = '✓ تم قص وتوسيط الصورة 4×6 بنجاح (400×600)';
+      if (typeof analyzePhoto4x6Quality === 'function') analyzePhoto4x6Quality(outUrl);
+      closePhoto4x6Cropper();
+    }
+
+    // #6 Pre-Submission Confirmation Modal
+    function openConfirmSubmitModal(d) {
+      const box = document.getElementById('confirmSubmitSummary');
+      if (box) {
+        box.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div><span class="text-slate-500">الاسم:</span> <strong class="text-slate-900">${d.student_name}</strong></div>
+            <div><span class="text-slate-500">الرقم القومي:</span> <strong class="font-mono text-slate-900">${d.national_id}</strong></div>
+            <div><span class="text-slate-500">كود الطالب:</span> <strong class="font-mono text-slate-900">${d.student_code}</strong></div>
+            <div><span class="text-slate-500">الواتساب:</span> <strong class="font-mono text-slate-900">${d.whatsapp}</strong></div>
+            <div><span class="text-slate-500">الصف والقسم:</span> <strong class="text-slate-900">${d.grade} (${d.section})</strong></div>
+            <div><span class="text-slate-500">الخدمة:</span> <strong class="text-teal-700">${d.service_type}</strong></div>
+          </div>
+          <div class="pt-1.5 border-t border-slate-200"><span class="text-slate-500">نوع المشكلة:</span> <strong class="text-slate-900">${d.issue_type}</strong></div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">✓ البطاقة مرفقة</span>
+            ${d.has4x6 ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">✓ صورة 4×6 مرفقة</span>' : ''}
+            ${d.hasError ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold">✓ صورة الخطأ مرفقة</span>' : ''}
+          </div>`;
+      }
+      document.getElementById('confirmSubmitModal')?.classList.remove('hidden');
+    }
+    function closeConfirmSubmitModal() {
+      document.getElementById('confirmSubmitModal')?.classList.add('hidden');
+    }
+    function executeConfirmedSubmission() {
+      closeConfirmSubmitModal();
+      window._v19ConfirmedSubmit = true;
+      document.getElementById('studentComplaintForm').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    }
+
+    // #27 Add Sibling Shortcut
+    function startSiblingComplaint() {
+      if (_v19KioskTimer) clearInterval(_v19KioskTimer);
+      closeSuccessModal();
+      const ctx = window._v19LastFamilyContext;
+      if (ctx) {
+        if (ctx.whatsapp) document.getElementById('whatsapp').value = ctx.whatsapp;
+        if (ctx.extra_phone) document.getElementById('extra_phone').value = ctx.extra_phone;
+        if (ctx.alt_email) document.getElementById('alt_email').value = ctx.alt_email;
+        if (ctx.section) selectSegmented('section', ctx.section);
+        if (ctx.current_address) document.getElementById('current_address').value = ctx.current_address;
+        if (ctx.police_station) document.getElementById('police_station').value = ctx.police_station;
+        if (ctx.guardian_job) document.getElementById('guardian_job').value = ctx.guardian_job;
+      }
+      updateFormProgressBar();
+      document.getElementById('student_name')?.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // #19 Shareable Status Card PNG (from Ticket Lookup)
+    function downloadStatusCardPngFromBtn(btn) {
+      try {
+        const d = JSON.parse(decodeURIComponent(btn.dataset.card || '{}'));
+        const canvas = document.createElement('canvas');
+        canvas.width = 760; canvas.height = 460;
+        const ctx = canvas.getContext('2d');
+        ctx.direction = 'rtl';
+        // Background
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(0, 0, 760, 460);
+        // Header
+        const grad = ctx.createLinearGradient(0, 0, 760, 95);
+        grad.addColorStop(0, '#0F172A'); grad.addColorStop(1, '#0F766E');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 760, 95);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 24px Cairo, Arial, sans-serif';
+        ctx.textAlign = 'right';
+        const schoolTitle = document.getElementById('headerTitle')?.textContent || 'بوابة دعم الطلاب';
+        ctx.fillText(schoolTitle.slice(0, 48), 730, 44);
+        ctx.font = '15px Cairo, Arial, sans-serif';
+        ctx.fillStyle = '#CCFBF1';
+        ctx.fillText('بطاقة حالة شكوى رسمية — قابلة للمشاركة مع ولي الأمر', 730, 74);
+        // Card body
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(28, 115, 704, 315);
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
+        ctx.strokeRect(28, 115, 704, 315);
+        // Ticket & status
+        ctx.fillStyle = '#0F766E';
+        ctx.font = 'bold 26px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(d.ticket_code || '', 50, 160);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = d.status === 'تم الحل' ? '#047857' : (d.status === 'قيد المتابعة' ? '#B45309' : '#0369A1');
+        ctx.font = 'bold 22px Cairo, Arial, sans-serif';
+        ctx.fillText(`الحالة: ${d.status || ''}`, 708, 160);
+        // Student details
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 19px Cairo, Arial, sans-serif';
+        ctx.fillText(`الطالب: ${d.student_name || ''}`, 708, 205);
+        ctx.fillStyle = '#475569';
+        ctx.font = '16px Cairo, Arial, sans-serif';
+        ctx.fillText(`الصف: ${d.grade || ''} (${d.section || ''})  •  ${d.service_type || ''}`, 708, 238);
+        ctx.fillText(`المشكلة: ${d.issue_type || ''}`, 708, 268);
+        // Resolution box
+        ctx.fillStyle = '#ECFDF5';
+        ctx.fillRect(48, 290, 664, 96);
+        ctx.strokeStyle = '#6EE7B7'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(48, 290, 664, 96);
+        ctx.fillStyle = '#065F46';
+        ctx.font = 'bold 15px Cairo, Arial, sans-serif';
+        const resText = (d.resolution || 'الشكوى قيد المراجعة لدى فريق الدعم الفني.').replace(/\s+/g, ' ').trim();
+        ctx.fillText('الرد الرسمي: ' + resText.slice(0, 62), 695, 324);
+        if (resText.length > 62) ctx.fillText(resText.slice(62, 128), 695, 354);
+        // Footer timestamp
+        ctx.fillStyle = '#64748B';
+        ctx.font = '13px Cairo, Arial, sans-serif';
+        ctx.fillText(`تاريخ الإصدار: ${new Date().toLocaleString('ar-EG')}`, 708, 414);
+        const link = document.createElement('a');
+        link.download = `status_${d.ticket_code || 'ticket'}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (e) { console.error(e); }
+    }
   </script>
 </body>
 </html>
