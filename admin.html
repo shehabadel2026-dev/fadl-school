@@ -863,6 +863,7 @@
           <button type="button" data-settings-tab="general" onclick="switchSettingsTab('general')" class="settings-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-teal-700 text-white transition">🏫 الهوية وتشغيل البوابة</button>
           <button type="button" data-settings-tab="team" onclick="switchSettingsTab('team')" class="settings-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">👥 الفريق والصلاحيات</button>
           <button type="button" data-settings-tab="content" onclick="switchSettingsTab('content')" class="settings-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🧩 المحتوى والروابط</button>
+          <button type="button" data-settings-tab="portal" onclick="switchSettingsTab('portal')" class="settings-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🎛️ تخصيص بوابة الطالب</button>
           <button type="button" data-settings-tab="backup" onclick="switchSettingsTab('backup')" class="settings-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">💾 التخزين والنسخ الاحتياطي</button>
         </div>
         <!-- Developer vs Staff Access Control Card -->
@@ -1369,6 +1370,107 @@
           <div class="flex flex-wrap items-center gap-2.5">
             <input type="file" id="readinessRosterFile" accept=".xlsx,.xls,.csv" onchange="uploadReadinessRosterFile(this)" class="text-xs file:ml-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white file:font-bold file:cursor-pointer" />
             <button type="button" onclick="clearReadinessRoster()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">🗑️ مسح الكشف</button>
+          </div>
+        </div>
+
+        <!-- v26: FULL STUDENT PORTAL CMS STUDIO (data-settings-panel="portal") -->
+        <div data-settings-panel="portal" class="hidden space-y-5">
+          <!-- Card 1: Section Visibility Switches -->
+          <div class="bg-white rounded-2xl p-6 border-2 border-teal-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-800">👁️ إظهار وإخفاء أقسام وبطاقات بوابة الطالب</h3>
+                <p class="text-xs text-slate-500 mt-0.5">تحكم في ظهور أو إخفاء أي جزء من بوابة الطالب بضغطة واحدة.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="saveFullPortalConfig()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold shadow-sm transition">💾 حفظ كل تعديلات البوابة</button>
+                <button type="button" onclick="resetFullPortalConfig()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">↺ استعادة الافتراضي</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer"><input type="checkbox" id="pc_show_working_hours_bar" checked class="w-4 h-4 accent-teal-600" /><span class="font-bold text-slate-800">🕒 شريط مواعيد الدعم وزمن الاستجابة</span></label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer"><input type="checkbox" id="pc_show_deadline_bar" checked class="w-4 h-4 accent-teal-600" /><span class="font-bold text-slate-800">⏳ شريط العد التنازلي لآخر موعد</span></label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer"><input type="checkbox" id="pc_show_quick_help_bar" checked class="w-4 h-4 accent-teal-600" /><span class="font-bold text-slate-800">💡 شريط المساعدة السريعة أعلى النموذج</span></label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer"><input type="checkbox" id="pc_show_progress_bar" checked class="w-4 h-4 accent-teal-600" /><span class="font-bold text-slate-800">📊 شريط نسبة اكتمال بيانات الشكوى</span></label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer"><input type="checkbox" id="pc_show_lookup_card" checked class="w-4 h-4 accent-teal-600" /><span class="font-bold text-slate-800">🔎 بطاقة متابعة حالة شكوى سابقة</span></label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer"><input type="checkbox" id="pc_show_email_finder_card" checked class="w-4 h-4 accent-teal-600" /><span class="font-bold text-slate-800">📧 بطاقة اعرف بريدك المدرسي الموحد</span></label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer"><input type="checkbox" id="pc_show_official_links_card" checked class="w-4 h-4 accent-teal-600" /><span class="font-bold text-slate-800">🔗 بطاقة الروابط الرسمية للوزارة</span></label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer"><input type="checkbox" id="pc_show_voice_reader" checked class="w-4 h-4 accent-teal-600" /><span class="font-bold text-slate-800">🔊 زر القراءة الصوتية للرد</span></label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer"><input type="checkbox" id="pc_show_footer_bar" checked class="w-4 h-4 accent-teal-600" /><span class="font-bold text-slate-800">📌 شريط التذييل (الفوتر) أسفل البوابة</span></label>
+            </div>
+          </div>
+
+          <!-- Card 2: Edit All Portal Headings, Messages & Footer -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-800">✏️ تعديل جميع العناوين والنصوص والرسائل في بوابة الطالب</h3>
+              <p class="text-xs text-slate-500 mt-0.5">عدّل أي عنوان أو وصف أو رسالة نجاح أو نص التذييل أسفل البوابة.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div><label class="block font-bold text-slate-600 mb-1">عنوان نموذج الشكوى</label><input type="text" id="pc_form_title" placeholder="تقديم شكوى جديدة" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">الوصف أسفل عنوان النموذج</label><input type="text" id="pc_form_subtitle" placeholder="يرجى إدخال البيانات بدقة كما في شهادة الميلاد أو البطاقة الشخصية" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">عنوان بطاقة الاستعلام</label><input type="text" id="pc_lookup_title" placeholder="متابعة حالة شكوى سابقة" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">الوصف أسفل بطاقة الاستعلام</label><input type="text" id="pc_lookup_subtitle" placeholder="أدخل رقم الشكوى أو الرقم القومي" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">عنوان بطاقة الإرشادات الهامة</label><input type="text" id="pc_guidelines_title" placeholder="📌 إرشادات هامة للطلاب" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">عنوان بطاقة البريد الموحد</label><input type="text" id="pc_email_finder_title" placeholder="اعرف بريدك المدرسي الموحد" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">الوصف أسفل بطاقة البريد الموحد</label><input type="text" id="pc_email_finder_subtitle" placeholder="اكتب كود الطالب لإظهار بريدك الموحد المتوقع ونسخه" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">عنوان بطاقة الروابط الرسمية</label><input type="text" id="pc_official_links_title" placeholder="الروابط الرسمية الموثوقة للوزارة" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">الوصف أسفل بطاقة الروابط الرسمية</label><input type="text" id="pc_official_links_subtitle" placeholder="ادخل مباشرة من هنا لتجنب المواقع المقلدة" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+              <div><label class="block font-bold text-slate-600 mb-1">عنوان نافذة نجاح التسجيل</label><input type="text" id="pc_success_title" placeholder="تم تسجيل شكواك بنجاح" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+              <div class="md:col-span-2"><label class="block font-bold text-slate-600 mb-1">نص نافذة نجاح التسجيل</label><input type="text" id="pc_success_subtitle" placeholder="تم إرسال بياناتك فوراً إلى فريق الدعم الفني، احتفظ برقم المتابعة التالي:" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+              <div class="md:col-span-2"><label class="block font-bold text-slate-600 mb-1">نص التذييل (الفوتر) أسفل بوابة الطالب (اتركه فارغاً لإخفائه)</label><input type="text" id="pc_footer_text" placeholder="مثال: جميع الحقوق محفوظة لإدارة المدرسة — إدارة الدعم الفني والتحول الرقمي" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+            </div>
+          </div>
+
+          <!-- Card 3: Manage Official Links in Student Portal Sidebar -->
+          <div class="bg-white rounded-2xl p-6 border border-indigo-200/90 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-800">🔗 إدارة الروابط الرسمية الموثوقة (القائمة الجانبية للطالب)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">أضف أو عدّل أو احذف الروابط التي تظهر للطالب في بطاقة الروابط الرسمية.</p>
+            </div>
+            <div id="pcOfficialLinksList" class="space-y-2"></div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2 pt-2 border-t border-slate-100 items-end text-xs">
+              <div class="md:col-span-5"><label class="block font-bold text-slate-600 mb-1">عنوان الرابط</label><input type="text" id="pcNewLinkLabel" placeholder="مثال: 📝 بوابة تسجيل الاستمارة الإلكترونية" class="w-full rounded-xl border border-slate-300 px-3 py-2" /></div>
+              <div class="md:col-span-5"><label class="block font-bold text-slate-600 mb-1">الرابط (URL)</label><input type="url" id="pcNewLinkUrl" dir="ltr" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono" /></div>
+              <div class="md:col-span-2"><button type="button" onclick="addPortalOfficialLink()" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold transition">+ إضافة رابط</button></div>
+            </div>
+          </div>
+
+          <!-- Card 4: Customize Form Dropdowns (Grades, Tracks, Languages, Issues, Code Help) -->
+          <div class="bg-white rounded-2xl p-6 border border-amber-200/90 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-800">📋 تخصيص قوائم الاختيار داخل نموذج الشكوى ونافذة كود الطالب</h3>
+              <p class="text-xs text-slate-500 mt-0.5">اكتب كل خيار في سطر مستقل. اترك أي صندوق فارغاً لاستخدام الخيارات الافتراضية.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">الصفوف الدراسية (سطر لكل صف)</label>
+                <textarea id="pc_grades_list" rows="5" class="w-full rounded-xl border border-slate-300 p-2.5 leading-relaxed"></textarea>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">الشُعب / المسارات (سطر لكل شعبة)</label>
+                <textarea id="pc_tracks_list" rows="5" class="w-full rounded-xl border border-slate-300 p-2.5 leading-relaxed"></textarea>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">اللغات الثانية (سطر لكل لغة)</label>
+                <textarea id="pc_languages_list" rows="5" class="w-full rounded-xl border border-slate-300 p-2.5 leading-relaxed"></textarea>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">أنواع مشكلات «الاستمارة الإلكترونية»</label>
+                <textarea id="pc_issues_form" rows="6" class="w-full rounded-xl border border-slate-300 p-2.5 leading-relaxed"></textarea>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">أنواع مشكلات «البريد المدرسي الموحد»</label>
+                <textarea id="pc_issues_email" rows="6" class="w-full rounded-xl border border-slate-300 p-2.5 leading-relaxed"></textarea>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">نقاط نافذة «❓ أين أجد كود الطالب؟»</label>
+                <textarea id="pc_student_code_help" rows="6" class="w-full rounded-xl border border-slate-300 p-2.5 leading-relaxed"></textarea>
+              </div>
+            </div>
+            <div class="flex justify-end pt-2">
+              <button type="button" onclick="saveFullPortalConfig()" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold shadow-sm transition">💾 حفظ كل تعديلات بوابة الطالب وتطبيقها فوراً</button>
+            </div>
           </div>
         </div>
 
@@ -2455,6 +2557,7 @@
       const abEl = document.getElementById('s_auto_balance_enabled');
       if (abEl) abEl.checked = Boolean(currentSettings.auto_balance_enabled);
       updateReadinessRosterBadge();
+      loadPortalConfigToAdminUI();
       const faqVisEl = document.getElementById('s_faq_visible');
       if (faqVisEl) faqVisEl.checked = currentSettings.faq_visible !== false;
       const guideVisEl = document.getElementById('s_guidelines_visible');
@@ -7142,7 +7245,8 @@
         working_hours_text: currentSettings.working_hours_text || '',
         expected_sla_text: currentSettings.expected_sla_text || '',
         sla_hours: currentSettings.sla_hours || 24,
-        custom_tags: currentSettings.custom_tags || []
+        custom_tags: currentSettings.custom_tags || [],
+        portal_config: currentSettings.portal_config || {}
       };
       const blob = new Blob([JSON.stringify(preset, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -7160,7 +7264,7 @@
         const p = JSON.parse(text);
         if (!p || typeof p !== 'object') throw new Error('ملف غير صالح');
         const patch = {};
-        ['faq_visible','faq_items','guidelines_visible','guidelines_items','troubleshooter_visible','troubleshooter_items','quick_solutions','tutorial_videos','dashboard_links','working_hours_text','expected_sla_text','sla_hours','custom_tags'].forEach(k => {
+        ['faq_visible','faq_items','guidelines_visible','guidelines_items','troubleshooter_visible','troubleshooter_items','quick_solutions','tutorial_videos','dashboard_links','working_hours_text','expected_sla_text','sla_hours','custom_tags','portal_config'].forEach(k => {
           if (p[k] !== undefined) patch[k] = p[k];
         });
         await persistFaqAndGuidelinesPatch(patch, '📥 تم استيراد قالب الإعدادات وتطبيقه بنجاح ✓');
@@ -7190,6 +7294,202 @@
       } else {
         if (pingEl) pingEl.textContent = 'محلي (Demo)';
       }
+    }
+
+
+    // =========================================================================
+    // v26 FULL STUDENT PORTAL CMS STUDIO CONTROLLER
+    // =========================================================================
+    const DEFAULT_PORTAL_CMS = {
+      show_working_hours_bar: true,
+      show_deadline_bar: true,
+      show_quick_help_bar: true,
+      show_progress_bar: true,
+      show_lookup_card: true,
+      show_email_finder_card: true,
+      show_official_links_card: true,
+      show_voice_reader: true,
+      show_footer_bar: true,
+      form_title: 'تقديم شكوى جديدة',
+      form_subtitle: 'يرجى إدخال البيانات بدقة كما في شهادة الميلاد أو البطاقة الشخصية',
+      lookup_title: 'متابعة حالة شكوى سابقة',
+      lookup_subtitle: 'أدخل رقم الشكوى أو الرقم القومي',
+      guidelines_title: '📌 إرشادات هامة للطلاب',
+      email_finder_title: 'اعرف بريدك المدرسي الموحد',
+      email_finder_subtitle: 'اكتب كود الطالب لإظهار بريدك الموحد المتوقع ونسخه',
+      official_links_title: 'الروابط الرسمية الموثوقة للوزارة',
+      official_links_subtitle: 'ادخل مباشرة من هنا لتجنب المواقع المقلدة',
+      success_title: 'تم تسجيل شكواك بنجاح',
+      success_subtitle: 'تم إرسال بياناتك فوراً إلى فريق الدعم الفني، احتفظ برقم المتابعة التالي:',
+      footer_text: '',
+      official_links: [
+        { label: '📧 إنشاء وتفعيل البريد المدرسي الموحد', url: 'https://office365.emis.gov.eg/' },
+        { label: '📝 بوابة تسجيل الاستمارة الإلكترونية', url: 'https://moe-register.emis.gov.eg/login' }
+      ],
+      grades_list: [
+        'الصف الثالث الثانوي',
+        'الصف الثاني الثانوي',
+        'الصف الأول الثانوي',
+        'الصف الثالث الإعدادي',
+        'الصف الثاني الإعدادي',
+        'الصف الأول الإعدادي'
+      ],
+      tracks_list: ['أدبي', 'علمي علوم', 'علمي رياضة'],
+      languages_list: ['ألماني', 'فرنسي'],
+      issues_form: [
+        'خطأ في البيانات الأساسية (الاسم / الرقم القومي / الديانة)',
+        'تعديل الشعبة أو اللغة الثانية في الاستمارة',
+        'مشكلة رفع أو مطابقة الصورة الشخصية 4×6',
+        'تعذر حفظ أو اعتماد الاستمارة النهائية',
+        'بعد تسجيل الدخول تظهر رسالة الحساب غير مستهدف',
+        'استبدال البريد البديل',
+        'مشكلة أخرى في الاستمارة الإلكترونية'
+      ],
+      issues_email: [
+        'تفعيل البريد المدرسي الموحد لأول مرة',
+        'نسيان أو إعادة تعيين كلمة المرور',
+        'الحساب غير نشط أو غير مرتبط بكود الطالب',
+        'تعذر استلام كود التحقق على الهاتف أو البريد البديل',
+        'ظهور رسالة خطأ عند الدخول على Office 365',
+        'مشكلة أخرى في البريد المدرسي الموحد'
+      ],
+      student_code_help: [
+        'إيصال سداد المصروفات بالبريد أو فوري: ستجد كود الطالب مكوّن من 9 أرقام مطبوعاً أسفل اسم الطالب.',
+        'استمارة العام الماضي أو شهادة النجاح: مكتوب بوضوح بجوار الرقم القومي.',
+        'بوابة البريد الموحد: عند إدخال الرقم القومي في office365.emis.gov.eg يظهر الكود تلقائياً.',
+        'شؤون الطلاب بالمدرسة: يمكنك الاستعلام عنه مباشرة من مسؤول الإحصاء بالمدرسة.'
+      ]
+    };
+
+    let _pcOfficialLinksBuffer = [];
+
+    function getMergedPortalConfig() {
+      const saved = (currentSettings.portal_config && typeof currentSettings.portal_config === 'object') ? currentSettings.portal_config : {};
+      return { ...DEFAULT_PORTAL_CMS, ...saved };
+    }
+
+    function loadPortalConfigToAdminUI() {
+      const cfg = getMergedPortalConfig();
+      const boolKeys = [
+        'show_working_hours_bar', 'show_deadline_bar', 'show_quick_help_bar', 'show_progress_bar',
+        'show_lookup_card', 'show_email_finder_card', 'show_official_links_card', 'show_voice_reader', 'show_footer_bar'
+      ];
+      boolKeys.forEach(k => {
+        const el = document.getElementById('pc_' + k);
+        if (el) el.checked = cfg[k] !== false;
+      });
+      const textKeys = [
+        'form_title', 'form_subtitle', 'lookup_title', 'lookup_subtitle', 'guidelines_title',
+        'email_finder_title', 'email_finder_subtitle', 'official_links_title', 'official_links_subtitle',
+        'success_title', 'success_subtitle', 'footer_text'
+      ];
+      textKeys.forEach(k => {
+        const el = document.getElementById('pc_' + k);
+        if (el) el.value = cfg[k] || '';
+      });
+      const listKeys = ['grades_list', 'tracks_list', 'languages_list', 'issues_form', 'issues_email', 'student_code_help'];
+      listKeys.forEach(k => {
+        const el = document.getElementById('pc_' + k);
+        if (el) el.value = (Array.isArray(cfg[k]) ? cfg[k] : DEFAULT_PORTAL_CMS[k]).join('\n');
+      });
+      _pcOfficialLinksBuffer = (Array.isArray(cfg.official_links) && cfg.official_links.length)
+        ? cfg.official_links.map(x => ({ ...x }))
+        : DEFAULT_PORTAL_CMS.official_links.map(x => ({ ...x }));
+      renderPortalOfficialLinksAdmin();
+    }
+
+    function renderPortalOfficialLinksAdmin() {
+      const wrap = document.getElementById('pcOfficialLinksList');
+      if (!wrap) return;
+      wrap.innerHTML = _pcOfficialLinksBuffer.map((lk, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+          <div class="min-w-0 flex-1">
+            <div class="font-extrabold text-slate-800 truncate">${escapeHtml(lk.label || '')}</div>
+            <div class="text-[11px] font-mono text-indigo-700 truncate" dir="ltr">${escapeHtml(lk.url || '')}</div>
+          </div>
+          <div class="shrink-0 flex items-center gap-1.5">
+            <button type="button" onclick="editPortalOfficialLink(${idx})" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold">تعديل</button>
+            <button type="button" onclick="deletePortalOfficialLink(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addPortalOfficialLink() {
+      const lbl = (document.getElementById('pcNewLinkLabel')?.value || '').trim();
+      const url = (document.getElementById('pcNewLinkUrl')?.value || '').trim();
+      if (!lbl || !url) return showToast('يرجى كتابة عنوان الرابط والرابط URL');
+      if (!/^https?:\/\//i.test(url)) return showToast('يرجى إدخال رابط صحيح يبدأ بـ https://');
+      _pcOfficialLinksBuffer.push({ label: lbl, url });
+      document.getElementById('pcNewLinkLabel').value = '';
+      document.getElementById('pcNewLinkUrl').value = '';
+      renderPortalOfficialLinksAdmin();
+      saveFullPortalConfig();
+    }
+
+    function editPortalOfficialLink(idx) {
+      const lk = _pcOfficialLinksBuffer[idx];
+      if (!lk) return;
+      const nl = prompt('تعديل عنوان الرابط:', lk.label);
+      if (nl === null || !nl.trim()) return;
+      const nu = prompt('تعديل الرابط (URL):', lk.url);
+      if (nu === null || !nu.trim()) return;
+      _pcOfficialLinksBuffer[idx] = { label: nl.trim(), url: nu.trim() };
+      renderPortalOfficialLinksAdmin();
+      saveFullPortalConfig();
+    }
+
+    function deletePortalOfficialLink(idx) {
+      _pcOfficialLinksBuffer.splice(idx, 1);
+      renderPortalOfficialLinksAdmin();
+      saveFullPortalConfig();
+    }
+
+    function collectPortalConfigFromUI() {
+      const lines = (id) => (document.getElementById(id)?.value || '').split('\n').map(x => x.trim()).filter(Boolean);
+      const val = (id) => (document.getElementById(id)?.value || '').trim();
+      const chk = (id) => document.getElementById(id)?.checked !== false;
+      return {
+        show_working_hours_bar: chk('pc_show_working_hours_bar'),
+        show_deadline_bar: chk('pc_show_deadline_bar'),
+        show_quick_help_bar: chk('pc_show_quick_help_bar'),
+        show_progress_bar: chk('pc_show_progress_bar'),
+        show_lookup_card: chk('pc_show_lookup_card'),
+        show_email_finder_card: chk('pc_show_email_finder_card'),
+        show_official_links_card: chk('pc_show_official_links_card'),
+        show_voice_reader: chk('pc_show_voice_reader'),
+        show_footer_bar: chk('pc_show_footer_bar'),
+        form_title: val('pc_form_title'),
+        form_subtitle: val('pc_form_subtitle'),
+        lookup_title: val('pc_lookup_title'),
+        lookup_subtitle: val('pc_lookup_subtitle'),
+        guidelines_title: val('pc_guidelines_title'),
+        email_finder_title: val('pc_email_finder_title'),
+        email_finder_subtitle: val('pc_email_finder_subtitle'),
+        official_links_title: val('pc_official_links_title'),
+        official_links_subtitle: val('pc_official_links_subtitle'),
+        success_title: val('pc_success_title'),
+        success_subtitle: val('pc_success_subtitle'),
+        footer_text: val('pc_footer_text'),
+        official_links: _pcOfficialLinksBuffer.map(x => ({ ...x })),
+        grades_list: lines('pc_grades_list'),
+        tracks_list: lines('pc_tracks_list'),
+        languages_list: lines('pc_languages_list'),
+        issues_form: lines('pc_issues_form'),
+        issues_email: lines('pc_issues_email'),
+        student_code_help: lines('pc_student_code_help')
+      };
+    }
+
+    async function saveFullPortalConfig() {
+      const cfg = collectPortalConfigFromUI();
+      await persistFaqAndGuidelinesPatch({ portal_config: cfg }, '🎛️ تم حفظ جميع تعديلات بوابة الطالب وتطبيقها فوراً ✓');
+    }
+
+    async function resetFullPortalConfig() {
+      if (!confirm('هل تريد استعادة جميع نصوص وقوائم بوابة الطالب إلى الوضع الافتراضي؟')) return;
+      await persistFaqAndGuidelinesPatch({ portal_config: {} }, '↺ تمت استعادة الإعدادات الافتراضية لبوابة الطالب ✓');
+      loadPortalConfigToAdminUI();
     }
 
   </script>

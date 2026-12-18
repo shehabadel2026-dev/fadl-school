@@ -188,8 +188,8 @@
       <section id="submitSection" class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7">
         <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
           <div>
-            <h2 class="text-xl font-extrabold text-slate-800">تقديم شكوى جديدة</h2>
-            <p class="text-sm text-slate-500 mt-0.5">يرجى إدخال البيانات بدقة كما في شهادة الميلاد أو البطاقة الشخصية</p>
+            <h2 id="portalFormTitle" class="text-xl font-extrabold text-slate-800">تقديم شكوى جديدة</h2>
+            <p id="portalFormSubtitle" class="text-sm text-slate-500 mt-0.5">يرجى إدخال البيانات بدقة كما في شهادة الميلاد أو البطاقة الشخصية</p>
           </div>
           <span class="text-xs font-bold bg-teal-50 text-teal-700 px-3 py-1.5 rounded-full border border-teal-200">الحقول بعلامة * إجبارية</span>
         </div>
@@ -202,7 +202,7 @@
         </div>
 
         <!-- v22: Compact Quick Help Toolbar (keeps Step 1 visible immediately!) -->
-        <div class="mb-4 flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
+        <div id="quickHelpToolbar" class="mb-4 flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
           <span class="text-[11px] font-extrabold text-slate-600 px-1.5">مساعدة سريعة:</span>
           <button type="button" id="helpBtnVideos" onclick="toggleStudentHelpPanel('videos')" class="hidden px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-xs font-extrabold transition">🎬 فيديوهات الشرح</button>
           <button type="button" id="helpBtnReadiness" onclick="toggleStudentHelpPanel('readiness')" class="hidden px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-extrabold transition">✅ هل استمارتي جاهزة؟</button>
@@ -579,7 +579,7 @@
         </div>
 
         <details id="studentGuidelinesCard" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
-          <summary class="cursor-pointer list-none flex items-center justify-between text-sm font-extrabold text-slate-800"><span>📌 إرشادات هامة للطلاب</span><span class="text-xs text-teal-700">اضغط للعرض ▾</span></summary>
+          <summary class="cursor-pointer list-none flex items-center justify-between text-sm font-extrabold text-slate-800"><span id="portalGuidelinesTitle">📌 إرشادات هامة للطلاب</span><span class="text-xs text-teal-700">اضغط للعرض ▾</span></summary>
           <div class="mt-3">
             <ul id="studentGuidelinesList" class="space-y-2.5 text-xs text-slate-600 leading-relaxed list-disc pr-4">
               <li>تأكد من كتابة الرقم القومي (14 رقماً) بالأرقام الإنجليزية دون مسافات.</li>
@@ -591,12 +591,12 @@
         </details>
 
         <!-- Quick Unified Email Finder Tool -->
-        <div class="bg-white rounded-2xl shadow-sm border border-sky-200/90 p-5 space-y-3">
+        <div id="emailFinderCard" class="bg-white rounded-2xl shadow-sm border border-sky-200/90 p-5 space-y-3">
           <div class="flex items-center gap-2">
             <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center text-base">📧</span>
             <div>
-              <h3 class="text-sm font-extrabold text-slate-800">اعرف بريدك المدرسي الموحد</h3>
-              <p class="text-[11px] text-slate-500">اكتب كود الطالب لإظهار بريدك الموحد المتوقع ونسخه</p>
+              <h3 id="portalEmailFinderTitle" class="text-sm font-extrabold text-slate-800">اعرف بريدك المدرسي الموحد</h3>
+              <p id="portalEmailFinderSubtitle" class="text-[11px] text-slate-500">اكتب كود الطالب لإظهار بريدك الموحد المتوقع ونسخه</p>
             </div>
           </div>
           <div class="flex gap-2">
@@ -608,15 +608,15 @@
         </div>
 
         <!-- Official Verified Ministry Links Hub -->
-        <div class="bg-white rounded-2xl shadow-sm border border-teal-200/80 p-5 space-y-3">
+        <div id="officialLinksCard" class="bg-white rounded-2xl shadow-sm border border-teal-200/80 p-5 space-y-3">
           <div class="flex items-center gap-2">
             <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center text-base">🔗</span>
             <div>
-              <h3 class="text-sm font-extrabold text-slate-800">الروابط الرسمية الموثوقة للوزارة</h3>
-              <p class="text-[11px] text-slate-500">ادخل مباشرة من هنا لتجنب المواقع المقلدة</p>
+              <h3 id="portalOfficialLinksTitle" class="text-sm font-extrabold text-slate-800">الروابط الرسمية الموثوقة للوزارة</h3>
+              <p id="portalOfficialLinksSubtitle" class="text-[11px] text-slate-500">ادخل مباشرة من هنا لتجنب المواقع المقلدة</p>
             </div>
           </div>
-          <div class="space-y-2 text-xs">
+          <div id="officialLinksListWrap" class="space-y-2 text-xs">
             <a href="https://office365.emis.gov.eg/" target="_blank" rel="noopener noreferrer"
               class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-indigo-50/70 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 font-extrabold transition">
               <span>📧 إنشاء وتفعيل البريد المدرسي الموحد</span>
@@ -637,6 +637,11 @@
       </aside>
     </div>
   </main>
+
+  <!-- v26: Customizable Portal Footer -->
+  <footer id="portalFooterBar" class="hidden border-t border-slate-200 bg-white/90 py-4 px-4 text-center text-xs font-bold text-slate-600 mt-4">
+    <div id="portalFooterText" class="max-w-7xl mx-auto leading-relaxed"></div>
+  </footer>
 
   <!-- Tutorial Video Player Modal -->
   <div id="videoPlayerModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeTutorialVideoModal()">
@@ -665,8 +670,8 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
         </svg>
       </div>
-      <h3 class="text-xl font-extrabold text-slate-800 mb-1">تم تسجيل شكواك بنجاح</h3>
-      <p class="text-sm text-slate-500 mb-4">تم إرسال بياناتك فوراً إلى فريق الدعم الفني، احتفظ برقم المتابعة التالي:</p>
+      <h3 id="portalSuccessTitle" class="text-xl font-extrabold text-slate-800 mb-1">تم تسجيل شكواك بنجاح</h3>
+      <p id="portalSuccessSubtitle" class="text-sm text-slate-500 mb-4">تم إرسال بياناتك فوراً إلى فريق الدعم الفني، احتفظ برقم المتابعة التالي:</p>
       <div class="bg-teal-50 border border-teal-200 rounded-xl py-3 px-4 mb-4 flex items-center justify-between">
         <span id="modalTicketCode" class="text-xl font-extrabold font-mono text-teal-800 tracking-wider"></span>
         <button type="button" onclick="copyTicketCode()" class="text-xs font-bold bg-teal-700 text-white px-3 py-1.5 rounded-lg hover:bg-teal-800">نسخ الرقم</button>
@@ -784,7 +789,7 @@
         <h3 class="text-base font-extrabold text-teal-800">❓ أين أجد كود الطالب؟</h3>
         <button type="button" onclick="closeStudentCodeHelpModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
       </div>
-      <ul class="text-xs sm:text-sm text-slate-700 space-y-2.5 list-disc pr-5 leading-relaxed">
+      <ul id="studentCodeHelpList" class="text-xs sm:text-sm text-slate-700 space-y-2.5 list-disc pr-5 leading-relaxed">
         <li><strong>إيصال سداد المصروفات بالبريد أو فوري:</strong> ستجد «كود الطالب» مكوّن من 9 أرقام مطبوعاً أسفل اسم الطالب.</li>
         <li><strong>استمارة العام الماضي أو شهادة النجاح:</strong> مكتوب بوضوح بجوار الرقم القومي.</li>
         <li><strong>بوابة البريد الموحد:</strong> عند إدخال الرقم القومي في <a href="https://office365.emis.gov.eg/" target="_blank" class="text-teal-700 underline font-bold">office365.emis.gov.eg</a> يظهر الكود تلقائياً.</li>
@@ -1366,7 +1371,7 @@
                 : ''
               }
               <button type="button" data-card="${encodeURIComponent(JSON.stringify({ticket_code:r.ticket_code,student_name:r.student_name,grade:r.grade,section:r.section,status:r.status,resolution:r.resolution||'',service_type:r.service_type,issue_type:r.issue_type}))}" onclick="downloadStatusCardPngFromBtn(this)" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-sm transition">🖼️ بطاقة الحالة (للواتساب)</button>
-              <button type="button" data-speech="${encodeURIComponent(JSON.stringify({ticket_code:r.ticket_code,status:r.status,resolution:r.resolution||'',checklist:r.supplement_checklist||[]}))}" onclick="speakTicketStatusFromBtn(this)" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔊 استمع للرد</button>
+              <button type="button" data-speech="${encodeURIComponent(JSON.stringify({ticket_code:r.ticket_code,status:r.status,resolution:r.resolution||'',checklist:r.supplement_checklist||[]}))}" onclick="speakTicketStatusFromBtn(this)" class="voice-reader-btn py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔊 استمع للرد</button>
             </div>
           </div>
         `).join('');
@@ -2782,6 +2787,7 @@
 
       // 1b) Troubleshooter visibility + dynamic items & Readiness Checker
       renderStudentTroubleshooter(s);
+      applyStudentPortalConfig(s);
       const rosterObj = (s.readiness_roster && typeof s.readiness_roster === 'object' && !Array.isArray(s.readiness_roster)) ? s.readiness_roster : {};
       window._v25ReadinessRoster = rosterObj;
       const hasRoster = Object.keys(rosterObj).length > 0;
@@ -3150,6 +3156,133 @@
       }
       closePhoto4x6Cropper();
     };
+
+
+    // =========================================================================
+    // v26 FULL STUDENT PORTAL CMS CONTROLLER (applyStudentPortalConfig)
+    // =========================================================================
+    const DEFAULT_OFFICIAL_LINKS = [
+      { label: '📧 إنشاء وتفعيل البريد المدرسي الموحد', url: 'https://office365.emis.gov.eg/' },
+      { label: '📝 بوابة تسجيل الاستمارة الإلكترونية', url: 'https://moe-register.emis.gov.eg/login' }
+    ];
+
+    function applyStudentPortalConfig(settings) {
+      const cfg = (settings && settings.portal_config && typeof settings.portal_config === 'object') ? settings.portal_config : {};
+      window._v26PortalConfig = cfg;
+
+      // 1) Section Visibility Toggles
+      const vis = (k, def = true) => cfg[k] !== undefined ? Boolean(cfg[k]) : def;
+      const toggleEl = (id, show) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !show); };
+
+      if (cfg.show_working_hours_bar === false) toggleEl('workingHoursBar', false);
+      if (cfg.show_deadline_bar === false) toggleEl('deadlineCountdownBanner', false);
+      toggleEl('quickHelpToolbar', vis('show_quick_help_bar', true));
+      toggleEl('formProgressWrap', vis('show_progress_bar', true));
+      toggleEl('lookupCard', vis('show_lookup_card', true));
+      toggleEl('emailFinderCard', vis('show_email_finder_card', true));
+      toggleEl('officialLinksCard', vis('show_official_links_card', true));
+
+      // Voice reader CSS rule
+      let vrStyle = document.getElementById('v26VoiceStyle');
+      if (!vrStyle) { vrStyle = document.createElement('style'); vrStyle.id = 'v26VoiceStyle'; document.head.appendChild(vrStyle); }
+      vrStyle.textContent = vis('show_voice_reader', true) ? '' : '.voice-reader-btn { display: none !important; }';
+
+      // 2) Editable Portal Headings & Texts
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el && typeof val === 'string' && val.trim()) el.textContent = val.trim(); };
+      setTxt('portalFormTitle', cfg.form_title);
+      setTxt('portalFormSubtitle', cfg.form_subtitle);
+      setTxt('portalLookupTitle', cfg.lookup_title);
+      setTxt('portalLookupSubtitle', cfg.lookup_subtitle);
+      setTxt('portalGuidelinesTitle', cfg.guidelines_title);
+      setTxt('portalEmailFinderTitle', cfg.email_finder_title);
+      setTxt('portalEmailFinderSubtitle', cfg.email_finder_subtitle);
+      setTxt('portalOfficialLinksTitle', cfg.official_links_title);
+      setTxt('portalOfficialLinksSubtitle', cfg.official_links_subtitle);
+      setTxt('portalSuccessTitle', cfg.success_title);
+      setTxt('portalSuccessSubtitle', cfg.success_subtitle);
+
+      // Footer
+      const footerBar = document.getElementById('portalFooterBar');
+      const footerTxt = document.getElementById('portalFooterText');
+      const cleanFooter = (cfg.footer_text || '').trim();
+      if (footerBar && footerTxt) {
+        const showFooter = vis('show_footer_bar', true) && Boolean(cleanFooter);
+        footerTxt.textContent = cleanFooter;
+        footerBar.classList.toggle('hidden', !showFooter);
+      }
+
+      // 3) Editable Official Links Hub (preserving WhatsApp support link)
+      const linksWrap = document.getElementById('officialLinksListWrap');
+      if (linksWrap && Array.isArray(cfg.official_links) && cfg.official_links.length) {
+        const waLink = document.getElementById('directSupportWaLink');
+        const waHtml = waLink ? waLink.outerHTML : '';
+        const palette = [
+          'bg-indigo-50/70 hover:bg-indigo-100 border-indigo-200 text-indigo-900',
+          'bg-teal-50/70 hover:bg-teal-100 border-teal-200 text-teal-900',
+          'bg-sky-50/70 hover:bg-sky-100 border-sky-200 text-sky-900'
+        ];
+        linksWrap.innerHTML = cfg.official_links.map((lk, i) => `
+          <a href="${escapeHtml(lk.url || '#')}" target="_blank" rel="noopener noreferrer"
+            class="flex items-center justify-between gap-2 p-2.5 rounded-xl border font-extrabold transition ${palette[i % palette.length]}">
+            <span>${escapeHtml(lk.label || lk.url || '')}</span>
+            <span>↗</span>
+          </a>`).join('') + waHtml;
+      }
+
+      // 4) Editable Dropdown Options (Grades, Tracks, Second Languages, Issues)
+      if (Array.isArray(cfg.grades_list) && cfg.grades_list.length) {
+        const gSel = document.getElementById('grade');
+        if (gSel) {
+          const cur = gSel.value;
+          gSel.innerHTML = '<option value="">اختر الصف الدراسي...</option>' +
+            cfg.grades_list.map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');
+          if (cur) gSel.value = cur;
+        }
+      }
+      if (Array.isArray(cfg.tracks_list) && cfg.tracks_list.length) {
+        ['track', 'sup_track'].forEach(selId => {
+          const sel = document.getElementById(selId);
+          if (!sel) return;
+          const cur = sel.value;
+          const firstLbl = selId === 'sup_track' ? 'بدون تغيير' : 'اختر الشعبة...';
+          sel.innerHTML = `<option value="">${firstLbl}</option>` +
+            cfg.tracks_list.map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');
+          if (cur) sel.value = cur;
+        });
+      }
+      if (Array.isArray(cfg.languages_list) && cfg.languages_list.length) {
+        ['second_language', 'sup_lang'].forEach(selId => {
+          const sel = document.getElementById(selId);
+          if (!sel) return;
+          const cur = sel.value;
+          const firstLbl = selId === 'sup_lang' ? 'بدون تغيير' : 'اختر اللغة الثانية...';
+          sel.innerHTML = `<option value="">${firstLbl}</option>` +
+            cfg.languages_list.map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');
+          if (cur) sel.value = cur;
+        });
+      }
+      if (Array.isArray(cfg.issues_form) && cfg.issues_form.length) {
+        ISSUE_OPTIONS['الاستمارة الإلكترونية'] = cfg.issues_form;
+      }
+      if (Array.isArray(cfg.issues_email) && cfg.issues_email.length) {
+        ISSUE_OPTIONS['البريد المدرسي الموحد'] = cfg.issues_email;
+      }
+      if (typeof populateIssueOptions === 'function') {
+        const curSvc = document.getElementById('service_type')?.value || 'الاستمارة الإلكترونية';
+        const curIssue = document.getElementById('issue_type')?.value || '';
+        populateIssueOptions(curSvc);
+        if (curIssue) {
+          const isSel = document.getElementById('issue_type');
+          if (isSel) isSel.value = curIssue;
+        }
+      }
+
+      // 5) Editable Student Code Help Modal items
+      if (Array.isArray(cfg.student_code_help) && cfg.student_code_help.length) {
+        const ul = document.getElementById('studentCodeHelpList');
+        if (ul) ul.innerHTML = cfg.student_code_help.map(t => `<li>${escapeHtml(t)}</li>`).join('');
+      }
+    }
 
   </script>
 </body>
