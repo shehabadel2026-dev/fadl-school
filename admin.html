@@ -220,6 +220,9 @@
             <span>🔍 بحث سريع عن أي طالب...</span>
             <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-mono text-slate-500">Ctrl+K</kbd>
           </button>
+          <button type="button" onclick="openQrScannerModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-xs text-indigo-800 font-extrabold transition" title="مسح QR إيصال الطالب لفتح شكواه فوراً">
+            <span>📷 مسح QR</span>
+          </button>
           <div id="syncStatus" class="text-[11px] text-emerald-700 font-bold hidden xl:flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
             <span>مزامنة حية</span>
@@ -422,6 +425,8 @@
               </button>
               <div id="complaintsToolsMenu" class="hidden absolute left-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 p-1.5 z-30 space-y-1 text-right">
                 <button type="button" onclick="closeComplaintsToolsMenu(); openMasterListModal()" class="w-full text-right px-3 py-2 rounded-xl hover:bg-sky-50 text-xs font-bold text-slate-800 transition">📋 كشف المدرسة للتحقق التلقائي</button>
+                <button type="button" onclick="closeComplaintsToolsMenu(); openEmisCompareModal()" class="w-full text-right px-3 py-2 rounded-xl hover:bg-indigo-50 text-xs font-bold text-indigo-900 transition">📊 مطابقة كشف الوزارة (EMIS)</button>
+                <button type="button" onclick="closeComplaintsToolsMenu(); balanceUnassignedTicketsNow()" class="w-full text-right px-3 py-2 rounded-xl hover:bg-emerald-50 text-xs font-bold text-emerald-900 transition">⚖️ توزيع غير المسندة بالتساوي</button>
                 <button type="button" onclick="closeComplaintsToolsMenu(); openDataQualityModal()" class="w-full text-right px-3 py-2 rounded-xl hover:bg-purple-50 text-xs font-bold text-slate-800 transition">🩺 فحص جودة البيانات</button>
                 <button type="button" onclick="closeComplaintsToolsMenu(); openRepeatIssuesModal()" class="w-full text-right px-3 py-2 rounded-xl hover:bg-rose-50 text-xs font-bold text-slate-800 transition">🔁 الطلاب المتكررة شكاواهم</button>
                 <div class="border-t border-slate-100 my-1"></div>
@@ -884,7 +889,22 @@
         </div>
 
         <!-- Staff Accounts, Section Scope & Granular Permissions Manager -->
-        <div data-settings-panel="team" class="hidden bg-white rounded-2xl p-6 border-2 border-teal-200 shadow-sm space-y-4">
+                <!-- v25: Fair Load Balancing Toggle -->
+        <div data-settings-panel="team" class="hidden bg-emerald-50/70 rounded-2xl p-5 border-2 border-emerald-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-extrabold text-emerald-950">⚖️ التوزيع التلقائي العادل للعبء بين الموظفين</h3>
+            <p class="text-xs text-emerald-900/80 mt-0.5">يوزّع الشكاوى غير المسندة تلقائياً على الموظفين النشطين حسب أقل عدد شكاوى مفتوحة مع احترام قسم كل موظف (عربي / لغات).</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <label class="inline-flex items-center gap-2 bg-white border border-emerald-300 px-3 py-2 rounded-xl cursor-pointer select-none">
+              <input type="checkbox" id="s_auto_balance_enabled" onchange="toggleAutoBalanceSetting(this.checked)" class="w-4 h-4 accent-emerald-600 rounded" />
+              <span class="text-xs font-extrabold text-emerald-900">تفعيل التوزيع العادل</span>
+            </label>
+            <button type="button" onclick="balanceUnassignedTicketsNow()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">توزيع الآن</button>
+          </div>
+        </div>
+
+<div data-settings-panel="team" class="hidden bg-white rounded-2xl p-6 border-2 border-teal-200 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-lg font-extrabold text-teal-950">👥 إدارة الموظفين وتحديد القسم والصلاحيات</h3>
@@ -1296,6 +1316,92 @@
               <button type="button" onclick="addGuidelineItem()" class="flex-1 py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition">+ إضافة إرشاد</button>
               <button type="button" onclick="resetGuidelinesDefaults()" title="استعادة الإرشادات الافتراضية" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">↺</button>
             </div>
+          </div>
+        </div>
+
+        <!-- v25: Troubleshooter Manager (Visibility + Edit Existing + Add/Delete) -->
+        <div data-settings-panel="content" class="hidden bg-white rounded-2xl p-6 border border-indigo-200/90 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-800">🔍 إدارة «جرّب الحل السريع في 30 ثانية»</h3>
+              <p class="text-xs text-slate-500 mt-0.5">تحكم في إظهار أو إخفاء أداة الحل السريع، وعدّل الخطوات الموجودة حالياً أو أضف حلولاً جديدة.</p>
+            </div>
+            <label class="inline-flex items-center gap-2 bg-indigo-50 border border-indigo-200 px-3.5 py-2 rounded-xl cursor-pointer select-none">
+              <input type="checkbox" id="s_troubleshooter_visible" checked onchange="toggleTroubleshooterVisibility(this.checked)" class="w-4 h-4 accent-indigo-600 rounded" />
+              <span class="text-xs font-extrabold text-indigo-900">إظهار الحل السريع للطلاب</span>
+            </label>
+          </div>
+
+          <div id="settingsTroubleshooterList" class="space-y-2"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-3 border-t border-slate-100 items-end">
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">اسم الزر</label>
+              <input type="text" id="newTsLabel" placeholder="مثال: 🔑 مشكلة الدخول" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">الخدمة المرتبطة</label>
+              <select id="newTsService" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                <option value="الاستمارة الإلكترونية">الاستمارة الإلكترونية</option>
+                <option value="البريد المدرسي الموحد">البريد المدرسي الموحد</option>
+              </select>
+            </div>
+            <div class="md:col-span-4">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">خطوات الحل (افصل بين كل خطوة بـ | )</label>
+              <input type="text" id="newTsSteps" placeholder="الخطوة الأولى | الخطوة الثانية | الخطوة الثالثة" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="md:col-span-2 flex gap-1.5">
+              <button type="button" onclick="addTroubleshooterItem()" class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">+ إضافة</button>
+              <button type="button" onclick="resetTroubleshooterDefaults()" title="استعادة الحلول الافتراضية" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">↺</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- v25: Student Form Readiness Roster Uploader (SHA-256 Privacy-Safe) -->
+        <div data-settings-panel="content" class="hidden bg-white rounded-2xl p-6 border border-emerald-200/90 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-800">✅ كشف «هل استمارتي جاهزة؟» (فحص فوري آمن ومشفّر)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">ارفع شيت Excel يحتوي على (الرقم القومي + الحالة «جاهز/ناقص» + ملاحظة). يتم تشفير الأرقام القومية بـ SHA-256 قبل الحفظ لحماية خصوصية الطلاب.</p>
+            </div>
+            <span id="readinessRosterCountBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">0 طالب مرفوع</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input type="file" id="readinessRosterFile" accept=".xlsx,.xls,.csv" onchange="uploadReadinessRosterFile(this)" class="text-xs file:ml-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white file:font-bold file:cursor-pointer" />
+            <button type="button" onclick="clearReadinessRoster()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">🗑️ مسح الكشف</button>
+          </div>
+        </div>
+
+        <!-- v25: School Preset Export/Import + System Health Monitor (Backup Tab) -->
+        <div data-settings-panel="backup" class="hidden bg-white rounded-2xl p-6 border-2 border-teal-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-teal-950">📦 تصدير واستيراد «قالب إعدادات المدرسة» (لنقل البرنامج لمدرسة أخرى)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">انقل الأسئلة الشائعة، الإرشادات، الحل السريع، قوالب الردود، الفيديوهات، والروابط بضغطة زر لمدرسة جديدة.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="exportSchoolPresetJson()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold transition">📤 تصدير قالب الإعدادات (JSON)</button>
+            <label class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold cursor-pointer transition">
+              📥 استيراد قالب مدرسة أخرى
+              <input type="file" accept=".json" onchange="importSchoolPresetJson(this)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div data-settings-panel="backup" class="hidden dev-only bg-slate-900 text-white rounded-2xl p-6 border border-slate-700 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-teal-300">🩺 لوحة صحة المنظومة والباقة المجانية ($0)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">مراقبة مباشرة لاستهلاك Supabase المجاني وسرعة الاستجابة.</p>
+            </div>
+            <button type="button" onclick="runSystemHealthCheck()" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold transition">⚡ فحص الآن (Ping)</button>
+          </div>
+          <div id="v25HealthGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="bg-slate-800/90 rounded-xl p-3 border border-slate-700"><div class="text-slate-400">إجمالي السجلات</div><div id="hlTotalRows" class="text-lg font-extrabold text-white mt-0.5">—</div><div class="text-[10px] text-emerald-400">حد الباقة: ~500 MB</div></div>
+            <div class="bg-slate-800/90 rounded-xl p-3 border border-slate-700"><div class="text-slate-400">سرعة قاعدة البيانات</div><div id="hlPingMs" class="text-lg font-extrabold text-teal-300 mt-0.5">—</div><div class="text-[10px] text-slate-400">Supabase EU-West</div></div>
+            <div class="bg-slate-800/90 rounded-xl p-3 border border-slate-700"><div class="text-slate-400">المرفقات التقديرية</div><div id="hlMediaCount" class="text-lg font-extrabold text-sky-300 mt-0.5">—</div><div class="text-[10px] text-slate-400">حد الباقة: 1 GB</div></div>
+            <div class="bg-slate-800/90 rounded-xl p-3 border border-slate-700"><div class="text-slate-400">حالة البوابة</div><div id="hlRealtimeStatus" class="text-lg font-extrabold text-emerald-400 mt-0.5">نشطة ✓</div><div class="text-[10px] text-slate-400">Keep-Alive مفعل</div></div>
           </div>
         </div>
 
@@ -1850,32 +1956,91 @@
     </div>
   </div>
 
-  <!-- v19: Admin 4x6 Photo Cropper Modal (#11) -->
-  <div id="adminCrop4x6Modal" class="v19-modal hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+  <!-- v25: Admin Rectangular 4x6 Auto-Crop + Auto-Enhancer + Name/Track Strip -->
+  <div id="adminCrop4x6Modal" class="v19-modal hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5 my-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">✂️ قص وتجهيز صورة 4×6 لموقع EMIS</h3>
-          <p class="text-[11px] text-slate-500">اسحب الصورة لتوسيط الوجه ثم حمّلها بمقاس الوزارة (250×300)</p>
+          <h3 class="text-base font-extrabold text-slate-900">✂️ قص وتجهيز صورة 4×6 مستطيلة (وجه وكتفين)</h3>
+          <p class="text-[11px] text-slate-500">خلفية بيضاء + إطار مستطيل للوجه والكتفين + الاسم والشعبة والمسار بالأسفل</p>
         </div>
         <button type="button" onclick="closeAdminPhotoCropper()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
       </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="autoFitAdminCrop4x6()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">✨ قص تلقائي للوجه والكتفين</button>
+        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+          <input type="checkbox" id="adminCropEnhance" checked onchange="renderAdminCropPreview()" class="w-4 h-4 accent-indigo-600 rounded" />
+          <span>تحسين الإضاءة والخلفية البيضاء</span>
+        </label>
+      </div>
       <div class="flex justify-center">
-        <div class="relative rounded-xl overflow-hidden border-2 border-indigo-600 bg-white select-none" style="width:250px;height:300px;touch-action:none;">
-          <canvas id="adminCropCanvas" width="250" height="300" class="cursor-grab active:cursor-grabbing block"></canvas>
-          <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div class="w-36 h-44 rounded-full border-2 border-dashed border-indigo-400/90"></div>
-          </div>
+        <div class="relative overflow-hidden border-2 border-indigo-600 bg-white select-none" style="width:240px;height:360px;touch-action:none;">
+          <canvas id="adminCropCanvas" width="240" height="360" class="cursor-grab active:cursor-grabbing block"></canvas>
+          <div class="pointer-events-none absolute inset-x-2 top-2 bottom-[76px] border-2 border-dashed border-indigo-500/70"></div>
         </div>
       </div>
       <div class="space-y-1">
-        <div class="flex justify-between text-xs font-bold text-slate-600"><span>🔍 التكبير</span><span id="adminCropZoomLbl" class="font-mono text-indigo-700">100%</span></div>
+        <div class="flex justify-between text-xs font-bold text-slate-600"><span>🔍 التكبير (اسحب الصورة للضبط)</span><span id="adminCropZoomLbl" class="font-mono text-indigo-700">100%</span></div>
         <input type="range" id="adminCropZoom" min="0.5" max="3" step="0.05" value="1" oninput="renderAdminCropPreview()" class="w-full accent-indigo-600" />
+      </div>
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-2">
+        <label class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-800 cursor-pointer">
+          <input type="checkbox" id="adminCropShowCaption" checked onchange="renderAdminCropPreview()" class="w-4 h-4 accent-indigo-600 rounded" />
+          <span>🏷️ طباعة الاسم رباعي والشعبة والمسار أسفل الصورة</span>
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          <input type="text" id="adminCropCaptionName" oninput="renderAdminCropPreview()" placeholder="الاسم رباعي" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] font-bold" />
+          <input type="text" id="adminCropCaptionMeta" oninput="renderAdminCropPreview()" placeholder="الشعبة والمسار" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-[11px] font-bold" />
+        </div>
       </div>
       <div class="flex justify-end gap-2">
         <button type="button" onclick="closeAdminPhotoCropper()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600">إلغاء</button>
-        <button type="button" onclick="downloadAdminCropped4x6()" class="px-5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold">⬇ تحميل الصورة المقصوصة لـ EMIS</button>
+        <button type="button" onclick="downloadAdminCropped4x6()" class="px-5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold">⬇ تحميل الصورة 4×6 المستطيلة</button>
       </div>
+    </div>
+  </div>
+
+  <!-- v25: QR Scanner Modal -->
+  <div id="qrScannerModal" class="v19-modal hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">📷 ماسح QR الفوري للشكاوى</h3>
+          <p class="text-[11px] text-slate-500">وجّه الكاميرا نحو QR إيصال الطالب لفتح شكواه فوراً</p>
+        </div>
+        <button type="button" onclick="closeQrScannerModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <div class="relative rounded-2xl overflow-hidden bg-slate-950 aspect-video flex items-center justify-center">
+        <video id="qrScannerVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <div class="pointer-events-none absolute inset-6 border-2 border-dashed border-teal-400/90 rounded-xl"></div>
+      </div>
+      <div id="qrScannerStatus" class="text-xs font-bold text-center text-slate-600">جاري تشغيل الكاميرا...</div>
+      <div class="border-t border-slate-100 pt-3 space-y-2">
+        <div class="text-[11px] font-bold text-slate-500">أو ابحث مباشرة برقم التذكرة / الرقم القومي (يدعم قارئ الباركود USB):</div>
+        <div class="flex gap-2">
+          <input type="text" id="qrManualFallbackInput" placeholder="ST-2026-XXXX أو الرقم القومي" onkeydown="if(event.key==='Enter') handleScannedQrValue(this.value)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono" />
+          <button type="button" onclick="handleScannedQrValue(document.getElementById('qrManualFallbackInput').value)" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">فتح</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v25: EMIS Ministry Excel Cross-Matcher Modal -->
+  <div id="emisCompareModal" class="v19-modal hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl my-8 max-h-[88vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-indigo-950">📊 مطابقة كشف الوزارة (EMIS) مع سجل الشكاوى</h3>
+          <p class="text-xs text-slate-500 mt-0.5">ارفع شيت Excel من موقع الوزارة (مثل الطلاب الذين لم يعتمدوا الاستمارة) ليتم مطابقته تلقائياً بالشكاوى.</p>
+        </div>
+        <button type="button" onclick="closeEmisCompareModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/70 border border-indigo-200 rounded-xl p-3">
+        <input type="file" id="emisCompareFile" accept=".xlsx,.xls,.csv" onchange="processEmisCompareExcel(this)" class="text-xs file:ml-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-indigo-600 file:text-white file:font-bold file:cursor-pointer" />
+        <button type="button" id="emisExportUnmatchedBtn" onclick="exportEmisCompareReport()" class="hidden px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">📥 تصدير نتيجة المطابقة Excel</button>
+      </div>
+      <div id="emisCompareSummary" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+      <div id="emisCompareResults" class="space-y-2.5 text-xs"></div>
     </div>
   </div>
 
@@ -2284,6 +2449,12 @@
       renderSettingsVideoList();
       renderSettingsFaqList();
       renderSettingsGuidelinesList();
+      renderSettingsTroubleshooterList();
+      const tsVisEl = document.getElementById('s_troubleshooter_visible');
+      if (tsVisEl) tsVisEl.checked = currentSettings.troubleshooter_visible !== false;
+      const abEl = document.getElementById('s_auto_balance_enabled');
+      if (abEl) abEl.checked = Boolean(currentSettings.auto_balance_enabled);
+      updateReadinessRosterBadge();
       const faqVisEl = document.getElementById('s_faq_visible');
       if (faqVisEl) faqVisEl.checked = currentSettings.faq_visible !== false;
       const guideVisEl = document.getElementById('s_guidelines_visible');
@@ -2413,6 +2584,9 @@
           faq_items: getFaqItemsList(),
           guidelines_visible: document.getElementById('s_guidelines_visible')?.checked !== false,
           guidelines_items: getGuidelinesItemsList(),
+          troubleshooter_visible: document.getElementById('s_troubleshooter_visible')?.checked !== false,
+          troubleshooter_items: getTroubleshooterItemsList(),
+          auto_balance_enabled: Boolean(document.getElementById('s_auto_balance_enabled')?.checked),
           dashboard_links: getDashboardLinksList(),
           developer_emails: getDeveloperEmailsList(),
           staff_profiles: getStaffProfilesList(),
@@ -6431,6 +6605,591 @@
       );
       const vis = document.getElementById('s_guidelines_visible');
       if (vis) vis.checked = true;
+    }
+
+
+    // =========================================================================
+    // v25 ADMIN UPGRADES:
+    // 1) QR Camera Scanner
+    // 2) EMIS Excel Cross-Matcher
+    // 3) Fair Load Balancing
+    // 4) Rectangular 4x6 Auto-Crop + Auto-Enhancer + Name/Track Strip
+    // 5) Troubleshooter Editor (Show/Hide + Edit Existing + Add/Delete)
+    // 6) Privacy-Safe SHA-256 Readiness Roster Uploader
+    // 7) School Preset Export/Import (JSON)
+    // 8) System Health & Free-Tier Monitor
+    // =========================================================================
+
+    // --- 1) QR Camera Scanner ---
+    let _qrStream = null;
+    let _qrScanTimer = null;
+
+    async function openQrScannerModal() {
+      document.getElementById('qrScannerModal')?.classList.remove('hidden');
+      const st = document.getElementById('qrScannerStatus');
+      const vid = document.getElementById('qrScannerVideo');
+      const inp = document.getElementById('qrManualFallbackInput');
+      if (inp) inp.value = '';
+      if (st) st.textContent = 'جاري تشغيل الكاميرا...';
+      try {
+        _qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        if (vid) {
+          vid.srcObject = _qrStream;
+          await vid.play();
+        }
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector({ formats: ['qr_code', 'code_128'] });
+          if (st) st.textContent = '✓ الكاميرا جاهزة — وجّهها نحو رمز QR لإيصال الطالب';
+          _qrScanTimer = setInterval(async () => {
+            if (!vid || vid.readyState < 2) return;
+            try {
+              const codes = await detector.detect(vid);
+              if (codes && codes.length && codes[0].rawValue) {
+                handleScannedQrValue(codes[0].rawValue);
+              }
+            } catch (_) {}
+          }, 450);
+        } else {
+          if (st) st.textContent = 'المتصفح يعمل بدون BarcodeDetector — يمكنك الكتابة أو المسح بقارئ USB بالأسفل.';
+        }
+      } catch (e) {
+        if (st) st.textContent = 'تعذر فتح الكاميرا (تأكد من منح الإذن) — يمكنك البحث اليدوي بالأسفل.';
+      }
+    }
+
+    function closeQrScannerModal() {
+      if (_qrScanTimer) { clearInterval(_qrScanTimer); _qrScanTimer = null; }
+      if (_qrStream) { _qrStream.getTracks().forEach(t => t.stop()); _qrStream = null; }
+      document.getElementById('qrScannerModal')?.classList.add('hidden');
+    }
+
+    function handleScannedQrValue(rawVal) {
+      const txt = String(rawVal || '').trim();
+      if (!txt) return;
+      const ticketMatch = txt.match(/ST-\d{4}-\d+/i);
+      const nidMatch = txt.match(/\b\d{14}\b/);
+      const needle = (ticketMatch ? ticketMatch[0] : (nidMatch ? nidMatch[0] : txt)).toUpperCase();
+      const found = allComplaints.find(c =>
+        (c.ticket_code || '').toUpperCase() === needle ||
+        (c.national_id || '') === needle
+      );
+      if (found) {
+        closeQrScannerModal();
+        openDetailModal(found.id);
+        showToast(`✓ تم فتح الشكوى ${found.ticket_code} فوراً`);
+      } else {
+        showToast(`لم يتم العثور على شكوى مطابقة لـ: ${needle}`);
+      }
+    }
+
+    // --- 2) EMIS Ministry Excel Cross-Matcher ---
+    let _emisCompareData = null;
+
+    function openEmisCompareModal() {
+      document.getElementById('emisCompareModal')?.classList.remove('hidden');
+    }
+    function closeEmisCompareModal() {
+      document.getElementById('emisCompareModal')?.classList.add('hidden');
+    }
+
+    async function processEmisCompareExcel(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') return showToast('مكتبة Excel غير محمّلة');
+      try {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        const emisRows = [];
+        rows.forEach((r, idx) => {
+          if (idx === 0) return;
+          const cells = r.map(x => String(x || '').trim());
+          const nidCell = cells.find(x => /^\d{14}$/.test(x.replace(/\D/g, '')));
+          if (!nidCell) return;
+          const nid = nidCell.replace(/\D/g, '');
+          const nameCell = cells.find(x => x !== nidCell && /[\u0600-\u06FF]{3,}/.test(x)) || 'طالب بدون اسم بالكشف';
+          emisRows.push({ nid, name: nameCell });
+        });
+        if (!emisRows.length) return showToast('لم يتم العثور على أرقام قومية (14 رقماً) داخل الملف');
+
+        const openMatched = [];
+        const solvedPending = [];
+        const noComplaint = [];
+        emisRows.forEach(er => {
+          const matches = allComplaints.filter(c => (c.national_id || '').trim() === er.nid);
+          if (!matches.length) {
+            noComplaint.push(er);
+          } else {
+            const hasOpen = matches.find(m => m.status !== 'تم الحل');
+            if (hasOpen) openMatched.push({ ...er, complaint: hasOpen });
+            else solvedPending.push({ ...er, complaint: matches[0] });
+          }
+        });
+        _emisCompareData = { openMatched, solvedPending, noComplaint };
+
+        const sumEl = document.getElementById('emisCompareSummary');
+        const resEl = document.getElementById('emisCompareResults');
+        document.getElementById('emisExportUnmatchedBtn')?.classList.remove('hidden');
+        if (sumEl) {
+          sumEl.classList.remove('hidden');
+          sumEl.innerHTML = `
+            <div class="rounded-xl bg-rose-50 border border-rose-200 p-3 text-center"><div class="text-rose-700 font-bold">🔴 لديهم شكوى مفتوحة</div><div class="text-xl font-extrabold text-rose-900 mt-1">${openMatched.length}</div></div>
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-center"><div class="text-amber-700 font-bold">🟡 حُلّت شكواهم (لم يطبعوا)</div><div class="text-xl font-extrabold text-amber-900 mt-1">${solvedPending.length}</div></div>
+            <div class="rounded-xl bg-slate-100 border border-slate-200 p-3 text-center"><div class="text-slate-700 font-bold">⚪ لم يقدموا شكوى</div><div class="text-xl font-extrabold text-slate-900 mt-1">${noComplaint.length}</div></div>`;
+        }
+        if (resEl) {
+          resEl.innerHTML = `
+            <div class="space-y-2">
+              <div class="font-extrabold text-rose-800">🔴 طلاب بالكشف ولديهم شكوى مفتوحة حالياً (${openMatched.length}):</div>
+              ${openMatched.slice(0, 25).map(x => `
+                <div class="flex items-center justify-between bg-rose-50/50 border border-rose-200 rounded-xl px-3 py-2">
+                  <div><span class="font-extrabold">${escapeHtml(x.complaint.student_name || x.name)}</span> — <span class="font-mono text-[11px]">${x.nid}</span> <span class="text-rose-700 font-bold">(${x.complaint.status})</span></div>
+                  <button type="button" onclick="closeEmisCompareModal(); openDetailModal('${x.complaint.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">فتح الشكوى</button>
+                </div>`).join('') || '<div class="text-slate-500">لا يوجد.</div>'}
+            </div>
+            <div class="space-y-2 pt-2">
+              <div class="font-extrabold text-amber-800">🟡 طلاب تم حل شكواهم وما زالوا بكشف عدم الاعتماد (${solvedPending.length}):</div>
+              ${solvedPending.slice(0, 25).map(x => `
+                <div class="flex items-center justify-between bg-amber-50/50 border border-amber-200 rounded-xl px-3 py-2">
+                  <div><span class="font-extrabold">${escapeHtml(x.complaint.student_name || x.name)}</span> — <span class="font-mono text-[11px]">${x.nid}</span></div>
+                  <button type="button" onclick="closeEmisCompareModal(); openDetailModal('${x.complaint.id}')" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold">متابعة</button>
+                </div>`).join('') || '<div class="text-slate-500">لا يوجد.</div>'}
+            </div>
+            <div class="text-[11px] text-slate-500 pt-1">💡 استخدم زر «تصدير نتيجة المطابقة Excel» بالأعلى لتحميل التقرير الكامل بجميع القوائم الثلاث.</div>`;
+        }
+      } catch (err) {
+        showToast('تعذر قراءة ملف Excel: ' + err.message);
+      }
+    }
+
+    function exportEmisCompareReport() {
+      if (!_emisCompareData || typeof XLSX === 'undefined') return;
+      const rows = [
+        ..._emisCompareData.openMatched.map(x => ({ 'التصنيف': 'لديه شكوى مفتوحة', 'الرقم القومي': x.nid, 'الاسم': x.complaint.student_name || x.name, 'رقم التذكرة': x.complaint.ticket_code, 'الحالة': x.complaint.status, 'الواتساب': x.complaint.whatsapp || '' })),
+        ..._emisCompareData.solvedPending.map(x => ({ 'التصنيف': 'حُلت الشكوى ولم يعتمد', 'الرقم القومي': x.nid, 'الاسم': x.complaint.student_name || x.name, 'رقم التذكرة': x.complaint.ticket_code, 'الحالة': x.complaint.status, 'الواتساب': x.complaint.whatsapp || '' })),
+        ..._emisCompareData.noComplaint.map(x => ({ 'التصنيف': 'لم يقدم شكوى', 'الرقم القومي': x.nid, 'الاسم': x.name, 'رقم التذكرة': '', 'الحالة': '', 'الواتساب': '' }))
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'مطابقة_EMIS');
+      XLSX.writeFile(wb, `emis_compare_report_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    // --- 3) Fair Load Balancing ---
+    function toggleAutoBalanceSetting(enabled) {
+      persistFaqAndGuidelinesPatch(
+        { auto_balance_enabled: Boolean(enabled) },
+        enabled ? 'تم تفعيل التوزيع التلقائي العادل ✓' : 'تم إيقاف التوزيع التلقائي العادل'
+      );
+    }
+
+    async function balanceUnassignedTicketsNow() {
+      const profiles = (typeof getStaffProfilesList === 'function' ? getStaffProfilesList() : [])
+        .filter(p => p && p.email && p.active !== false);
+      if (!profiles.length) return showToast('أضف الموظفين أولاً في تبويب «الفريق والصلاحيات» لتفعيل التوزيع العادل');
+      const unassigned = allComplaints.filter(c => c.status !== 'تم الحل' && !(c.assigned_to || '').trim());
+      if (!unassigned.length) return showToast('✓ جميع الشكاوى المفتوحة مسندة بالفعل');
+
+      // Count current open load per staff member
+      const loadMap = {};
+      profiles.forEach(p => { loadMap[p.name || p.email] = 0; });
+      allComplaints.filter(c => c.status !== 'تم الحل' && c.assigned_to).forEach(c => {
+        if (loadMap[c.assigned_to] !== undefined) loadMap[c.assigned_to]++;
+      });
+
+      let assignedCount = 0;
+      for (const c of unassigned) {
+        const eligible = profiles.filter(p => !p.section_scope || p.section_scope === 'الكل' || p.section_scope === c.section);
+        const pool = eligible.length ? eligible : profiles;
+        pool.sort((a, b) => (loadMap[a.name || a.email] || 0) - (loadMap[b.name || b.email] || 0));
+        const chosen = pool[0];
+        const assigneeName = chosen.name || chosen.email;
+        loadMap[assigneeName] = (loadMap[assigneeName] || 0) + 1;
+        c.assigned_to = assigneeName;
+        if (sb) {
+          await sb.from('complaints').update({ assigned_to: assigneeName, updated_at: new Date().toISOString() }).eq('id', c.id);
+        }
+        assignedCount++;
+      }
+      if (!sb) localStorage.setItem(DEMO_KEY, JSON.stringify(allComplaints));
+      renderComplaintsTable();
+      showToast(`⚖️ تم توزيع ${assignedCount} شكوى غير مسندة بالتساوي على فريق العمل ✓`);
+    }
+
+    // --- 4) Rectangular 4x6 Admin Auto-Cropper + Auto-Enhancer + Name/Track Strip ---
+    function detectAdminPortraitBounds(img) {
+      const sw = 120, sh = Math.max(80, Math.round(120 * (img.height / img.width)));
+      const tmp = document.createElement('canvas');
+      tmp.width = sw; tmp.height = sh;
+      const tctx = tmp.getContext('2d');
+      tctx.drawImage(img, 0, 0, sw, sh);
+      const data = tctx.getImageData(0, 0, sw, sh).data;
+      const bgR = (data[0] + data[(sw - 1) * 4]) / 2;
+      const bgG = (data[1] + data[(sw - 1) * 4 + 1]) / 2;
+      const bgB = (data[2] + data[(sw - 1) * 4 + 2]) / 2;
+      let minX = sw, maxX = 0, minY = sh, maxY = 0, found = 0;
+      for (let y = 0; y < sh; y++) {
+        for (let x = 0; x < sw; x++) {
+          const i = (y * sw + x) * 4;
+          const diff = Math.abs(data[i] - bgR) + Math.abs(data[i + 1] - bgG) + Math.abs(data[i + 2] - bgB);
+          if (diff > 55) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            found++;
+          }
+        }
+      }
+      if (found < 60 || (maxX - minX) < 12 || (maxY - minY) < 12) return { cx: 0.5, cy: 0.42, wRatio: 0.85, hRatio: 0.85 };
+      return { cx: ((minX + maxX) / 2) / sw, cy: ((minY + maxY) / 2) / sh, wRatio: (maxX - minX) / sw, hRatio: (maxY - minY) / sh };
+    }
+
+    function applyAdminWhiteBgEnhance(ctx, width, height) {
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        let r = Math.min(255, Math.max(0, (d[i] - 128) * 1.07 + 135));
+        let g = Math.min(255, Math.max(0, (d[i + 1] - 128) * 1.07 + 135));
+        let b = Math.min(255, Math.max(0, (d[i + 2] - 128) * 1.07 + 135));
+        const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+        if (minC > 195 && (maxC - minC) < 26) { r = 255; g = 255; b = 255; }
+        d[i] = r; d[i + 1] = g; d[i + 2] = b;
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function drawAdminRect4x6(canvas, im, sx, sy, zoom, enhance, showCap, capName, capMeta, previewW) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const sf = W / (previewW || 240);
+      const photoH = showCap ? Math.round(H * 0.78) : H;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, photoH);
+      ctx.clip();
+      const base = Math.max(W / im.width, photoH / im.height);
+      const dw = im.width * base * zoom, dh = im.height * base * zoom;
+      ctx.drawImage(im, (W - dw) / 2 + sx * sf, (photoH - dh) / 2 + sy * sf, dw, dh);
+      ctx.restore();
+      if (enhance) applyAdminWhiteBgEnhance(ctx, W, photoH);
+      if (showCap) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, photoH, W, H - photoH);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = Math.max(1, sf);
+        ctx.beginPath(); ctx.moveTo(0, photoH); ctx.lineTo(W, photoH); ctx.stroke();
+        ctx.direction = 'rtl'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `800 ${Math.round(12.5 * sf)}px Cairo, sans-serif`;
+        ctx.fillText((capName || 'الاسم رباعي').trim(), W / 2, photoH + Math.round(25 * sf), W - Math.round(16 * sf));
+        ctx.fillStyle = '#334155';
+        ctx.font = `700 ${Math.round(10.5 * sf)}px Cairo, sans-serif`;
+        ctx.fillText((capMeta || 'الشعبة / المسار').trim(), W / 2, photoH + Math.round(48 * sf), W - Math.round(16 * sf));
+      }
+    }
+
+    function autoFitAdminCrop4x6() {
+      const im = _adminCrop.img;
+      if (!im) return;
+      const b = detectAdminPortraitBounds(im);
+      const zEl = document.getElementById('adminCropZoom');
+      const tz = Math.max(0.85, Math.min(1.6, 0.86 / Math.max(b.wRatio, b.hRatio, 0.55)));
+      if (zEl) zEl.value = tz.toFixed(2);
+      const showCap = document.getElementById('adminCropShowCaption')?.checked !== false;
+      const photoH = showCap ? Math.round(360 * 0.78) : 360;
+      const base = Math.max(240 / im.width, photoH / im.height);
+      _adminCrop.x = Math.round((0.5 - b.cx) * im.width * base * tz);
+      _adminCrop.y = Math.round((0.46 - b.cy) * im.height * base * tz);
+      renderAdminCropPreview();
+    }
+
+    window.openAdminPhotoCropper = function(url, nid) {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => {
+        _adminCrop.img = im; _adminCrop.x = 0; _adminCrop.y = 0; _adminCrop.nid = nid || 'student';
+        const z = document.getElementById('adminCropZoom'); if (z) z.value = '1';
+        const c = (typeof activeComplaint !== 'undefined' && activeComplaint) ? activeComplaint : allComplaints.find(x => x.national_id === nid);
+        const cn = document.getElementById('adminCropCaptionName');
+        const cm = document.getElementById('adminCropCaptionMeta');
+        if (cn) cn.value = c?.student_name || '';
+        if (cm) cm.value = [c?.track, c?.section, c?.grade].filter(Boolean).join(' — ');
+        document.getElementById('adminCrop4x6Modal')?.classList.remove('hidden');
+        autoFitAdminCrop4x6();
+      };
+      im.onerror = () => showToast('تعذر تحميل الصورة للقص');
+      im.src = url;
+    };
+
+    window.renderAdminCropPreview = function() {
+      const c = document.getElementById('adminCropCanvas');
+      const im = _adminCrop.img;
+      if (!c || !im) return;
+      const zoom = parseFloat(document.getElementById('adminCropZoom')?.value || '1');
+      const lbl = document.getElementById('adminCropZoomLbl');
+      if (lbl) lbl.textContent = Math.round(zoom * 100) + '%';
+      const enhance = Boolean(document.getElementById('adminCropEnhance')?.checked);
+      const showCap = Boolean(document.getElementById('adminCropShowCaption')?.checked);
+      const capName = document.getElementById('adminCropCaptionName')?.value || '';
+      const capMeta = document.getElementById('adminCropCaptionMeta')?.value || '';
+      drawAdminRect4x6(c, im, _adminCrop.x, _adminCrop.y, zoom, enhance, showCap, capName, capMeta, 240);
+    };
+
+    window.downloadAdminCropped4x6 = function() {
+      const im = _adminCrop.img;
+      if (!im) return;
+      const zoom = parseFloat(document.getElementById('adminCropZoom')?.value || '1');
+      const enhance = Boolean(document.getElementById('adminCropEnhance')?.checked);
+      const showCap = Boolean(document.getElementById('adminCropShowCaption')?.checked);
+      const capName = document.getElementById('adminCropCaptionName')?.value || '';
+      const capMeta = document.getElementById('adminCropCaptionMeta')?.value || '';
+      const out = document.createElement('canvas');
+      out.width = 400; out.height = 600;
+      drawAdminRect4x6(out, im, _adminCrop.x, _adminCrop.y, zoom, enhance, showCap, capName, capMeta, 240);
+      const a = document.createElement('a');
+      a.download = `${_adminCrop.nid || 'student'}_4x6_rect.jpg`;
+      a.href = out.toDataURL('image/jpeg', 0.92);
+      a.click();
+      closeAdminPhotoCropper();
+      showToast('✓ تم تحميل الصورة 4×6 المستطيلة بالوجه والكتفين والبيانات');
+    };
+
+    // --- 5) Troubleshooter Editor ---
+    const DEFAULT_ADMIN_TROUBLESHOOTER = [
+      {
+        key: 'password',
+        label: '🔑 نسيت كلمة سر البريد الموحد',
+        title: '🔑 خطوات استعادة كلمة سر البريد الموحد بسرعة:',
+        steps: [
+          'ادخل على موقع البريد الموحد: office365.emis.gov.eg واختر «حساب الطالب».',
+          'أدخل الرقم القومي وكود الطالب ثم اضغط «التحقق من البيانات» واضغط «إعادة تعيين كلمة المرور».',
+          'إذا ظهرت رسالة خطأ أو رقم الهاتف القديم غير متاح، افتح شكوى جديدة بالأسفل وسنقوم بإعادة تعيينها لك.'
+        ],
+        service: 'البريد المدرسي الموحد'
+      },
+      {
+        key: 'photo',
+        label: '📷 رفض الصورة 4×6 على الموقع',
+        title: '📷 شروط قبول الصورة 4×6 على موقع الاستمارة:',
+        steps: [
+          'يجب أن تكون الصورة بخلفية بيضاء سادة، حديثة، واضحة، وتُظهر الوجه والكتفين بدون نظارة شمسية.',
+          'يمكنك استخدام زر «قص وتعديل الصورة 4×6» داخل الخطوة 3 لقصها تلقائياً وتحسين الإضاءة والخلفية.',
+          'إذا استمر الرفض، ارفعها في الشكوى وسنجهزها لك بمقاس الوزارة ونرفعها.'
+        ],
+        service: 'الاستمارة الإلكترونية'
+      },
+      {
+        key: 'activate',
+        label: '📧 تفعيل البريد الموحد لأول مرة',
+        title: '📧 خطوات تفعيل البريد المدرسي الموحد:',
+        steps: [
+          'افتح office365.emis.gov.eg ← «حساب الطالب» وأدخل الرقم القومي وكود الطالب.',
+          'أدخل رقم موبايلك وبريدك البديل لتصلك رسالة التفعيل وكلمة المرور المؤقتة.',
+          'في حالة وجود رسالة «الحساب غير موجود» أو خطأ بالبيانات، قدّم شكوى بالأسفل.'
+        ],
+        service: 'البريد المدرسي الموحد'
+      },
+      {
+        key: 'data',
+        label: '📝 خطأ في الاسم أو الشعبة',
+        title: '📝 كيفية تصحيح خطأ في الاسم أو الشعبة أو اللغة الثانية:',
+        steps: [
+          'جهّز صورة واضحة من شهادة الميلاد المميكنة أو البطاقة الشخصية.',
+          'افتح شكوى «الاستمارة الإلكترونية» بالأسفل وسيتولى مسؤول الإحصاء التعديل فوراً.'
+        ],
+        service: 'الاستمارة الإلكترونية'
+      }
+    ];
+
+    function getTroubleshooterItemsList() {
+      return (Array.isArray(currentSettings.troubleshooter_items) && currentSettings.troubleshooter_items.length)
+        ? currentSettings.troubleshooter_items
+        : DEFAULT_ADMIN_TROUBLESHOOTER.map(x => ({ ...x, steps: [...x.steps] }));
+    }
+
+    function renderSettingsTroubleshooterList() {
+      const wrap = document.getElementById('settingsTroubleshooterList');
+      if (!wrap) return;
+      const list = getTroubleshooterItemsList();
+      wrap.innerHTML = list.map((item, idx) => `
+        <div class="flex items-start justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+          <div class="space-y-1 flex-1 min-w-0">
+            <div class="font-extrabold text-indigo-950">${idx + 1}. ${escapeHtml(item.label || item.title || '')} <span class="mr-1 px-2 py-0.5 rounded-full text-[10px] bg-indigo-100 text-indigo-800">${escapeHtml(item.service || '')}</span></div>
+            <ol class="list-decimal pr-4 text-slate-600 space-y-0.5">${(item.steps || []).map(st => `<li>${escapeHtml(st)}</li>`).join('')}</ol>
+          </div>
+          <div class="shrink-0 flex items-center gap-1.5">
+            <button type="button" onclick="editTroubleshooterItem(${idx})" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold">تعديل</button>
+            <button type="button" onclick="deleteTroubleshooterItem(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleTroubleshooterVisibility(vis) {
+      persistFaqAndGuidelinesPatch(
+        { troubleshooter_visible: Boolean(vis) },
+        vis ? 'تم إظهار «الحل السريع» للطلاب ✓' : 'تم إخفاء «الحل السريع» من بوابة الطالب ✓'
+      );
+    }
+
+    function addTroubleshooterItem() {
+      const label = (document.getElementById('newTsLabel')?.value || '').trim();
+      const service = document.getElementById('newTsService')?.value || 'الاستمارة الإلكترونية';
+      const stepsRaw = (document.getElementById('newTsSteps')?.value || '').trim();
+      if (!label || !stepsRaw) return showToast('يرجى كتابة اسم الزر وخطوات الحل');
+      const steps = stepsRaw.split('|').map(s => s.trim()).filter(Boolean);
+      const next = [...getTroubleshooterItemsList(), { key: 'ts_' + Date.now(), label, title: label + ':', steps, service }];
+      document.getElementById('newTsLabel').value = '';
+      document.getElementById('newTsSteps').value = '';
+      persistFaqAndGuidelinesPatch({ troubleshooter_items: next }, 'تمت إضافة الحل السريع بنجاح ✓').then(() => renderSettingsTroubleshooterList());
+    }
+
+    function editTroubleshooterItem(idx) {
+      const list = getTroubleshooterItemsList();
+      const item = list[idx];
+      if (!item) return;
+      const newLabel = prompt('تعديل اسم الزر / العنوان:', item.label || item.title || '');
+      if (newLabel === null || !newLabel.trim()) return;
+      const newStepsRaw = prompt('تعديل خطوات الحل (افصل بين كل خطوة بعلامة | ):', (item.steps || []).join(' | '));
+      if (newStepsRaw === null || !newStepsRaw.trim()) return;
+      const steps = newStepsRaw.split('|').map(s => s.trim()).filter(Boolean);
+      const next = list.map((x, i) => i === idx ? { ...x, label: newLabel.trim(), title: newLabel.trim(), steps } : x);
+      persistFaqAndGuidelinesPatch({ troubleshooter_items: next }, 'تم تعديل الحل السريع بنجاح ✓').then(() => renderSettingsTroubleshooterList());
+    }
+
+    function deleteTroubleshooterItem(idx) {
+      const list = getTroubleshooterItemsList();
+      if (list.length <= 1) return showToast('اترك حلاً واحداً على الأقل أو أخفِ القسم من زر الإظهار أعلاه');
+      const next = list.filter((_, i) => i !== idx);
+      persistFaqAndGuidelinesPatch({ troubleshooter_items: next }, 'تم حذف الحل السريع ✓').then(() => renderSettingsTroubleshooterList());
+    }
+
+    function resetTroubleshooterDefaults() {
+      if (!confirm('هل تريد استعادة حلول «الحل السريع» الافتراضية؟')) return;
+      persistFaqAndGuidelinesPatch(
+        { troubleshooter_items: DEFAULT_ADMIN_TROUBLESHOOTER.map(x => ({ ...x, steps: [...x.steps] })), troubleshooter_visible: true },
+        'تمت استعادة الحلول الافتراضية ✓'
+      ).then(() => renderSettingsTroubleshooterList());
+      const vis = document.getElementById('s_troubleshooter_visible');
+      if (vis) vis.checked = true;
+    }
+
+    // --- 6) Privacy-Safe SHA-256 Readiness Roster Uploader ---
+    async function adminSha256Prefix16(text) {
+      const buf = new TextEncoder().encode(String(text || '').trim());
+      const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+    }
+
+    function updateReadinessRosterBadge() {
+      const b = document.getElementById('readinessRosterCountBadge');
+      if (!b) return;
+      const obj = (currentSettings.readiness_roster && typeof currentSettings.readiness_roster === 'object' && !Array.isArray(currentSettings.readiness_roster)) ? currentSettings.readiness_roster : {};
+      b.textContent = `${Object.keys(obj).length} طالب مرفوع`;
+    }
+
+    async function uploadReadinessRosterFile(input) {
+      const file = input?.files?.[0];
+      if (!file || typeof XLSX === 'undefined') return;
+      try {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        const rosterMap = {};
+        for (let idx = 1; idx < rows.length; idx++) {
+          const cells = rows[idx].map(x => String(x || '').trim());
+          const nidCell = cells.find(x => /^\d{14}$/.test(x.replace(/\D/g, '')));
+          if (!nidCell) continue;
+          const nid = nidCell.replace(/\D/g, '');
+          const rest = cells.filter(x => x && x !== nidCell).join(' — ');
+          const isReady = /جاهز|معتمد|سليم|تم|ready|ok/i.test(rest) && !/ناقص|مرفوض|غير|خطأ/i.test(rest);
+          const h = await adminSha256Prefix16(nid);
+          rosterMap[h] = { st: isReady ? 'ready' : 'missing', note: rest || (isReady ? 'بياناتك جاهزة ومعتمدة' : 'يرجى استكمال البيانات الناقصة') };
+        }
+        const count = Object.keys(rosterMap).length;
+        if (!count) return showToast('لم يتم العثور على أرقام قومية (14 رقماً) داخل الملف');
+        await persistFaqAndGuidelinesPatch({ readiness_roster: rosterMap }, `✓ تم تشفير ورفع كشف الجاهزية لـ ${count} طالب بنجاح`);
+        updateReadinessRosterBadge();
+      } catch (e) {
+        showToast('تعذر معالجة الملف: ' + e.message);
+      }
+    }
+
+    async function clearReadinessRoster() {
+      if (!confirm('هل تريد مسح كشف «هل استمارتي جاهزة؟» وإخفاء الأداة من بوابة الطالب؟')) return;
+      await persistFaqAndGuidelinesPatch({ readiness_roster: {} }, 'تم مسح كشف الجاهزية وإخفاء الأداة ✓');
+      updateReadinessRosterBadge();
+    }
+
+    // --- 7) School Preset Export / Import (JSON) ---
+    function exportSchoolPresetJson() {
+      const preset = {
+        preset_version: 'v25',
+        exported_at: new Date().toISOString(),
+        faq_visible: currentSettings.faq_visible !== false,
+        faq_items: getFaqItemsList(),
+        guidelines_visible: currentSettings.guidelines_visible !== false,
+        guidelines_items: getGuidelinesItemsList(),
+        troubleshooter_visible: currentSettings.troubleshooter_visible !== false,
+        troubleshooter_items: getTroubleshooterItemsList(),
+        quick_solutions: getActiveQuickSolutions(),
+        tutorial_videos: getTutorialVideosList(),
+        dashboard_links: getDashboardLinksList(),
+        working_hours_text: currentSettings.working_hours_text || '',
+        expected_sla_text: currentSettings.expected_sla_text || '',
+        sla_hours: currentSettings.sla_hours || 24,
+        custom_tags: currentSettings.custom_tags || []
+      };
+      const blob = new Blob([JSON.stringify(preset, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `school_preset_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      showToast('📤 تم تصدير قالب إعدادات المدرسة جاهزاً للنقل لأي مدرسة أخرى ✓');
+    }
+
+    async function importSchoolPresetJson(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const p = JSON.parse(text);
+        if (!p || typeof p !== 'object') throw new Error('ملف غير صالح');
+        const patch = {};
+        ['faq_visible','faq_items','guidelines_visible','guidelines_items','troubleshooter_visible','troubleshooter_items','quick_solutions','tutorial_videos','dashboard_links','working_hours_text','expected_sla_text','sla_hours','custom_tags'].forEach(k => {
+          if (p[k] !== undefined) patch[k] = p[k];
+        });
+        await persistFaqAndGuidelinesPatch(patch, '📥 تم استيراد قالب الإعدادات وتطبيقه بنجاح ✓');
+        loadSchoolSettings();
+      } catch (e) {
+        showToast('تعذر استيراد القالب: ' + e.message);
+      } finally {
+        input.value = '';
+      }
+    }
+
+    // --- 8) System Health & Free-Tier Monitor ---
+    async function runSystemHealthCheck() {
+      const rowsEl = document.getElementById('hlTotalRows');
+      const pingEl = document.getElementById('hlPingMs');
+      const mediaEl = document.getElementById('hlMediaCount');
+      const rtEl = document.getElementById('hlRealtimeStatus');
+      if (rowsEl) rowsEl.textContent = allComplaints.length + ' شكوى';
+      const photosCount = allComplaints.reduce((acc, c) => acc + (c.photo_4x6_path ? 1 : 0) + (c.id_card_path ? 1 : 0) + (c.error_screenshot_path ? 1 : 0), 0);
+      if (mediaEl) mediaEl.textContent = `${photosCount} صورة (~${(photosCount * 0.25).toFixed(1)} MB)`;
+      if (sb) {
+        const t0 = performance.now();
+        const { error } = await sb.from('school_settings').select('id').eq('id', 1).maybeSingle();
+        const ms = Math.round(performance.now() - t0);
+        if (pingEl) pingEl.textContent = error ? 'خطأ' : `${ms} ms`;
+        if (rtEl) rtEl.textContent = error ? 'تحقق من الاتصال' : 'نشطة ✓';
+      } else {
+        if (pingEl) pingEl.textContent = 'محلي (Demo)';
+      }
     }
 
   </script>
