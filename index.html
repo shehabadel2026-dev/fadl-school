@@ -161,20 +161,31 @@
           <button type="button" onclick="switchMobileView('lookup')" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">الانتقال إلى الاستعلام عن شكوى سابقة</button>
         </div>
 
-        <!-- Dynamic Tutorial Videos Section (Controlled from Admin Settings) -->
-        <div id="tutorialVideosSection" class="hidden mb-5 rounded-2xl border-2 border-indigo-200 bg-gradient-to-l from-indigo-50/80 to-sky-50/70 p-4 space-y-3">
+        <!-- v22: Compact Quick Help Toolbar (keeps Step 1 visible immediately!) -->
+        <div class="mb-4 flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
+          <span class="text-[11px] font-extrabold text-slate-600 px-1.5">مساعدة سريعة:</span>
+          <button type="button" id="helpBtnVideos" onclick="toggleStudentHelpPanel('videos')" class="hidden px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-xs font-extrabold transition">🎬 فيديوهات الشرح</button>
+          <button type="button" onclick="toggleStudentHelpPanel('troubleshooter')" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold transition">🔍 جرّب الحل السريع</button>
+          <button type="button" onclick="toggleStudentHelpPanel('faq')" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-extrabold transition">❓ الأسئلة الشائعة</button>
+        </div>
+
+        <!-- Dynamic Tutorial Videos Section (toggled from Quick Help Bar or Header) -->
+        <div id="tutorialVideosSection" class="hidden mb-4 rounded-2xl border-2 border-indigo-200 bg-gradient-to-l from-indigo-50/80 to-sky-50/70 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-extrabold text-indigo-950 flex items-center gap-1.5">🎬 فيديوهات توضيحية لشرح الخطوات</h3>
-            <span id="tutorialVideosCountBadge" class="text-[11px] font-extrabold text-indigo-800 bg-white px-2.5 py-0.5 rounded-full border border-indigo-200"></span>
+            <div class="flex items-center gap-2">
+              <span id="tutorialVideosCountBadge" class="text-[11px] font-extrabold text-indigo-800 bg-white px-2.5 py-0.5 rounded-full border border-indigo-200"></span>
+              <button type="button" onclick="toggleStudentHelpPanel('videos')" class="text-xs font-bold text-slate-500 hover:text-slate-800">✕</button>
+            </div>
           </div>
           <div id="tutorialVideosGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
 
-        <!-- Instant FAQ Solutions Accordion -->
-        <div class="mb-6 rounded-2xl border border-teal-200/80 bg-gradient-to-l from-teal-50/70 to-slate-50/70 p-4">
+        <!-- Instant FAQ Solutions Accordion (collapsible) -->
+        <div id="faqAccordionBox" class="hidden mb-4 rounded-2xl border border-teal-200/80 bg-gradient-to-l from-teal-50/70 to-slate-50/70 p-4">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <h3 class="text-sm font-extrabold text-teal-900 flex items-center gap-1.5">💡 حلول سريعة لأشهر المشكلات قبل تقديم شكوى</h3>
-            <span class="text-[11px] font-bold text-teal-700 bg-white px-2.5 py-0.5 rounded-full border border-teal-200">اضغط على السؤال</span>
+            <button type="button" onclick="toggleStudentHelpPanel('faq')" class="text-xs font-bold text-slate-500 hover:text-slate-800">✕ إغلاق</button>
           </div>
           <div class="space-y-2 text-xs">
             <details class="group bg-white rounded-xl border border-slate-200/90 px-3.5 py-2.5">
@@ -182,36 +193,28 @@
                 <span>1. ما هي شروط الصورة الشخصية 4×6 للاستمارة الإلكترونية؟</span>
                 <span class="text-teal-700 group-open:rotate-180 transition-transform">▾</span>
               </summary>
-              <p class="text-slate-600 mt-2 leading-relaxed border-t border-slate-100 pt-2">
-                يجب أن تكون صورة حديثة وواضحة للوجه بالكامل بخلفية بيضاء سادة (بدون فلاتر أو صور سيلفي مائلة)، وسيقوم النظام تلقائياً بضبط مقاسها الرسمي للوزارة (250×300 بكسل).
-              </p>
+              <p class="text-slate-600 mt-2 leading-relaxed border-t border-slate-100 pt-2">يجب أن تكون صورة حديثة وواضحة للوجه بالكامل بخلفية بيضاء سادة، ويمكنك قصّها وتوسيطها مباشرة داخل الخطوة 3.</p>
             </details>
             <details class="group bg-white rounded-xl border border-slate-200/90 px-3.5 py-2.5">
               <summary class="font-extrabold text-slate-800 cursor-pointer list-none flex items-center justify-between gap-2">
                 <span>2. نسيت كلمة مرور البريد المدرسي الموحد (Office 365)، ماذا أفعل؟</span>
                 <span class="text-teal-700 group-open:rotate-180 transition-transform">▾</span>
               </summary>
-              <p class="text-slate-600 mt-2 leading-relaxed border-t border-slate-100 pt-2">
-                اختر خدمة «البريد المدرسي الموحد» ← «نسيان أو إعادة تعيين كلمة المرور»، وأدخل بريدك البديل الصحيح ورقم الواتساب ليقوم الدعم الفني بإعادة التعيين وإرسالها لك.
-              </p>
+              <p class="text-slate-600 mt-2 leading-relaxed border-t border-slate-100 pt-2">اختر خدمة «البريد المدرسي الموحد» ← «نسيان أو إعادة تعيين كلمة المرور»، وأدخل بريدك البديل الصحيح ورقم الواتساب.</p>
             </details>
             <details class="group bg-white rounded-xl border border-slate-200/90 px-3.5 py-2.5">
               <summary class="font-extrabold text-slate-800 cursor-pointer list-none flex items-center justify-between gap-2">
                 <span>3. ظهرت رسالة «الحساب غير مستهدف» عند فتح الاستمارة، ما السبب؟</span>
                 <span class="text-teal-700 group-open:rotate-180 transition-transform">▾</span>
               </summary>
-              <p class="text-slate-600 mt-2 leading-relaxed border-t border-slate-100 pt-2">
-                تظهر هذه الرسالة عادة عند الدخول ببريد موحد غير محدث للصف الدراسي الحالي أو قبل ربط الطالب بكشوف التقدم. قدّم شكوى واختر «بعد تسجيل الدخول تظهر رسالة الحساب غير مستهدف» لمراجعة قيدك على موقع الوزارة.
-              </p>
+              <p class="text-slate-600 mt-2 leading-relaxed border-t border-slate-100 pt-2">تظهر عادةً قبل ربط الطالب بكشوف التقدم. قدّم شكوى واختر «الحساب غير مستهدف» لمراجعة قيدك على موقع الوزارة.</p>
             </details>
             <details class="group bg-white rounded-xl border border-slate-200/90 px-3.5 py-2.5">
               <summary class="font-extrabold text-slate-800 cursor-pointer list-none flex items-center justify-between gap-2">
-                <span>4. لدي شكوى سابقة وطُلب مني استكمال بيانات أو صورة، هل أقدم شكوى جديدة؟</span>
+                <span>4. طُلب مني استكمال بيانات أو صورة لشكوى سابقة، هل أقدم شكوى جديدة؟</span>
                 <span class="text-teal-700 group-open:rotate-180 transition-transform">▾</span>
               </summary>
-              <p class="text-slate-600 mt-2 leading-relaxed border-t border-slate-100 pt-2">
-                لا تقدم شكوى جديدة! توجه مباشرة إلى خانة <strong>«الاستعلام عن شكوى سابقة»</strong> وأدخل رقمك القومي، ثم اضغط على زر <strong>«استكمال البيانات أو الصور الناقصة»</strong> لتحديث طلبك فوراً.
-              </p>
+              <p class="text-slate-600 mt-2 leading-relaxed border-t border-slate-100 pt-2">لا تقدم شكوى جديدة! اذهب إلى <strong>«متابعة حالة شكوى سابقة»</strong> وأدخل رقمك القومي ثم اضغط <strong>«استكمال البيانات أو الصور الناقصة»</strong>.</p>
             </details>
           </div>
         </div>
@@ -219,25 +222,23 @@
         <!-- Auto-Save Draft Notice -->
         <div id="draftRestoredNotice" class="hidden mb-4 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-bold text-sky-900">💾 تم استرجاع بياناتك المحفوظة تلقائياً من الجلسة السابقة.</span>
-          <button type="button" onclick="clearSavedDraft(true)" class="px-2.5 py-1 rounded-lg bg-white border border-sky-300 text-sky-800 hover:bg-sky-100 font-extrabold transition">مسح المسودة والبدء من جديد</button>
+          <button type="button" onclick="clearSavedDraft(true)" class="px-2.5 py-1 rounded-lg bg-white border border-sky-300 text-sky-800 hover:bg-sky-100 font-extrabold transition">مسح المسودة</button>
         </div>
 
-        <!-- v19: Interactive Pre-Check Troubleshooter (#21) -->
-        <details id="preTroubleshooterCard" class="mb-5 rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5 sm:p-4">
-          <summary class="cursor-pointer font-extrabold text-sm text-indigo-900 flex items-center justify-between gap-2 select-none">
-            <span>🔍 جرّب الحل السريع في 30 ثانية قبل إرسال شكوى (قد تحل مشكلتك فوراً!)</span>
-            <span class="text-xs font-bold text-indigo-600">اضغط للفتح ▾</span>
-          </summary>
-          <div class="mt-3 space-y-3">
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="showQuickFixGuide('password')" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-100 text-xs font-bold text-indigo-900 transition">🔑 نسيت كلمة سر البريد الموحد</button>
-              <button type="button" onclick="showQuickFixGuide('photo')" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-100 text-xs font-bold text-indigo-900 transition">📷 رفض الصورة 4×6 على الموقع</button>
-              <button type="button" onclick="showQuickFixGuide('activate')" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-100 text-xs font-bold text-indigo-900 transition">📧 تفعيل البريد الموحد لأول مرة</button>
-              <button type="button" onclick="showQuickFixGuide('data')" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-100 text-xs font-bold text-indigo-900 transition">📝 خطأ في الاسم أو الشعبة</button>
-            </div>
-            <div id="quickFixGuideBox" class="hidden rounded-xl bg-white border border-indigo-200 p-3.5 text-xs space-y-2.5"></div>
+        <!-- Interactive Pre-Check Troubleshooter (collapsible) -->
+        <div id="preTroubleshooterCard" class="hidden mb-4 rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-sm text-indigo-900">🔍 جرّب الحل السريع في 30 ثانية قبل إرسال شكوى</span>
+            <button type="button" onclick="toggleStudentHelpPanel('troubleshooter')" class="text-xs font-bold text-slate-500 hover:text-slate-800">✕ إغلاق</button>
           </div>
-        </details>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="showQuickFixGuide('password')" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-100 text-xs font-bold text-indigo-900 transition">🔑 نسيت كلمة سر البريد الموحد</button>
+            <button type="button" onclick="showQuickFixGuide('photo')" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-100 text-xs font-bold text-indigo-900 transition">📷 رفض الصورة 4×6 على الموقع</button>
+            <button type="button" onclick="showQuickFixGuide('activate')" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-100 text-xs font-bold text-indigo-900 transition">📧 تفعيل البريد الموحد لأول مرة</button>
+            <button type="button" onclick="showQuickFixGuide('data')" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-100 text-xs font-bold text-indigo-900 transition">📝 خطأ في الاسم أو الشعبة</button>
+          </div>
+          <div id="quickFixGuideBox" class="hidden rounded-xl bg-white border border-indigo-200 p-3.5 text-xs space-y-2.5"></div>
+        </div>
 
         <!-- v19: Live Form Completion Progress Bar (#9) -->
         <div id="formProgressWrap" class="mb-5 rounded-xl bg-slate-50 border border-slate-200 p-3">
@@ -250,9 +251,25 @@
           </div>
         </div>
 
-        <form id="studentComplaintForm" class="space-y-6" novalidate>
-          <!-- Block 1: Basic Student Data -->
-          <div>
+        <form id="studentComplaintForm" class="space-y-5" novalidate>
+          <!-- v22: 3-Step Interactive Wizard Indicator -->
+          <div id="wizardStepBar" class="grid grid-cols-3 gap-2">
+            <button type="button" data-wstep="1" onclick="goToWizardStep(1, false)" class="wizard-step-btn py-2.5 px-2 rounded-xl border-2 border-teal-600 bg-teal-600 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-white text-teal-700 flex items-center justify-center text-[11px] font-mono">1</span>
+              <span>بيانات الطالب</span>
+            </button>
+            <button type="button" data-wstep="2" onclick="goToWizardStep(2, true)" class="wizard-step-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[11px] font-mono">2</span>
+              <span>تفاصيل المشكلة</span>
+            </button>
+            <button type="button" data-wstep="3" onclick="goToWizardStep(3, true)" class="wizard-step-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[11px] font-mono">3</span>
+              <span>الصور والإرسال</span>
+            </button>
+          </div>
+
+          <!-- STEP 1: Basic Student Data -->
+          <div id="wizardStep_1" class="wizard-panel space-y-4">
             <h3 class="text-sm font-extrabold text-teal-800 bg-teal-50/70 px-3.5 py-2 rounded-lg mb-4 border-r-4 border-teal-600">أولاً: بيانات الطالب الأساسية</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -355,10 +372,14 @@
                 </select>
               </div>
             </div>
+            <div class="flex justify-end pt-3 border-t border-slate-100">
+              <button type="button" onclick="goToWizardStep(2, true)" class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-extrabold shadow-sm transition">التالي: تفاصيل المشكلة ←</button>
+            </div>
           </div>
 
-          <!-- Block 2: Service & Issue -->
-          <div>
+          <!-- STEP 2: Service, Issue & Electronic Form Info -->
+          <div id="wizardStep_2" class="wizard-panel hidden space-y-5">
+            <div>
             <h3 class="text-sm font-extrabold text-teal-800 bg-teal-50/70 px-3.5 py-2 rounded-lg mb-4 border-r-4 border-teal-600">ثانياً: تفاصيل الخدمة والمشكلة</h3>
             <div class="space-y-4">
               <div>
@@ -411,7 +432,22 @@
                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none" />
               </div>
 
-              <div class="md:col-span-2">
+
+            </div>
+          </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              <button type="button" onclick="goToWizardStep(1, false)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-50 transition">→ السابق</button>
+              <button type="button" onclick="goToWizardStep(3, true)" class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-extrabold shadow-sm transition">التالي: رفع الصور والإرسال ←</button>
+            </div>
+          </div>
+
+          <!-- STEP 3: All Attachments & Final Submit -->
+          <div id="wizardStep_3" class="wizard-panel hidden space-y-5">
+            <div>
+              <h3 id="attachmentsHeading" class="text-sm font-extrabold text-teal-800 bg-teal-50/70 px-3.5 py-2 rounded-lg mb-4 border-r-4 border-teal-600">ثالثاً: رفع الصور والمستندات المطلوبة</h3>
+              <div id="photo4x6StepWrap" class="mb-4 rounded-2xl border border-teal-200 bg-teal-50/30 p-4">
+                              <div class="md:col-span-2">
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">صورة شخصية 4×6 (نفس الصورة التي يتم تسليمها مع الاستمارة) <span class="text-rose-500">*</span></label>
                 <label for="photo_4x6_file" id="photo_4x6_box" class="upload-box bg-white rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer min-h-[120px]">
                   <input type="file" id="photo_4x6_file" accept="image/*" class="hidden" onchange="handleFilePreview(this, 'photo_4x6_box', 'photo_4x6_preview', 'photo_4x6_label')" />
@@ -424,12 +460,7 @@
                   <button type="button" onclick="openPhoto4x6Cropper()" class="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm transition">✂️ قص وتوسيط 4×6 لـ EMIS</button>
                 </div>
               </div>
-            </div>
-          </div>
-
-          <!-- Block 4: General Attachments -->
-          <div>
-            <h3 id="attachmentsHeading" class="text-sm font-extrabold text-teal-800 bg-teal-50/70 px-3.5 py-2 rounded-lg mb-4 border-r-4 border-teal-600">رابعاً: المستندات المطلوبة</h3>
+              </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">صورة البطاقة الشخصية للطالب <span class="text-rose-500">*</span></label>
@@ -460,12 +491,16 @@
           <!-- Error message box -->
           <div id="formError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold px-4 py-3 rounded-xl"></div>
 
-          <!-- Submit Button -->
-          <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100">
-            <button type="reset" onclick="resetFormState()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-sm font-bold hover:bg-slate-50 transition">مسح الحقول</button>
-            <button type="submit" id="submitBtn" class="px-7 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-extrabold shadow-sm transition flex items-center gap-2">
-              <span>إرسال الشكوى واستلام رقم المتابعة</span>
-            </button>
+            <!-- Step 3 Actions & Submit -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="goToWizardStep(2, false)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-50 transition">→ السابق</button>
+                <button type="reset" onclick="resetFormState()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-500 text-xs font-bold hover:bg-slate-50 transition">مسح الحقول</button>
+              </div>
+              <button type="submit" id="submitBtn" class="px-7 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-extrabold shadow-sm transition flex items-center gap-2">
+                <span>✓ مراجعة وإرسال الشكوى</span>
+              </button>
+            </div>
           </div>
         </form>
       </section>
@@ -493,8 +528,9 @@
           <div id="lookupResults" class="mt-4 space-y-3"></div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
-          <h3 class="text-sm font-extrabold text-slate-800 mb-3">إرشادات هامة للطلاب</h3>
+        <details class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
+          <summary class="cursor-pointer list-none flex items-center justify-between text-sm font-extrabold text-slate-800"><span>📌 إرشادات هامة للطلاب</span><span class="text-xs text-teal-700">اضغط للعرض ▾</span></summary>
+          <div class="mt-3">
           <ul class="space-y-2.5 text-xs text-slate-600 leading-relaxed list-disc pr-4">
             <li>تأكد من كتابة <strong>الرقم القومي (14 رقماً)</strong> بالأرقام الإنجليزية دون مسافات.</li>
             <li>عند اختيار <strong>الاستمارة الإلكترونية</strong> فقط، يُطلب إدخال العنوان وقسم الشرطة ومهنة ولي الأمر وصورة <strong>4×6</strong> بخلفية بيضاء.</li>
@@ -2497,6 +2533,129 @@
         link.click();
       } catch (e) { console.error(e); }
     }
+
+    // =========================================================================
+    // v22 STUDENT PORTAL REORGANIZATION (3-Step Wizard + Instant Step Validation
+    // + Compact Quick Help Toolbar)
+    // =========================================================================
+    let _v22CurrentStep = 1;
+
+    function toggleStudentHelpPanel(panel) {
+      const map = {
+        videos: 'tutorialVideosSection',
+        troubleshooter: 'preTroubleshooterCard',
+        faq: 'faqAccordionBox'
+      };
+      const targetId = map[panel];
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (k === panel) el.classList.toggle('hidden');
+        else el.classList.add('hidden');
+      });
+      if (targetId && !document.getElementById(targetId)?.classList.contains('hidden')) {
+        document.getElementById(targetId).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // Hook renderTutorialVideos so the Quick Help "فيديوهات الشرح" button appears when videos exist,
+    // while keeping the box collapsed by default so Step 1 is immediately visible!
+    const _origRenderTutV22 = renderTutorialVideos;
+    renderTutorialVideos = function(videos) {
+      _origRenderTutV22(videos);
+      const sec = document.getElementById('tutorialVideosSection');
+      const btn = document.getElementById('helpBtnVideos');
+      const activeCount = Array.isArray(videos) ? videos.filter(v => v && v.active !== false && v.url).length : 0;
+      if (btn) btn.classList.toggle('hidden', activeCount === 0);
+      if (sec) sec.classList.add('hidden');
+    };
+
+    // Sync photo4x6StepWrap visibility with service_type
+    const _origSelectSegV22 = selectSegmented;
+    selectSegmented = function(group, value) {
+      _origSelectSegV22(group, value);
+      if (group === 'service_type') {
+        const wrap = document.getElementById('photo4x6StepWrap');
+        if (wrap) wrap.classList.toggle('hidden', value !== 'الاستمارة الإلكترونية');
+      }
+    };
+
+    function validateWizardStep(step) {
+      hideError();
+      if (step === 1) {
+        const student_name = document.getElementById('student_name').value.trim();
+        const national_id = normalizeDigits(document.getElementById('national_id').value);
+        const student_code = normalizeDigits(document.getElementById('student_code').value);
+        const whatsapp = normalizeDigits(document.getElementById('whatsapp').value);
+        const extra_phone = normalizeDigits(document.getElementById('extra_phone').value);
+        const alt_email = document.getElementById('alt_email').value.trim();
+        const grade = document.getElementById('grade').value;
+        const section = document.getElementById('section').value;
+        const track = document.getElementById('track').value;
+        const second_language = document.getElementById('second_language').value;
+
+        if (!student_name || student_name.split(/\s+/).length < 2) { showError('يرجى كتابة اسم الطالب كاملاً في الخطوة 1.'); document.getElementById('student_name').focus(); return false; }
+        if (!/^\d{14}$/.test(national_id)) { showError('الرقم القومي يجب أن يتكون من 14 رقماً صحيحاً.'); document.getElementById('national_id').focus(); return false; }
+        const parsedNid = parseEgyptianNationalId(national_id);
+        if (!parsedNid.valid) { showError(`الرقم القومي غير صحيح: ${parsedNid.error}`); document.getElementById('national_id').focus(); return false; }
+        if (!student_code) { showError('يرجى إدخال كود الطالب.'); document.getElementById('student_code').focus(); return false; }
+        if (!/^01[0125]\d{8}$/.test(whatsapp)) { showError('يرجى إدخال رقم واتساب مصري صحيح (11 رقماً يبدأ بـ 01).'); document.getElementById('whatsapp').focus(); return false; }
+        if (extra_phone && !/^01[0125]\d{8}$/.test(extra_phone)) { showError('رقم الهاتف الإضافي غير صحيح (يجب أن يبدأ بـ 01 ويتكون من 11 رقماً).'); document.getElementById('extra_phone').focus(); return false; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(alt_email)) { showError('يرجى إدخال البريد الإلكتروني البديل بشكل صحيح (مثال: name@gmail.com).'); document.getElementById('alt_email').focus(); return false; }
+        if (!grade) { showError('يرجى اختيار الصف الدراسي.'); document.getElementById('grade').focus(); return false; }
+        if (!section) { showError('يرجى اختيار القسم (عربي أو لغات).'); return false; }
+        if (SECONDARY_GRADES.includes(grade) && !track) { showError('يرجى اختيار الشعبة (أدبي / علمي علوم / علمي رياضة).'); document.getElementById('track').focus(); return false; }
+        if (!second_language) { showError('يرجى اختيار اللغة الثانية (ألماني / فرنسي).'); document.getElementById('second_language').focus(); return false; }
+        return true;
+      }
+      if (step === 2) {
+        const isElectronicForm = document.getElementById('service_type').value === 'الاستمارة الإلكترونية';
+        const issue_type = document.getElementById('issue_type').value;
+        const raw_desc = document.getElementById('issue_description').value.trim();
+        if (!issue_type) { showError('يرجى اختيار نوع المشكلة.'); document.getElementById('issue_type').focus(); return false; }
+        if (!raw_desc) { showError('يرجى كتابة وصف المشكلة بالتفصيل.'); document.getElementById('issue_description').focus(); return false; }
+        if (isElectronicForm) {
+          if (!document.getElementById('current_address').value.trim()) { showError('يرجى إدخال العنوان الحالي بالتفصيل (إجباري للاستمارة).'); document.getElementById('current_address').focus(); return false; }
+          if (!document.getElementById('police_station').value.trim()) { showError('يرجى إدخال قسم الشرطة التابع له العنوان.'); document.getElementById('police_station').focus(); return false; }
+          if (!document.getElementById('guardian_job').value.trim()) { showError('يرجى إدخال مهنة ولي الأمر.'); document.getElementById('guardian_job').focus(); return false; }
+        }
+        return true;
+      }
+      return true;
+    }
+
+    function goToWizardStep(targetStep, shouldValidate = true) {
+      if (shouldValidate && targetStep > _v22CurrentStep) {
+        for (let s = _v22CurrentStep; s < targetStep; s++) {
+          if (!validateWizardStep(s)) return;
+        }
+      }
+      hideError();
+      _v22CurrentStep = targetStep;
+      document.querySelectorAll('.wizard-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('wizardStep_' + targetStep)?.classList.remove('hidden');
+      document.querySelectorAll('.wizard-step-btn').forEach(btn => {
+        const s = Number(btn.dataset.wstep);
+        const isCurrent = s === targetStep;
+        const isDone = s < targetStep;
+        btn.className = 'wizard-step-btn py-2.5 px-2 rounded-xl border-2 text-xs transition flex items-center justify-center gap-1.5 ' + (
+          isCurrent ? 'border-teal-600 bg-teal-600 text-white font-extrabold shadow-sm'
+          : isDone ? 'border-emerald-300 bg-emerald-50 text-emerald-800 font-extrabold'
+          : 'border-slate-200 bg-slate-50 text-slate-600 font-bold'
+        );
+      });
+      // Ensure photo4x6StepWrap matches service_type
+      const wrap = document.getElementById('photo4x6StepWrap');
+      if (wrap) wrap.classList.toggle('hidden', document.getElementById('service_type')?.value !== 'الاستمارة الإلكترونية');
+      document.getElementById('submitSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Reset wizard to Step 1 on form reset
+    const _origResetV22 = resetFormState;
+    resetFormState = function() {
+      _origResetV22();
+      goToWizardStep(1, false);
+    };
   </script>
 </body>
 </html>
