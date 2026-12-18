@@ -181,14 +181,22 @@
           <div id="sidebarEduAdmin" class="text-xs text-teal-400 mt-0.5">والبريد المدرسي الموحد</div>
         </div>
         <nav class="space-y-1.5">
-          <button type="button" onclick="showView('dashboard')" data-nav="dashboard" class="nav-btn active w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition">لوحة التحكم والإحصائيات</button>
+          <button type="button" onclick="showView('dashboard')" data-nav="dashboard" class="nav-btn active w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2.5">
+            <span class="text-base opacity-90">📊</span><span>لوحة التحكم والإحصائيات</span>
+          </button>
           <button type="button" onclick="showView('complaints')" data-nav="complaints" class="nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-between">
-            <span>سجل الشكاوى والتصنيف</span>
+            <span class="flex items-center gap-2.5"><span class="text-base opacity-90">🗂️</span><span>سجل الشكاوى والتصنيف</span></span>
             <span id="unreadNavBadge" class="hidden bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">0</span>
           </button>
-          <button type="button" onclick="showView('new')" data-nav="new" class="perm-manual nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition">تسجيل شكوى يدوياً</button>
-          <button type="button" onclick="showView('reports')" data-nav="reports" class="nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition">التقارير والطباعة وExcel</button>
-          <button type="button" onclick="showView('settings')" data-nav="settings" class="dev-only nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition">إعدادات وهوية المدرسة</button>
+          <button type="button" onclick="showView('new')" data-nav="new" class="perm-manual nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2.5">
+            <span class="text-base opacity-90">➕</span><span>تسجيل شكوى يدوياً</span>
+          </button>
+          <button type="button" onclick="showView('reports')" data-nav="reports" class="nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2.5">
+            <span class="text-base opacity-90">🖨️</span><span>التقارير والطباعة وExcel</span>
+          </button>
+          <button type="button" onclick="showView('settings')" data-nav="settings" class="dev-only nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2.5">
+            <span class="text-base opacity-90">⚙️</span><span>إعدادات وهوية المدرسة</span>
+          </button>
         </nav>
       </div>
 
@@ -206,15 +214,19 @@
     <!-- Main Workspace -->
     <main class="flex-1 p-4 sm:p-6 overflow-x-hidden">
       <!-- v20: Clean Top Utility Bar (moves quick tools out of sidebar) -->
-      <div id="desktopUtilityBar" class="no-print mb-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <div id="syncStatus" class="text-[11px] text-emerald-700 font-bold flex items-center gap-1.5">
+      <div id="desktopUtilityBar" class="no-print sticky top-2 z-30 mb-5 bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-md px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="openGlobalCommandSearch()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-xs text-slate-600 font-bold transition min-w-[210px] justify-between">
+            <span>🔍 بحث سريع عن أي طالب...</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-mono text-slate-500">Ctrl+K</kbd>
+          </button>
+          <div id="syncStatus" class="text-[11px] text-emerald-700 font-bold hidden xl:flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
-            <span>مزامنة لحظية نشطة</span>
+            <span>مزامنة حية</span>
           </div>
           <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl border border-slate-200">
-            <button type="button" data-device-mode="desktop" onclick="setDeviceMode('desktop', true)" class="mode-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition">🖥️ كمبيوتر</button>
-            <button type="button" data-device-mode="mobile" onclick="setDeviceMode('mobile', true)" class="mode-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition">📱 موبايل</button>
+            <button type="button" data-device-mode="desktop" onclick="setDeviceMode('desktop', true)" class="mode-switch-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition">🖥️</button>
+            <button type="button" data-device-mode="mobile" onclick="setDeviceMode('mobile', true)" class="mode-switch-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 transition">📱</button>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
@@ -239,20 +251,29 @@
 
       <!-- VIEW 1: DASHBOARD -->
       <section id="view-dashboard" class="space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-2xl font-extrabold text-slate-800">لوحة التحكم والإحصائيات</h2>
-            <p class="text-sm text-slate-500">متابعة لحظية لشكاوى الاستمارة الإلكترونية والبريد الموحد عبر الصفوف والأقسام</p>
+        <!-- v21: Executive Hero Banner with Personalized Greeting & Daily Goal Progress -->
+        <div class="rounded-3xl bg-gradient-to-l from-slate-900 via-slate-800 to-teal-900 text-white p-5 sm:p-6 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+          <div class="space-y-1.5">
+            <div id="v21GreetingTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight">مرحباً بك في لوحة التحكم</div>
+            <div id="v21DailyGoalText" class="text-xs sm:text-sm text-teal-100/90 font-semibold">جارٍ حساب إنجاز اليوم...</div>
+            <div class="w-full max-w-md h-2 bg-white/15 rounded-full overflow-hidden mt-2">
+              <div id="v21DailyGoalBar" class="h-full bg-gradient-to-l from-emerald-400 to-teal-300 transition-all duration-500" style="width:0%"></div>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
+          <div class="flex flex-wrap items-center gap-2">
             <span id="dashboardQuickLinksWrap" class="contents"></span>
-            <button type="button" onclick="loadComplaints()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">تحديث البيانات</button>
-            <button type="button" onclick="openTodayReport()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-xs font-bold text-white shadow-sm transition">تقرير إنجاز اليوم 🖨️</button>
-            <button type="button" onclick="printExecutiveOnePageSummary()" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-xs font-bold text-white shadow-sm transition">التقرير التنفيذي (A4) 📑</button>
-            <button type="button" onclick="openQrPosterModal()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-xs font-bold text-white shadow-sm transition">بوستر QR للطلاب</button>
-            <button type="button" onclick="showView('reports')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-xs font-bold text-white">تقرير للطباعة</button>
-            <button type="button" onclick="openImportExcelModal()" class="dev-only px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-xs font-bold text-white shadow-sm transition">استيراد من Excel ⬆</button>
-            <button type="button" onclick="exportToExcel()" class="perm-export px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-xs font-bold text-white">تصدير Excel</button>
+            <button type="button" onclick="loadComplaints()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition">🔄 تحديث</button>
+            <button type="button" onclick="exportToExcel()" class="perm-export px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-extrabold text-white shadow-sm transition">📥 تصدير Excel</button>
+            <div class="relative">
+              <button type="button" onclick="toggleDashToolsMenu()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm transition">⚡ تقارير وأدوات ▾</button>
+              <div id="dashToolsMenu" class="hidden absolute left-0 mt-2 w-60 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-1.5 z-40 space-y-1 text-right">
+                <button type="button" onclick="closeDashToolsMenu(); openTodayReport()" class="w-full text-right px-3 py-2 rounded-xl hover:bg-amber-50 text-xs font-bold transition">🖨️ تقرير إنجاز اليوم</button>
+                <button type="button" onclick="closeDashToolsMenu(); printExecutiveOnePageSummary()" class="w-full text-right px-3 py-2 rounded-xl hover:bg-purple-50 text-xs font-bold transition">📑 التقرير التنفيذي (صفحة A4)</button>
+                <button type="button" onclick="closeDashToolsMenu(); openQrPosterModal()" class="w-full text-right px-3 py-2 rounded-xl hover:bg-teal-50 text-xs font-bold transition">📱 بوستر QR لبوابة الطلاب</button>
+                <button type="button" onclick="closeDashToolsMenu(); showView('reports')" class="w-full text-right px-3 py-2 rounded-xl hover:bg-slate-100 text-xs font-bold transition">📄 إعداد تقرير مخصص للطباعة</button>
+                <button type="button" onclick="closeDashToolsMenu(); openImportExcelModal()" class="dev-only w-full text-right px-3 py-2 rounded-xl hover:bg-sky-50 text-xs font-bold text-sky-800 transition">⬆️ استيراد شكاوى من Excel</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -411,6 +432,9 @@
             </div>
           </div>
         </div>
+
+        <!-- v21: Live Smart Status Quick-Pills Bar -->
+        <div id="smartStatusPillsBar" class="flex flex-wrap items-center gap-2 no-print"></div>
 
         <!-- v20: Compact 1-Row Primary Filter + Collapsible Advanced Filters -->
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-3 no-print">
@@ -1489,7 +1513,7 @@
 
   <!-- Ticket Detail & Resolution Modal -->
   <div id="detailModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 no-print">
-    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-6xl w-full shadow-2xl max-h-[93vh] flex flex-col overflow-hidden">
       <!-- Sticky Top Header + EMIS Bar + 3 Tabs -->
       <div class="px-5 pt-4 pb-3 border-b border-slate-200 bg-white space-y-2.5 shrink-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1507,18 +1531,18 @@
         <div id="d_lockWarning" class="hidden rounded-xl border-2 border-amber-400 bg-amber-50 px-3 py-2 text-xs font-extrabold text-amber-950"></div>
         <div id="d_emisCopyBar" class="flex flex-wrap items-center gap-1.5 bg-teal-50/70 border border-teal-200 rounded-xl p-2 text-[11px]"></div>
         <div id="d_masterVerifyBanner" class="hidden rounded-xl px-3 py-1.5 text-xs font-extrabold border"></div>
-        <!-- 3 Clean Tabs -->
-        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+        <!-- 3 Clean Tabs (Compact/Mobile) — Desktop uses Split-Screen Workbench -->
+        <div class="flex lg:hidden flex-wrap items-center gap-1.5 pt-1">
           <button type="button" data-detail-tab="resolve" onclick="switchDetailTab('resolve')" class="detail-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-teal-700 text-white transition">📝 الحل والقرار</button>
           <button type="button" data-detail-tab="media" onclick="switchDetailTab('media')" class="detail-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🖼️ الصور والمرفقات</button>
           <button type="button" data-detail-tab="audit" onclick="switchDetailTab('audit')" class="detail-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🔒 السرية والسجل الزمني</button>
         </div>
       </div>
 
-      <!-- Scrollable Tab Body -->
-      <div class="p-5 overflow-y-auto flex-1 space-y-4">
-        <!-- TAB 1: Resolve & Decision -->
-        <div id="dTab_resolve" class="detail-tab-panel space-y-4">
+      <!-- Split-Screen Workbench Body on Desktop / Tabs on Mobile -->
+      <div class="p-5 overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- RIGHT COLUMN (7 cols): Resolve & Decision -->
+        <div id="dTab_resolve" class="detail-tab-panel lg:!block lg:col-span-7 space-y-4">
           <div id="d_infoGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 rounded-xl p-4"></div>
 
           <div class="space-y-3">
@@ -1576,21 +1600,22 @@
           </div>
         </div>
 
-        <!-- TAB 2: Media & Attachments -->
-        <div id="dTab_media" class="detail-tab-panel hidden space-y-3">
-          <h4 class="text-xs font-extrabold text-slate-700">المرفقات والصور (محمية للمسؤولين فقط)</h4>
-          <div id="d_attachments" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-        </div>
+        <!-- LEFT COLUMN (5 cols on Desktop): Live Media Gallery + Internal Notes & Audit -->
+        <div class="lg:col-span-5 space-y-4">
+          <div id="dTab_media" class="detail-tab-panel hidden lg:!block space-y-2.5 bg-slate-50/80 border border-slate-200 rounded-2xl p-3.5">
+            <h4 class="text-xs font-extrabold text-slate-800">🖼️ المرفقات والصور (محمية للمسؤولين فقط)</h4>
+            <div id="d_attachments" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
 
-        <!-- TAB 3: Internal Notes & Audit Log -->
-        <div id="dTab_audit" class="detail-tab-panel hidden space-y-4">
+          <div id="dTab_audit" class="detail-tab-panel hidden lg:!block space-y-3 bg-amber-50/30 border border-amber-200/80 rounded-2xl p-3.5">
           <div>
             <label class="block text-xs font-bold text-amber-800 mb-1">🔒 ملاحظات إدارية داخلية (سرية لفريق الدعم فقط — لا تظهر للطالب)</label>
             <textarea id="d_internal_notes" rows="3" placeholder="اكتب أي ملاحظة داخلية لزملائك أو متابعة مع شئون الطلاب..." class="w-full rounded-xl border border-amber-300 bg-amber-50/40 px-3 py-2 text-xs outline-none focus:border-amber-500"></textarea>
           </div>
           <div>
             <h4 class="text-xs font-extrabold text-slate-700 mb-2">🕒 سجل حركة الشكوى الزمني (Audit Log)</h4>
-            <div id="d_activity_log" class="space-y-1.5 max-h-64 overflow-y-auto bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-[11px]"></div>
+            <div id="d_activity_log" class="space-y-1.5 max-h-48 overflow-y-auto bg-white rounded-xl p-2.5 border border-slate-200 text-[11px]"></div>
+          </div>
           </div>
         </div>
       </div>
@@ -1684,6 +1709,18 @@
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">3. الاستعلام برقم الشكوى أو الرقم القومي</div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- v21: Global Instant Search Command Palette (Ctrl+K) -->
+  <div id="globalCommandModal" class="v19-modal hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[75] flex items-start justify-center pt-16 p-4 no-print" onclick="if(event.target===this) closeGlobalCommandSearch()">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-3.5 border-b border-slate-200 flex items-center gap-2.5">
+        <span class="text-lg">🔍</span>
+        <input type="text" id="globalCommandInput" oninput="renderGlobalCommandResults(this.value)" placeholder="ابحث فوراً بالاسم، الرقم القومي، كود الطالب، التذكرة، أو الواتساب..." class="flex-1 text-sm font-bold text-slate-800 outline-none bg-transparent" />
+        <button type="button" onclick="closeGlobalCommandSearch()" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold">Esc</button>
+      </div>
+      <div id="globalCommandResults" class="max-h-80 overflow-y-auto p-2 space-y-1 text-xs"></div>
     </div>
   </div>
 
@@ -2828,6 +2865,8 @@
       renderResponseSpeedAnalytics();
       renderGlobalActivityFeed();
       renderSavedQuickViewsBar();
+      renderV21DailyHero();
+      renderSmartStatusPillsBar();
       renderComplaintsTable();
       renderOfficialReport();
       updateWallboardData();
@@ -3007,7 +3046,8 @@
           <td class="py-3 px-3 no-print">
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="toggleUrgentComplaint('${c.id}')" title="${c.is_urgent ? 'إلغاء العاجل' : 'تثبيت كعاجل'}" class="px-2 py-1 rounded-lg ${c.is_urgent ? 'bg-red-600 text-white' : 'bg-slate-100 hover:bg-red-100 text-slate-600'} text-xs font-bold transition">🔥</button>
-              <button type="button" onclick="openDetailModal('${c.id}')" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold">فتح وحل</button>
+              ${c.whatsapp ? `<button type="button" onclick="openWhatsAppChat('${c.whatsapp}')" title="مراسلة واتساب مباشرة" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">💬</button>` : ''}
+              <button type="button" onclick="openDetailModal('${c.id}')" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm transition">فتح وحل</button>
               <button type="button" onclick="openEditComplaintModal('${c.id}')" class="perm-edit px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold">تعديل</button>
               <button type="button" onclick="deleteComplaint('${c.id}')" class="perm-delete px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">حذف</button>
             </div>
@@ -6004,6 +6044,133 @@
       const hidden = panel.classList.toggle('hidden');
       if (btn) btn.textContent = hidden ? '🎛️ فلاتر متقدمة ▾' : '🎛️ إخفاء الفلاتر ▴';
     }
+
+    // =========================================================================
+    // v21 EXECUTIVE EDITION (Hero Greeting & Daily Goal, Smart Status Pills,
+    // Global Ctrl+K Command Palette, Dashboard Tools Dropdown)
+    // =========================================================================
+    function toggleDashToolsMenu() {
+      document.getElementById('dashToolsMenu')?.classList.toggle('hidden');
+    }
+    function closeDashToolsMenu() {
+      document.getElementById('dashToolsMenu')?.classList.add('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      const m = document.getElementById('dashToolsMenu');
+      if (m && !m.classList.contains('hidden') && !e.target.closest('#dashToolsMenu') && !e.target.closest('[onclick*="toggleDashToolsMenu"]')) {
+        m.classList.add('hidden');
+      }
+    });
+
+    function renderV21DailyHero() {
+      const h = new Date().getHours();
+      const greet = h < 12 ? 'صباح الخير' : (h < 18 ? 'طاب يومك' : 'مساء الخير');
+      const who = typeof getCurrentDisplayName === 'function' ? getCurrentDisplayName() : 'فريق الدعم';
+      const titleEl = document.getElementById('v21GreetingTitle');
+      if (titleEl) titleEl.textContent = `${greet} يا ${who} 👋`;
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const todayNew = allComplaints.filter(c => (c.created_at || '').slice(0, 10) === todayKey).length;
+      const todaySolved = allComplaints.filter(c => c.status === 'تم الحل' && ((c.resolved_at || c.updated_at || '').slice(0, 10) === todayKey)).length;
+      const totalAll = allComplaints.length;
+      const totalSolved = allComplaints.filter(c => c.status === 'تم الحل').length;
+      const pct = totalAll ? Math.round((totalSolved / totalAll) * 100) : 0;
+      const txtEl = document.getElementById('v21DailyGoalText');
+      if (txtEl) txtEl.textContent = `اليوم: وصلت ${todayNew} شكوى وتم إغلاق ${todaySolved} شكوى • إجمالي الإنجاز العام: ${pct}% (${totalSolved} من ${totalAll})`;
+      const barEl = document.getElementById('v21DailyGoalBar');
+      if (barEl) barEl.style.width = pct + '%';
+    }
+
+    function applySmartStatusPill(mode) {
+      const st = document.getElementById('filterStatus');
+      const od = document.getElementById('filterOverdue');
+      const ur = document.getElementById('filterUrgent');
+      const sp = document.getElementById('filterSupplemented');
+      if (st) st.value = '';
+      if (od) od.checked = false;
+      if (ur) ur.checked = false;
+      if (sp) sp.checked = false;
+      if (mode === 'open' && st) st.value = 'مفتوحة';
+      else if (mode === 'prog' && st) st.value = 'قيد المتابعة';
+      else if (mode === 'done' && st) st.value = 'تم الحل';
+      else if (mode === 'urgent' && ur) ur.checked = true;
+      else if (mode === 'overdue' && od) od.checked = true;
+      else if (mode === 'supp' && sp) sp.checked = true;
+      renderSmartStatusPillsBar(mode);
+      renderComplaintsTable();
+    }
+
+    function renderSmartStatusPillsBar(activeMode = null) {
+      const bar = document.getElementById('smartStatusPillsBar');
+      if (!bar) return;
+      const counts = {
+        all: allComplaints.length,
+        open: allComplaints.filter(c => c.status === 'مفتوحة').length,
+        prog: allComplaints.filter(c => c.status === 'قيد المتابعة').length,
+        done: allComplaints.filter(c => c.status === 'تم الحل').length,
+        urgent: allComplaints.filter(c => c.is_urgent && c.status !== 'تم الحل').length,
+        overdue: allComplaints.filter(c => isComplaintOverdue(c)).length,
+        supp: allComplaints.filter(c => isRecentlySupplemented(c)).length
+      };
+      const pills = [
+        ['all', 'الكل', counts.all, 'bg-slate-800 text-white', 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'],
+        ['open', '🔵 مفتوحة', counts.open, 'bg-sky-600 text-white', 'bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100'],
+        ['prog', '🟡 قيد المتابعة', counts.prog, 'bg-amber-500 text-white', 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100'],
+        ['done', '🟢 تم الحل', counts.done, 'bg-emerald-600 text-white', 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100'],
+        ['urgent', '🔥 عاجل', counts.urgent, 'bg-red-600 text-white', 'bg-red-50 text-red-900 border-red-200 hover:bg-red-100'],
+        ['overdue', '⏰ متأخرة', counts.overdue, 'bg-rose-600 text-white', 'bg-rose-50 text-rose-900 border-rose-200 hover:bg-rose-100'],
+        ['supp', '✨ مستكملة', counts.supp, 'bg-teal-600 text-white', 'bg-teal-50 text-teal-900 border-teal-200 hover:bg-teal-100']
+      ];
+      bar.innerHTML = pills.map(([id, lbl, cnt, actCls, idleCls]) => {
+        const isAct = activeMode === id || (activeMode === null && id === 'all' && !document.getElementById('filterStatus')?.value && !document.getElementById('filterUrgent')?.checked && !document.getElementById('filterOverdue')?.checked && !document.getElementById('filterSupplemented')?.checked);
+        return `<button type="button" onclick="applySmartStatusPill('${id}')" class="px-3 py-1.5 rounded-full border text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm ${isAct ? actCls + ' border-transparent' : idleCls}">
+          <span>${lbl}</span>
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono ${isAct ? 'bg-white/25 text-white' : 'bg-black/10'}">${cnt}</span>
+        </button>`;
+      }).join('');
+    }
+
+    // Global Command Palette Search (Ctrl+K)
+    function openGlobalCommandSearch() {
+      const m = document.getElementById('globalCommandModal');
+      const inp = document.getElementById('globalCommandInput');
+      if (!m || !inp) return;
+      m.classList.remove('hidden');
+      inp.value = '';
+      renderGlobalCommandResults('');
+      setTimeout(() => inp.focus(), 50);
+    }
+    function closeGlobalCommandSearch() {
+      document.getElementById('globalCommandModal')?.classList.add('hidden');
+    }
+    function renderGlobalCommandResults(q) {
+      const box = document.getElementById('globalCommandResults');
+      if (!box) return;
+      const clean = (q || '').trim().toLowerCase();
+      const matches = (clean
+        ? allComplaints.filter(c => `${c.student_name} ${c.national_id} ${c.student_code} ${c.ticket_code} ${c.whatsapp}`.toLowerCase().includes(clean))
+        : allComplaints.slice(0, 8)
+      ).slice(0, 12);
+      if (!matches.length) {
+        box.innerHTML = '<div class="py-6 text-center text-slate-400 font-bold">لا توجد نتائج مطابقة</div>';
+        return;
+      }
+      box.innerHTML = matches.map(c => `
+        <button type="button" onclick="closeGlobalCommandSearch(); openDetailModal('${c.id}')" class="w-full text-right p-2.5 rounded-xl hover:bg-teal-50 border border-transparent hover:border-teal-200 flex items-center justify-between gap-2 transition">
+          <div>
+            <div class="font-extrabold text-slate-900">${c.student_name} <span class="font-mono text-teal-700 mr-1">${c.ticket_code}</span></div>
+            <div class="text-[11px] text-slate-500">${c.grade} (${c.section}) • ${c.issue_type}</div>
+          </div>
+          <div>${statusBadge(c.status)}</div>
+        </button>`).join('');
+    }
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openGlobalCommandSearch();
+      } else if (e.key === 'Escape') {
+        closeGlobalCommandSearch();
+      }
+    });
   </script>
 </body>
 </html>
