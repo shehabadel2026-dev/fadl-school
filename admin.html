@@ -238,6 +238,7 @@
           <button type="button" onclick="openWallboardMode()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-800 transition">📺 شاشة حية</button>
           <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت التطبيق</button>
           <a href="./index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800 transition">بوابة الطالب ↗</a>
+          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">v27</span>
         </div>
       </div>
       <!-- Internal Team Notice Banner (Visible to Staff & Admins only, never to Students) -->
@@ -860,10 +861,9 @@
       <section id="view-settings" class="hidden max-w-4xl space-y-5">
         <!-- v20: Settings Sub-Navigation Tabs -->
         <div class="bg-white rounded-2xl p-2.5 border border-slate-200/80 shadow-sm flex flex-wrap items-center gap-1.5 no-print">
-          <button type="button" data-settings-tab="general" onclick="switchSettingsTab('general')" class="settings-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-teal-700 text-white transition">🏫 الهوية وتشغيل البوابة</button>
-          <button type="button" data-settings-tab="team" onclick="switchSettingsTab('team')" class="settings-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">👥 الفريق والصلاحيات</button>
-          <button type="button" data-settings-tab="content" onclick="switchSettingsTab('content')" class="settings-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🧩 المحتوى والروابط</button>
-          <button type="button" data-settings-tab="portal" onclick="switchSettingsTab('portal')" class="settings-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🎛️ تخصيص بوابة الطالب</button>
+          <button type="button" data-settings-tab="general" onclick="switchSettingsTab('general')" class="settings-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-teal-700 text-white transition">🏫 الهوية والتشغيل</button>
+          <button type="button" data-settings-tab="portal" onclick="switchSettingsTab('portal')" class="settings-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🎛️ استوديو بوابة الطالب</button>
+          <button type="button" data-settings-tab="team" onclick="switchSettingsTab('team')" class="settings-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">👥 الفريق وأدوات الموظف</button>
           <button type="button" data-settings-tab="backup" onclick="switchSettingsTab('backup')" class="settings-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">💾 التخزين والنسخ الاحتياطي</button>
         </div>
         <!-- Developer vs Staff Access Control Card -->
@@ -1158,9 +1158,9 @@
         </div>
 
         <!-- Quick Solution Templates Manager -->
-        <div data-settings-panel="content" class="hidden bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+        <div data-settings-panel="team" class="hidden bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4">
           <div>
-            <h3 class="text-lg font-extrabold text-slate-800">إدارة قوالب الحلول السريعة</h3>
+            <h3 class="text-lg font-extrabold text-slate-800">⚡ إدارة قوالب الحلول السريعة (للموظفين)</h3>
             <p class="text-xs text-slate-500 mt-0.5">أضف أو احذف قوالب الردود السريعة بحرية وستظهر فوراً في نافذة حل الشكاوى والإجراءات الجماعية.</p>
           </div>
 
@@ -1189,7 +1189,7 @@
         </div>
 
         <!-- Multi-Video Tutorial Manager Card -->
-        <div data-settings-panel="content" class="hidden bg-white rounded-2xl p-6 border border-indigo-200/90 shadow-sm space-y-4">
+        <div data-settings-panel="portal" class="hidden bg-white rounded-2xl p-6 border border-indigo-200/90 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-lg font-extrabold text-indigo-950">🎬 إدارة الفيديوهات الإرشادية لبوابة الطلاب</h3>
@@ -1220,7 +1220,7 @@
         </div>
 
         <!-- Dashboard Quick Links Buttons Manager Card -->
-        <div data-settings-panel="content" class="hidden bg-white rounded-2xl p-6 border border-teal-200/90 shadow-sm space-y-4">
+        <div data-settings-panel="team" class="hidden bg-white rounded-2xl p-6 border border-teal-200/90 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-lg font-extrabold text-teal-950">🔗 إدارة أزرار الروابط السريعة في «لوحة التحكم والإحصائيات»</h3>
@@ -1263,7 +1263,7 @@
 
         <!-- 1-Click Full System Backup Card -->
         <!-- v24: FAQ Manager (Visibility + Content) -->
-        <div data-settings-panel="content" class="hidden bg-white rounded-2xl p-6 border border-teal-200/90 shadow-sm space-y-4">
+        <div data-settings-panel="portal" class="hidden bg-white rounded-2xl p-6 border border-teal-200/90 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-lg font-extrabold text-slate-800">❓ إدارة الأسئلة الشائعة (بوابة الطالب)</h3>
@@ -1294,7 +1294,7 @@
         </div>
 
         <!-- v24: Student Guidelines Manager (Visibility + Content) -->
-        <div data-settings-panel="content" class="hidden bg-white rounded-2xl p-6 border border-amber-200/90 shadow-sm space-y-4">
+        <div data-settings-panel="portal" class="hidden bg-white rounded-2xl p-6 border border-amber-200/90 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-lg font-extrabold text-slate-800">📌 إدارة «إرشادات هامة للطلاب» (القائمة الجانبية)</h3>
@@ -1321,7 +1321,7 @@
         </div>
 
         <!-- v25: Troubleshooter Manager (Visibility + Edit Existing + Add/Delete) -->
-        <div data-settings-panel="content" class="hidden bg-white rounded-2xl p-6 border border-indigo-200/90 shadow-sm space-y-4">
+        <div data-settings-panel="portal" class="hidden bg-white rounded-2xl p-6 border border-indigo-200/90 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-lg font-extrabold text-slate-800">🔍 إدارة «جرّب الحل السريع في 30 ثانية»</h3>
@@ -1359,7 +1359,7 @@
         </div>
 
         <!-- v25: Student Form Readiness Roster Uploader (SHA-256 Privacy-Safe) -->
-        <div data-settings-panel="content" class="hidden bg-white rounded-2xl p-6 border border-emerald-200/90 shadow-sm space-y-3">
+        <div data-settings-panel="portal" class="hidden bg-white rounded-2xl p-6 border border-emerald-200/90 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-lg font-extrabold text-slate-800">✅ كشف «هل استمارتي جاهزة؟» (فحص فوري آمن ومشفّر)</h3>
