@@ -137,7 +137,7 @@
           <button type="button" id="headerVideosBtn" onclick="openTutorialVideoModal(0)" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition">🎬 الشرح بالفيديو</button>
         </div>
         <img id="brandLeftLogo" class="hidden h-14 w-14 rounded-xl bg-white/95 p-1 object-contain shadow-sm shrink-0" alt="الشعار الثانوي" />
-        <span id="appVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100 select-none">v28</span>
+        <span id="appVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100 select-none">v29</span>
       </div>
     </div>
   </header>
@@ -1372,7 +1372,7 @@
               : ''
             }
             <div class="flex flex-wrap gap-2 pt-1">
-              ${r.status === 'قيد المتابعة'
+              ${(r.status === 'قيد المتابعة' || (r.status !== 'تم الحل' && Array.isArray(r.supplement_checklist) && r.supplement_checklist.length > 0))
                 ? `<button type="button" onclick="openSupplementModal('${r.ticket_code}')" class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition">استكمال البيانات أو الصور الناقصة ✎</button>`
                 : ''
               }

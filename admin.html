@@ -243,7 +243,7 @@
           <button type="button" onclick="openWallboardMode()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-800 transition">📺 شاشة حية</button>
           <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت التطبيق</button>
           <a href="./index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800 transition">بوابة الطالب ↗</a>
-          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">v28</span>
+          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">v29</span>
         </div>
       </div>
       <!-- Internal Team Notice Banner (Visible to Staff & Admins only, never to Students) -->
@@ -3987,11 +3987,14 @@
       if (!selectedComplaintId) return;
       const resolution = document.getElementById('d_resolution').value.trim();
       const internal_notes = (document.getElementById('d_internal_notes')?.value || '').trim();
-      const status = document.getElementById('d_status').value;
+      let status = document.getElementById('d_status').value;
       const assigned_to = document.getElementById('d_assigned').value.trim();
       const is_urgent = Boolean(document.getElementById('d_is_urgent')?.checked);
       const tags = getSelectedDetailTags();
       const supplement_checklist = getSelectedSupplementChecklist();
+      if (supplement_checklist.length > 0 && status === 'مفتوحة') {
+        status = 'قيد المتابعة';
+      }
 
       const currentObj = allComplaints.find(c => c.id === selectedComplaintId);
       const nextLog = appendActivityLog(currentObj?.activity_log, `تحديث الحالة إلى (${status})`, assigned_to ? `المسؤول: ${assigned_to}` : '');
@@ -5772,8 +5775,16 @@
         </label>`).join('');
     }
     function toggleSupplementCheckItem(item, checked) {
-      if (checked) _activeSupplementItems.add(item);
-      else _activeSupplementItems.delete(item);
+      if (checked) {
+        _activeSupplementItems.add(item);
+        const stEl = document.getElementById('d_status');
+        if (stEl && stEl.value !== 'قيد المتابعة') {
+          stEl.value = 'قيد المتابعة';
+          showToast('تم تحويل الحالة تلقائياً إلى «قيد المتابعة» لفتح زر الاستكمال للطالب ✓');
+        }
+      } else {
+        _activeSupplementItems.delete(item);
+      }
     }
     function addCustomSupplementItem() {
       const inp = document.getElementById('d_customChecklistItem');
