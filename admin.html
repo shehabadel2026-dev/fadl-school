@@ -960,13 +960,13 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">اسم المدرسة <span class="text-rose-500">*</span></label>
-                <input type="text" id="s_school_name" required oninput="updateSettingsPreview()" placeholder="مثال: مدارس فضل الحديثة"
+                <input type="text" id="s_school_name" required oninput="updateSettingsPreview()" placeholder="مثال: اسم المدرسة بالكامل"
                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600" />
               </div>
 
               <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">الإدارة التعليمية / الوصف الفرعي <span class="text-rose-500">*</span></label>
-                <input type="text" id="s_education_admin" required oninput="updateSettingsPreview()" placeholder="مثال: إدارة الهرم التعليمية — بوابة الدعم الفني"
+                <input type="text" id="s_education_admin" required oninput="updateSettingsPreview()" placeholder="مثال: الإدارة التعليمية — بوابة الدعم الفني"
                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-teal-600" />
               </div>
             </div>
@@ -1241,6 +1241,64 @@
         </div>
 
         <!-- 1-Click Full System Backup Card -->
+        <!-- v24: FAQ Manager (Visibility + Content) -->
+        <div data-settings-panel="content" class="hidden bg-white rounded-2xl p-6 border border-teal-200/90 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-800">❓ إدارة الأسئلة الشائعة (بوابة الطالب)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">تحكم في إظهار أو إخفاء قسم الأسئلة الشائعة، وعدّل الأسئلة والإجابات لتظهر فوراً للطلاب.</p>
+            </div>
+            <label class="inline-flex items-center gap-2 bg-teal-50 border border-teal-200 px-3.5 py-2 rounded-xl cursor-pointer select-none">
+              <input type="checkbox" id="s_faq_visible" checked onchange="toggleFaqVisibilitySetting(this.checked)" class="w-4 h-4 accent-teal-600 rounded" />
+              <span class="text-xs font-extrabold text-teal-900">إظهار الأسئلة الشائعة للطلاب</span>
+            </label>
+          </div>
+
+          <div id="settingsFaqList" class="space-y-2"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-3 border-t border-slate-100 items-end">
+            <div class="md:col-span-4">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">السؤال الجديد</label>
+              <input type="text" id="newFaqQ" placeholder="مثال: كيف أستلم استمارة الامتحان؟" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="md:col-span-5">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">الإجابة</label>
+              <input type="text" id="newFaqA" placeholder="اكتب الإجابة المختصرة والواضحة للطالب..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="md:col-span-3 flex gap-1.5">
+              <button type="button" onclick="addFaqItem()" class="flex-1 py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold transition">+ إضافة سؤال</button>
+              <button type="button" onclick="resetFaqDefaults()" title="استعادة الأسئلة الافتراضية" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">↺</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- v24: Student Guidelines Manager (Visibility + Content) -->
+        <div data-settings-panel="content" class="hidden bg-white rounded-2xl p-6 border border-amber-200/90 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-800">📌 إدارة «إرشادات هامة للطلاب» (القائمة الجانبية)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">تحكم في إظهار أو إخفاء بطاقة الإرشادات، وأضف أو عدّل بنود الإرشادات بسهولة.</p>
+            </div>
+            <label class="inline-flex items-center gap-2 bg-amber-50 border border-amber-200 px-3.5 py-2 rounded-xl cursor-pointer select-none">
+              <input type="checkbox" id="s_guidelines_visible" checked onchange="toggleGuidelinesVisibilitySetting(this.checked)" class="w-4 h-4 accent-amber-600 rounded" />
+              <span class="text-xs font-extrabold text-amber-900">إظهار الإرشادات للطلاب</span>
+            </label>
+          </div>
+
+          <div id="settingsGuidelinesList" class="space-y-2"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-3 border-t border-slate-100 items-end">
+            <div class="md:col-span-9">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">نص الإرشاد الجديد</label>
+              <input type="text" id="newGuidelineText" placeholder="مثال: يرجى مراجعة البيانات بدقة قبل الضغط على إرسال..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            </div>
+            <div class="md:col-span-3 flex gap-1.5">
+              <button type="button" onclick="addGuidelineItem()" class="flex-1 py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition">+ إضافة إرشاد</button>
+              <button type="button" onclick="resetGuidelinesDefaults()" title="استعادة الإرشادات الافتراضية" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">↺</button>
+            </div>
+          </div>
+        </div>
+
         <div data-settings-panel="backup" class="hidden bg-sky-50/70 rounded-2xl p-6 border-2 border-sky-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -2224,6 +2282,12 @@
       renderQuickSolutionChipsUI();
       renderSettingsQuickList();
       renderSettingsVideoList();
+      renderSettingsFaqList();
+      renderSettingsGuidelinesList();
+      const faqVisEl = document.getElementById('s_faq_visible');
+      if (faqVisEl) faqVisEl.checked = currentSettings.faq_visible !== false;
+      const guideVisEl = document.getElementById('s_guidelines_visible');
+      if (guideVisEl) guideVisEl.checked = currentSettings.guidelines_visible !== false;
       renderDashboardQuickLinks();
       renderSettingsDashLinksList();
       applyUserRoleUI();
@@ -2345,6 +2409,10 @@
           email_domain: (document.getElementById('s_email_domain')?.value || 'giza1.moe.edu.eg').trim().replace(/^@/, ''),
           quick_solutions: getActiveQuickSolutions(),
           tutorial_videos: getTutorialVideosList(),
+          faq_visible: document.getElementById('s_faq_visible')?.checked !== false,
+          faq_items: getFaqItemsList(),
+          guidelines_visible: document.getElementById('s_guidelines_visible')?.checked !== false,
+          guidelines_items: getGuidelinesItemsList(),
           dashboard_links: getDashboardLinksList(),
           developer_emails: getDeveloperEmailsList(),
           staff_profiles: getStaffProfilesList(),
@@ -3588,7 +3656,7 @@
       const defaultPortalUrl = location.href.replace(/admin\.html.*$/i, '').replace(/\?.*$/, '');
       const input = document.getElementById('qrPortalUrlInput');
       if (input && !input.value) input.value = defaultPortalUrl;
-      document.getElementById('qrSchoolName').textContent = currentSettings.school_name || 'مدارس فضل الحديثة';
+      document.getElementById('qrSchoolName').textContent = currentSettings.school_name || 'المدرسة';
       document.getElementById('qrEduAdmin').textContent = currentSettings.education_admin || 'إدارة الدعم الفني والتحول الرقمي';
       const rL = document.getElementById('qrRightLogo');
       const lL = document.getElementById('qrLeftLogo');
@@ -4092,8 +4160,8 @@
       const area = document.getElementById('handoverSheetPrintArea');
       if (!area) return;
 
-      const schoolName = currentSettings.school_name || 'مدارس فضل الحديثة';
-      const eduAdmin = currentSettings.education_admin || 'إدارة الهرم التعليمية';
+      const schoolName = currentSettings.school_name || 'المدرسة';
+      const eduAdmin = currentSettings.education_admin || 'الإدارة التعليمية';
       const todayStr = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
       const rLogo = currentSettings.right_logo_url ? `<img src="${currentSettings.right_logo_url}" class="h-14 w-14 object-contain" />` : '';
       const lLogo = currentSettings.left_logo_url ? `<img src="${currentSettings.left_logo_url}" class="h-14 w-14 object-contain" />` : '';
@@ -4158,7 +4226,7 @@
       const stamp = new Date().toISOString().slice(0, 10);
       const bundle = {
         exported_at: new Date().toISOString(),
-        school_name: currentSettings.school_name || 'مدارس فضل الحديثة',
+        school_name: currentSettings.school_name || 'المدرسة',
         total_complaints: allComplaints.length,
         school_settings: currentSettings,
         complaints: allComplaints
@@ -4167,7 +4235,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `fadl_school_backup_${stamp}.json`;
+      a.download = `school_support_backup_${stamp}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast(`تم تنزيل النسخة الاحتياطية الكاملة (${allComplaints.length} شكوى) ✓`);
@@ -4218,7 +4286,7 @@
       ];
       const ws2 = XLSX.utils.json_to_sheet(summary);
       XLSX.utils.book_append_sheet(wb, ws2, 'ملخص الإحصائيات');
-      XLSX.writeFile(wb, `fadl_school_full_archive_${stamp}.xlsx`);
+      XLSX.writeFile(wb, `school_support_full_archive_${stamp}.xlsx`);
       showToast(`تم تنزيل نسخة الإكسل الشاملة (${allComplaints.length} شكوى) ✓`);
     }
 
@@ -4369,8 +4437,8 @@
       allComplaints.forEach(c => { issueMap[c.issue_type] = (issueMap[c.issue_type] || 0) + 1; });
       const topIssues = Object.entries(issueMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
-      const schoolName = currentSettings.school_name || 'مدارس فضل الحديثة';
-      const eduAdmin = currentSettings.education_admin || 'إدارة الهرم التعليمية';
+      const schoolName = currentSettings.school_name || 'المدرسة';
+      const eduAdmin = currentSettings.education_admin || 'الإدارة التعليمية';
       const todayStr = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
       const rLogo = currentSettings.right_logo_url ? `<img src="${currentSettings.right_logo_url}" class="h-14 w-14 object-contain" />` : '';
       const lLogo = currentSettings.left_logo_url ? `<img src="${currentSettings.left_logo_url}" class="h-14 w-14 object-contain" />` : '';
@@ -5530,8 +5598,8 @@
     function printStudentDossierA4() {
       const c = allComplaints.find(x => x.id === selectedComplaintId);
       if (!c) return;
-      const schoolName = currentSettings?.school_name || 'مدارس فضل الحديثة';
-      const eduAdmin = currentSettings?.education_admin || 'إدارة الهرم التعليمية';
+      const schoolName = currentSettings?.school_name || 'المدرسة';
+      const eduAdmin = currentSettings?.education_admin || 'الإدارة التعليمية';
       const meta = parseComplaintMeta(c.issue_description);
       const logHtml = (Array.isArray(c.activity_log) ? c.activity_log : []).map(ev =>
         `<tr><td class="border p-1.5">${new Date(ev.at).toLocaleString('ar-EG')}</td><td class="border p-1.5 font-bold">${ev.actor || ''}</td><td class="border p-1.5">${ev.action || ''} ${ev.note ? '— ' + ev.note : ''}</td></tr>`
@@ -5568,8 +5636,8 @@
     // #18 Official EMIS Escalation Letter (A4) — Single or Bulk
     function printEscalationLetter(list) {
       if (!list || !list.length) return showToast('لا توجد شكاوى محددة لإنشاء الخطاب');
-      const schoolName = currentSettings?.school_name || 'مدارس فضل الحديثة';
-      const eduAdmin = currentSettings?.education_admin || 'إدارة الهرم التعليمية';
+      const schoolName = currentSettings?.school_name || 'المدرسة';
+      const eduAdmin = currentSettings?.education_admin || 'الإدارة التعليمية';
       const today = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
       const rowsHtml = list.map((c, i) => `
         <tr>
@@ -5618,7 +5686,7 @@
     // #24 Walk-in Half-A4 Receipt Slip with QR
     function printWalkInReceiptSlip(c) {
       if (!c) return;
-      const schoolName = currentSettings?.school_name || 'مدارس فضل الحديثة';
+      const schoolName = currentSettings?.school_name || 'المدرسة';
       const slaTxt = currentSettings?.expected_sla_text || 'متوسط الرد خلال 24 ساعة عمل';
       const portalBase = window.location.href.replace(/admin\.html.*$/, 'index.html');
       const trackUrl = `${portalBase}?ticket=${encodeURIComponent(c.ticket_code)}`;
@@ -5947,7 +6015,7 @@
       const el = document.getElementById('wallboardOverlay');
       if (!el || el.classList.contains('hidden')) return;
       const sn = document.getElementById('wbSchoolName');
-      if (sn) sn.textContent = currentSettings?.school_name || 'مدارس فضل الحديثة';
+      if (sn) sn.textContent = currentSettings?.school_name || 'المدرسة';
       const total = allComplaints.length;
       const open = allComplaints.filter(c => c.status === 'مفتوحة').length;
       const prog = allComplaints.filter(c => c.status === 'قيد المتابعة').length;
@@ -6180,6 +6248,191 @@
         closeGlobalCommandSearch();
       }
     });
+
+    // =========================================================================
+    // v24 FAQ & STUDENT GUIDELINES MANAGERS (Content + Show/Hide Toggles)
+    // =========================================================================
+    const DEFAULT_ADMIN_FAQS = [
+      {
+        q: 'ما هي شروط الصورة الشخصية 4×6 للاستمارة الإلكترونية؟',
+        a: 'يجب أن تكون صورة حديثة وواضحة للوجه بالكامل بخلفية بيضاء سادة، ويمكنك قصّها وتوسيطها مباشرة داخل الخطوة 3.'
+      },
+      {
+        q: 'نسيت كلمة مرور البريد المدرسي الموحد (Office 365)، ماذا أفعل؟',
+        a: 'اختر خدمة «البريد المدرسي الموحد» ← «نسيان أو إعادة تعيين كلمة المرور»، وأدخل بريدك البديل الصحيح ورقم الواتساب.'
+      },
+      {
+        q: 'ظهرت رسالة «الحساب غير مستهدف» عند فتح الاستمارة، ما السبب؟',
+        a: 'تظهر عادةً قبل ربط الطالب بكشوف التقدم. قدّم شكوى واختر «الحساب غير مستهدف» لمراجعة قيدك على موقع الوزارة.'
+      },
+      {
+        q: 'طُلب مني استكمال بيانات أو صورة لشكوى سابقة، هل أقدم شكوى جديدة؟',
+        a: 'لا تقدم شكوى جديدة! اذهب إلى «متابعة حالة شكوى سابقة» وأدخل رقمك القومي ثم اضغط «استكمال البيانات أو الصور الناقصة».'
+      }
+    ];
+
+    const DEFAULT_ADMIN_GUIDELINES = [
+      'تأكد من كتابة الرقم القومي (14 رقماً) بالأرقام الإنجليزية دون مسافات.',
+      'عند اختيار الاستمارة الإلكترونية فقط، يُطلب إدخال العنوان وقسم الشرطة ومهنة ولي الأمر وصورة 4×6 بخلفية بيضاء.',
+      'احتفظ برقم المتابعة الذي سيظهر بعد الإرسال للاستعلام عن الحل لاحقاً.',
+      'جميع الصور والمستندات محفوظة بشكل خاص ولا يطلع عليها إلا مسؤول الدعم الفني بالمدرسة.'
+    ];
+
+    function getFaqItemsList() {
+      return (Array.isArray(currentSettings.faq_items) && currentSettings.faq_items.length)
+        ? currentSettings.faq_items
+        : DEFAULT_ADMIN_FAQS.map(x => ({ ...x }));
+    }
+
+    function getGuidelinesItemsList() {
+      return (Array.isArray(currentSettings.guidelines_items) && currentSettings.guidelines_items.length)
+        ? currentSettings.guidelines_items
+        : [...DEFAULT_ADMIN_GUIDELINES];
+    }
+
+    async function persistFaqAndGuidelinesPatch(patch, successMsg) {
+      currentSettings = { ...currentSettings, ...patch };
+      if (sb) {
+        const { error } = await sb.from('school_settings')
+          .update({ ...patch, updated_at: new Date().toISOString() })
+          .eq('id', 1);
+        if (error) {
+          showToast('تعذر الحفظ في Supabase — تأكد من تشغيل كود SQL الخاص بالإصدار v24 أولاً');
+          return false;
+        }
+      } else {
+        localStorage.setItem(DEMO_SETTINGS_KEY, JSON.stringify(currentSettings));
+      }
+      renderSettingsFaqList();
+      renderSettingsGuidelinesList();
+      if (successMsg) showToast(successMsg);
+      return true;
+    }
+
+    function renderSettingsFaqList() {
+      const wrap = document.getElementById('settingsFaqList');
+      if (!wrap) return;
+      const list = getFaqItemsList();
+      wrap.innerHTML = list.map((item, idx) => `
+        <div class="flex items-start justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+          <div class="space-y-1 flex-1 min-w-0">
+            <div class="font-extrabold text-slate-800">${idx + 1}. ${escapeHtml(item.q || '')}</div>
+            <div class="text-slate-600 whitespace-pre-line leading-relaxed">${escapeHtml(item.a || '')}</div>
+          </div>
+          <div class="shrink-0 flex items-center gap-1.5">
+            <button type="button" onclick="editFaqItem(${idx})" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold">تعديل</button>
+            <button type="button" onclick="deleteFaqItem(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleFaqVisibilitySetting(isVisible) {
+      persistFaqAndGuidelinesPatch(
+        { faq_visible: Boolean(isVisible) },
+        isVisible ? 'تم إظهار قسم الأسئلة الشائعة في بوابة الطالب ✓' : 'تم إخفاء قسم الأسئلة الشائعة من بوابة الطالب ✓'
+      );
+    }
+
+    function addFaqItem() {
+      const qEl = document.getElementById('newFaqQ');
+      const aEl = document.getElementById('newFaqA');
+      const q = (qEl?.value || '').trim();
+      const a = (aEl?.value || '').trim();
+      if (!q || !a) return showToast('يرجى كتابة السؤال والإجابة معاً');
+      const next = [...getFaqItemsList(), { q, a }];
+      if (qEl) qEl.value = '';
+      if (aEl) aEl.value = '';
+      persistFaqAndGuidelinesPatch({ faq_items: next }, 'تمت إضافة السؤال الشائع وتحديث بوابة الطالب ✓');
+    }
+
+    function editFaqItem(idx) {
+      const list = getFaqItemsList();
+      const item = list[idx];
+      if (!item) return;
+      const newQ = prompt('تعديل السؤال:', item.q);
+      if (newQ === null || !newQ.trim()) return;
+      const newA = prompt('تعديل الإجابة:', item.a);
+      if (newA === null || !newA.trim()) return;
+      const next = list.map((x, i) => i === idx ? { q: newQ.trim(), a: newA.trim() } : x);
+      persistFaqAndGuidelinesPatch({ faq_items: next }, 'تم تعديل السؤال الشائع بنجاح ✓');
+    }
+
+    function deleteFaqItem(idx) {
+      const list = getFaqItemsList();
+      if (list.length <= 1) return showToast('اترك سؤالاً واحداً على الأقل أو أخفِ القسم من زر الإظهار أعلاه');
+      const next = list.filter((_, i) => i !== idx);
+      persistFaqAndGuidelinesPatch({ faq_items: next }, 'تم حذف السؤال الشائع ✓');
+    }
+
+    function resetFaqDefaults() {
+      if (!confirm('هل تريد استعادة الأسئلة الشائعة الافتراضية؟')) return;
+      persistFaqAndGuidelinesPatch(
+        { faq_items: DEFAULT_ADMIN_FAQS.map(x => ({ ...x })), faq_visible: true },
+        'تمت استعادة الأسئلة الشائعة الافتراضية ✓'
+      );
+      const vis = document.getElementById('s_faq_visible');
+      if (vis) vis.checked = true;
+    }
+
+    function renderSettingsGuidelinesList() {
+      const wrap = document.getElementById('settingsGuidelinesList');
+      if (!wrap) return;
+      const list = getGuidelinesItemsList();
+      wrap.innerHTML = list.map((txt, idx) => `
+        <div class="flex items-start justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+          <div class="text-slate-700 font-bold leading-relaxed flex-1 min-w-0">${idx + 1}. ${escapeHtml(txt || '')}</div>
+          <div class="shrink-0 flex items-center gap-1.5">
+            <button type="button" onclick="editGuidelineItem(${idx})" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold">تعديل</button>
+            <button type="button" onclick="deleteGuidelineItem(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleGuidelinesVisibilitySetting(isVisible) {
+      persistFaqAndGuidelinesPatch(
+        { guidelines_visible: Boolean(isVisible) },
+        isVisible ? 'تم إظهار بطاقة الإرشادات للطلاب ✓' : 'تم إخفاء بطاقة الإرشادات من بوابة الطالب ✓'
+      );
+    }
+
+    function addGuidelineItem() {
+      const el = document.getElementById('newGuidelineText');
+      const txt = (el?.value || '').trim();
+      if (!txt) return showToast('يرجى كتابة نص الإرشاد أولاً');
+      const next = [...getGuidelinesItemsList(), txt];
+      if (el) el.value = '';
+      persistFaqAndGuidelinesPatch({ guidelines_items: next }, 'تمت إضافة الإرشاد وتحديث بوابة الطالب ✓');
+    }
+
+    function editGuidelineItem(idx) {
+      const list = getGuidelinesItemsList();
+      const cur = list[idx];
+      if (cur === undefined) return;
+      const updated = prompt('تعديل نص الإرشاد:', cur);
+      if (updated === null || !updated.trim()) return;
+      const next = list.map((x, i) => i === idx ? updated.trim() : x);
+      persistFaqAndGuidelinesPatch({ guidelines_items: next }, 'تم تعديل الإرشاد بنجاح ✓');
+    }
+
+    function deleteGuidelineItem(idx) {
+      const list = getGuidelinesItemsList();
+      if (list.length <= 1) return showToast('اترك بنداً واحداً على الأقل أو أخفِ البطاقة من زر الإظهار أعلاه');
+      const next = list.filter((_, i) => i !== idx);
+      persistFaqAndGuidelinesPatch({ guidelines_items: next }, 'تم حذف الإرشاد ✓');
+    }
+
+    function resetGuidelinesDefaults() {
+      if (!confirm('هل تريد استعادة الإرشادات الافتراضية؟')) return;
+      persistFaqAndGuidelinesPatch(
+        { guidelines_items: [...DEFAULT_ADMIN_GUIDELINES], guidelines_visible: true },
+        'تمت استعادة الإرشادات الافتراضية ✓'
+      );
+      const vis = document.getElementById('s_guidelines_visible');
+      if (vis) vis.checked = true;
+    }
+
   </script>
 </body>
 </html>

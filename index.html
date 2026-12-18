@@ -206,7 +206,7 @@
           <span class="text-[11px] font-extrabold text-slate-600 px-1.5">مساعدة سريعة:</span>
           <button type="button" id="helpBtnVideos" onclick="toggleStudentHelpPanel('videos')" class="hidden px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-xs font-extrabold transition">🎬 فيديوهات الشرح</button>
           <button type="button" onclick="toggleStudentHelpPanel('troubleshooter')" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold transition">🔍 جرّب الحل السريع</button>
-          <button type="button" onclick="toggleStudentHelpPanel('faq')" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-extrabold transition">❓ الأسئلة الشائعة</button>
+          <button type="button" id="helpBtnFaq" onclick="toggleStudentHelpPanel('faq')" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-extrabold transition">❓ الأسئلة الشائعة</button>
         </div>
 
         <!-- Dynamic Tutorial Videos Section (toggled from Quick Help Bar or Header) -->
@@ -227,7 +227,7 @@
             <h3 class="text-sm font-extrabold text-teal-900 flex items-center gap-1.5">💡 حلول سريعة لأشهر المشكلات قبل تقديم شكوى</h3>
             <button type="button" onclick="toggleStudentHelpPanel('faq')" class="text-xs font-bold text-slate-500 hover:text-slate-800">✕ إغلاق</button>
           </div>
-          <div class="space-y-2 text-xs">
+          <div id="faqItemsContainer" class="space-y-2 text-xs">
             <details class="group bg-white rounded-xl border border-slate-200/90 px-3.5 py-2.5">
               <summary class="font-extrabold text-slate-800 cursor-pointer list-none flex items-center justify-between gap-2">
                 <span>1. ما هي شروط الصورة الشخصية 4×6 للاستمارة الإلكترونية؟</span>
@@ -456,13 +456,13 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="md:col-span-2">
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">العنوان الحالي بالتفصيل <span class="text-rose-500">*</span></label>
-                <input type="text" id="current_address" required placeholder="مثال: 15 شارع الهرم - بجوار ... - الجيزة"
+                <input type="text" id="current_address" required placeholder="مثال: 15 شارع ... - الحي / المنطقة - المحافظة"
                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none" />
               </div>
 
               <div>
                 <label class="block text-sm font-bold text-slate-700 mb-1.5">قسم الشرطة التابع له العنوان <span class="text-rose-500">*</span></label>
-                <input type="text" id="police_station" required placeholder="مثال: قسم شرطة الهرم / الطالبية / العمرانية"
+                <input type="text" id="police_station" required placeholder="مثال: قسم شرطة ... / مركز ..."
                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none" />
               </div>
 
@@ -568,16 +568,17 @@
           <div id="lookupResults" class="mt-4 space-y-3"></div>
         </div>
 
-        <details class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
+        <details id="studentGuidelinesCard" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
           <summary class="cursor-pointer list-none flex items-center justify-between text-sm font-extrabold text-slate-800"><span>📌 إرشادات هامة للطلاب</span><span class="text-xs text-teal-700">اضغط للعرض ▾</span></summary>
           <div class="mt-3">
-          <ul class="space-y-2.5 text-xs text-slate-600 leading-relaxed list-disc pr-4">
-            <li>تأكد من كتابة <strong>الرقم القومي (14 رقماً)</strong> بالأرقام الإنجليزية دون مسافات.</li>
-            <li>عند اختيار <strong>الاستمارة الإلكترونية</strong> فقط، يُطلب إدخال العنوان وقسم الشرطة ومهنة ولي الأمر وصورة <strong>4×6</strong> بخلفية بيضاء.</li>
-            <li>احتفظ بـ <strong>رقم المتابعة</strong> الذي سيظهر بعد الإرسال للاستعلام عن الحل لاحقاً.</li>
-            <li>جميع الصور والمستندات محفوظة بشكل خاص ولا يطلع عليها إلا مسؤول الدعم الفني بالمدرسة.</li>
-          </ul>
-        </div>
+            <ul id="studentGuidelinesList" class="space-y-2.5 text-xs text-slate-600 leading-relaxed list-disc pr-4">
+              <li>تأكد من كتابة الرقم القومي (14 رقماً) بالأرقام الإنجليزية دون مسافات.</li>
+              <li>عند اختيار الاستمارة الإلكترونية فقط، يُطلب إدخال العنوان وقسم الشرطة ومهنة ولي الأمر وصورة 4×6 بخلفية بيضاء.</li>
+              <li>احتفظ برقم المتابعة الذي سيظهر بعد الإرسال للاستعلام عن الحل لاحقاً.</li>
+              <li>جميع الصور والمستندات محفوظة بشكل خاص ولا يطلع عليها إلا مسؤول الدعم الفني بالمدرسة.</li>
+            </ul>
+          </div>
+        </details>
 
         <!-- Quick Unified Email Finder Tool -->
         <div class="bg-white rounded-2xl shadow-sm border border-sky-200/90 p-5 space-y-3">
@@ -907,6 +908,7 @@
       portalSettings = { ...portalSettings, ...settings };
       startDeadlineCountdown(settings.deadline_at);
       renderTutorialVideos(settings.tutorial_videos);
+      renderStudentFaqAndGuidelines(settings);
       const mOver = document.getElementById('maintenanceOverlay');
       if (mOver) {
         const isMaint = Boolean(settings.maintenance_mode);
@@ -2699,6 +2701,69 @@
       _origResetV22();
       goToWizardStep(1, false);
     };
+
+    // =========================================================================
+    // v24 DYNAMIC FAQ & GUIDELINES (Admin-controlled visibility & content)
+    // =========================================================================
+    const DEFAULT_STUDENT_FAQS = [
+      {
+        q: 'ما هي شروط الصورة الشخصية 4×6 للاستمارة الإلكترونية؟',
+        a: 'يجب أن تكون صورة حديثة وواضحة للوجه بالكامل بخلفية بيضاء سادة، ويمكنك قصّها وتوسيطها مباشرة داخل الخطوة 3.'
+      },
+      {
+        q: 'نسيت كلمة مرور البريد المدرسي الموحد (Office 365)، ماذا أفعل؟',
+        a: 'اختر خدمة «البريد المدرسي الموحد» ← «نسيان أو إعادة تعيين كلمة المرور»، وأدخل بريدك البديل الصحيح ورقم الواتساب.'
+      },
+      {
+        q: 'ظهرت رسالة «الحساب غير مستهدف» عند فتح الاستمارة، ما السبب؟',
+        a: 'تظهر عادةً قبل ربط الطالب بكشوف التقدم. قدّم شكوى واختر «الحساب غير مستهدف» لمراجعة قيدك على موقع الوزارة.'
+      },
+      {
+        q: 'طُلب مني استكمال بيانات أو صورة لشكوى سابقة، هل أقدم شكوى جديدة؟',
+        a: 'لا تقدم شكوى جديدة! اذهب إلى «متابعة حالة شكوى سابقة» وأدخل رقمك القومي ثم اضغط «استكمال البيانات أو الصور الناقصة».'
+      }
+    ];
+
+    const DEFAULT_STUDENT_GUIDELINES = [
+      'تأكد من كتابة الرقم القومي (14 رقماً) بالأرقام الإنجليزية دون مسافات.',
+      'عند اختيار الاستمارة الإلكترونية فقط، يُطلب إدخال العنوان وقسم الشرطة ومهنة ولي الأمر وصورة 4×6 بخلفية بيضاء.',
+      'احتفظ برقم المتابعة الذي سيظهر بعد الإرسال للاستعلام عن الحل لاحقاً.',
+      'جميع الصور والمستندات محفوظة بشكل خاص ولا يطلع عليها إلا مسؤول الدعم الفني بالمدرسة.'
+    ];
+
+    function renderStudentFaqAndGuidelines(settings) {
+      const s = settings || {};
+      // 1) FAQ visibility + items
+      const faqVisible = s.faq_visible !== false;
+      const faqBtn = document.getElementById('helpBtnFaq');
+      const faqBox = document.getElementById('faqAccordionBox');
+      const faqWrap = document.getElementById('faqItemsContainer');
+      const faqList = (Array.isArray(s.faq_items) && s.faq_items.length) ? s.faq_items : DEFAULT_STUDENT_FAQS;
+      if (faqBtn) faqBtn.classList.toggle('hidden', !faqVisible);
+      if (faqBox && !faqVisible) faqBox.classList.add('hidden');
+      if (faqWrap && faqVisible) {
+        faqWrap.innerHTML = faqList.map((item, idx) => `
+          <details class="group bg-white rounded-xl border border-slate-200/90 px-3.5 py-2.5">
+            <summary class="font-extrabold text-slate-800 cursor-pointer list-none flex items-center justify-between gap-2">
+              <span>${idx + 1}. ${escapeHtml(item.q || '')}</span>
+              <span class="text-teal-700 group-open:rotate-180 transition-transform">▾</span>
+            </summary>
+            <p class="text-slate-600 mt-2 leading-relaxed border-t border-slate-100 pt-2 whitespace-pre-line">${escapeHtml(item.a || '')}</p>
+          </details>
+        `).join('');
+      }
+
+      // 2) Guidelines visibility + items
+      const guideVisible = s.guidelines_visible !== false;
+      const guideCard = document.getElementById('studentGuidelinesCard');
+      const guideListEl = document.getElementById('studentGuidelinesList');
+      const guideItems = (Array.isArray(s.guidelines_items) && s.guidelines_items.length) ? s.guidelines_items : DEFAULT_STUDENT_GUIDELINES;
+      if (guideCard) guideCard.classList.toggle('hidden', !guideVisible);
+      if (guideListEl && guideVisible) {
+        guideListEl.innerHTML = guideItems.map(txt => `<li>${escapeHtml(txt || '')}</li>`).join('');
+      }
+    }
+
   </script>
 </body>
 </html>
