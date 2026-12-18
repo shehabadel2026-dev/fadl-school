@@ -93,6 +93,11 @@
       }
     }
 
+  
+    /* v28: Automatic Responsive Adaptation & Zero Horizontal Overflow */
+    html, body { max-width: 100vw; overflow-x: hidden; }
+    [data-device-switcher-wrap], .device-mode-switcher-wrap { display: none !important; }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -117,7 +122,7 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-2.5">
-        <div class="flex items-center gap-1 bg-slate-950/35 p-1 rounded-xl border border-white/20" title="تبديل عرض الواجهة">
+        <div data-device-switcher-wrap="1" class="hidden items-center gap-1 bg-slate-950/35 p-1 rounded-xl border border-white/20" title="تبديل عرض الواجهة">
           <button type="button" data-device-mode="desktop" onclick="setDeviceMode('desktop', true)" class="mode-switch-btn px-2.5 py-1 rounded-lg text-xs font-bold text-teal-100 transition">🖥️ كمبيوتر</button>
           <button type="button" data-device-mode="mobile" onclick="setDeviceMode('mobile', true)" class="mode-switch-btn px-2.5 py-1 rounded-lg text-xs font-bold text-teal-100 transition">📱 موبايل</button>
         </div>
@@ -132,7 +137,7 @@
           <button type="button" id="headerVideosBtn" onclick="openTutorialVideoModal(0)" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition">🎬 الشرح بالفيديو</button>
         </div>
         <img id="brandLeftLogo" class="hidden h-14 w-14 rounded-xl bg-white/95 p-1 object-contain shadow-sm shrink-0" alt="الشعار الثانوي" />
-        <span id="appVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100 select-none">v27</span>
+        <span id="appVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100 select-none">v28</span>
       </div>
     </div>
   </header>
@@ -3284,6 +3289,45 @@
         if (ul) ul.innerHTML = cfg.student_code_help.map(t => `<li>${escapeHtml(t)}</li>`).join('');
       }
     }
+
+
+    // =========================================================================
+    // v28 SMART AUTO-RESPONSIVE ENGINE (Strict Mobile Lock + Dynamic Resize)
+    // =========================================================================
+    function isStrictMobileViewport() {
+      const w = Math.min(window.innerWidth || 9999, document.documentElement?.clientWidth || 9999);
+      const uaMobile = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+      const coarseTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      if (w < 900) return true;
+      if (uaMobile && w < 1024) return true;
+      if (coarseTouch && w < 900) return true;
+      return false;
+    }
+
+    function autoAdaptViewportMode() {
+      try { localStorage.removeItem('school_ui_device_mode'); } catch (_) {}
+      const isMob = isStrictMobileViewport();
+      document.body.classList.remove('mode-desktop', 'mode-mobile');
+      document.body.classList.add(isMob ? 'mode-mobile' : 'mode-desktop');
+      if (typeof applyMobileTabVisibility === 'function') applyMobileTabVisibility();
+    }
+
+    // Override setDeviceMode: always refuse desktop mode on mobile & rely on live screen detection
+    window.setDeviceMode = function(mode) {
+      if (isStrictMobileViewport()) {
+        autoAdaptViewportMode();
+        return;
+      }
+      autoAdaptViewportMode();
+    };
+
+    autoAdaptViewportMode();
+    let _v28ResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(_v28ResizeTimer);
+      _v28ResizeTimer = setTimeout(autoAdaptViewportMode, 100);
+    });
+    window.addEventListener('orientationchange', () => setTimeout(autoAdaptViewportMode, 150));
 
   </script>
 </body>
