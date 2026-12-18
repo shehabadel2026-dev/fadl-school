@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest-admin.json" />
   <meta name="theme-color" content="#0f3d75" />
   <title>لوحة تحكم الدعم الفني — متابعة الاستمارة والبريد الموحد</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -147,7 +147,8 @@
           <button type="button" data-device-mode="desktop" onclick="setDeviceMode('desktop', true)" class="mode-switch-btn px-2 py-1 rounded-md text-[11px] font-bold text-slate-300 transition">🖥️ كمبيوتر</button>
           <button type="button" data-device-mode="mobile" onclick="setDeviceMode('mobile', true)" class="mode-switch-btn px-2 py-1 rounded-md text-[11px] font-bold text-slate-300 transition">📱 موبايل</button>
         </div>
-        <button type="button" onclick="logoutAdmin()" class="px-2 py-1 rounded-lg bg-rose-900/70 text-[11px] font-bold text-rose-100">خروج</button>
+        <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-extrabold text-white transition">📲 تثبيت</button>
+                <button type="button" onclick="logoutAdmin()" class="px-2 py-1 rounded-lg bg-rose-900/70 text-[11px] font-bold text-rose-100">خروج</button>
       </div>
     </header>
 
@@ -189,6 +190,7 @@
             <button type="button" id="adminDarkToggleBtn" onclick="toggleAdminDarkMode()" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 transition">🌙 ليلي</button>
             <button type="button" onclick="openWallboardMode()" class="px-2 py-1.5 rounded-lg bg-indigo-900/80 hover:bg-indigo-800 text-[11px] font-bold text-indigo-200 transition">📺 شاشة حية</button>
           </div>
+          <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn mt-1.5 w-full text-center px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت لوحة التحكم كتطبيق</button>
         </div>
         <a href="./index.html" target="_blank" class="block text-center py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-teal-300">فتح رابط بوابة الطالب ↗</a>
         <button type="button" onclick="logoutAdmin()" class="w-full py-2 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-xs font-bold text-rose-200">تسجيل الخروج</button>
@@ -1632,6 +1634,31 @@
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">3. الاستعلام برقم الشكوى أو الرقم القومي</div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- v19.1: Admin PWA Install Guide Modal (for iOS / Desktop browsers without auto prompt) -->
+  <div id="adminPwaHelpModal" class="v19-modal hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-[70] flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-3.5 text-slate-800">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <h3 class="text-base font-extrabold text-teal-800">📲 تثبيت لوحة التحكم كتطبيق على جهازك</h3>
+        <button type="button" onclick="closeAdminPwaHelpModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <div class="text-xs sm:text-sm space-y-2.5 leading-relaxed">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <div class="font-extrabold text-slate-900 mb-1">🖥️ على الكمبيوتر (Chrome أو Edge):</div>
+          <p class="text-slate-600">اضغط على أيقونة التثبيت <strong class="font-mono">⊕</strong> في يمين شريط العنوان بالأعلى (أو من قائمة المتصفح ⋮ ← <strong>تثبيت التطبيق / Install app</strong>).</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <div class="font-extrabold text-slate-900 mb-1">📱 على أندرويد (Chrome):</div>
+          <p class="text-slate-600">اضغط على قائمة المتصفح (⋮) بالأعلى ← اختر <strong>إضافة إلى الشاشة الرئيسية / تثبيت التطبيق</strong>.</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <div class="font-extrabold text-slate-900 mb-1">🍎 على آيفون (Safari):</div>
+          <p class="text-slate-600">اضغط على زر المشاركة (<strong>⎙</strong>) بالأسفل ← اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong> ثم <strong>إضافة</strong>.</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeAdminPwaHelpModal()" class="w-full py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">فهمت، إغلاق</button>
     </div>
   </div>
 
@@ -5060,6 +5087,38 @@
     // #1 PWA Service Worker
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    let _v19AdminDeferredPwa = null;
+    const _isAdminStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    function syncAdminPwaButtons() {
+      document.querySelectorAll('.admin-pwa-install-btn').forEach(btn => {
+        btn.classList.toggle('hidden', _isAdminStandalone);
+      });
+    }
+    syncAdminPwaButtons();
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      _v19AdminDeferredPwa = e;
+      syncAdminPwaButtons();
+    });
+    window.addEventListener('appinstalled', () => {
+      _v19AdminDeferredPwa = null;
+      document.querySelectorAll('.admin-pwa-install-btn').forEach(btn => btn.classList.add('hidden'));
+      showToast('✓ تم تثبيت لوحة التحكم كتطبيق على جهازك بنجاح!');
+    });
+    async function triggerAdminPwaInstall() {
+      if (_v19AdminDeferredPwa) {
+        _v19AdminDeferredPwa.prompt();
+        const choice = await _v19AdminDeferredPwa.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          _v19AdminDeferredPwa = null;
+        }
+        return;
+      }
+      document.getElementById('adminPwaHelpModal')?.classList.remove('hidden');
+    }
+    function closeAdminPwaHelpModal() {
+      document.getElementById('adminPwaHelpModal')?.classList.add('hidden');
     }
 
     // #5 Dark Mode Toggle
