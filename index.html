@@ -150,7 +150,7 @@
           <button type="button" id="headerVideosBtn" onclick="openTutorialVideoModal(0)" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition">🎬 الشرح بالفيديو</button>
         </div>
         <img id="brandLeftLogo" class="hidden h-14 w-14 rounded-xl bg-white/95 p-1 object-contain shadow-sm shrink-0" alt="الشعار الثانوي" />
-        <span id="appVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100 select-none">v34</span>
+        <span id="appVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100 select-none">v36</span>
       </div>
     </div>
   </header>
@@ -729,7 +729,7 @@
       </div>
       <div id="kioskSuccessCountdown" class="hidden mb-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-extrabold py-2 px-3"></div>
       <button type="button" onclick="downloadTicketReceiptPng()" class="w-full mb-2.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm transition">🖼️ حفظ إيصال الشكوى كصورة (PNG)</button>
-      <button type="button" onclick="startSiblingComplaint()" class="w-full mb-2.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow-sm transition">👨‍👧‍👦 تسجيل شكوى لطالب آخر (أخ/أخت)</button>
+      <button id="siblingComplaintBtn" type="button" onclick="startSiblingComplaint()" class="w-full mb-2.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow-sm transition">👨‍👧‍👦 تسجيل شكوى لطالب آخر (أخ/أخت)</button>
       <button type="button" onclick="closeSuccessModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold">حسناً</button>
     </div>
   </div>
@@ -1251,7 +1251,7 @@
 
       // v19: Pre-submission confirmation modal (#6)
       if (!window._v19ConfirmedSubmit) {
-        window._v19LastFamilyContext = { whatsapp, extra_phone, alt_email, section, current_address, police_station, guardian_job };
+        window._v19LastFamilyContext = (typeof isStudentPersonalMobileDevice === 'function' && isStudentPersonalMobileDevice()) ? { whatsapp, extra_phone, alt_email, section, current_address, police_station, guardian_job } : null;
         openConfirmSubmitModal({
           student_name, national_id, student_code, whatsapp, grade, section,
           service_type, issue_type, alt_email,
@@ -1336,6 +1336,9 @@
         if (window.v19ProcessedFiles) window.v19ProcessedFiles = {};
         document.getElementById('studentComplaintForm').reset();
         resetFormState();
+        if (typeof purgeSharedDeviceStudentData === 'function' && !isStudentPersonalMobileDevice()) {
+          purgeSharedDeviceStudentData();
+        }
         if (window.v19IsKiosk) startKioskSuccessCountdown();
       } catch (err) {
         showError(err.message || 'حدث خطأ أثناء حفظ الشكوى، يرجى المحاولة مرة أخرى.');
@@ -1374,6 +1377,9 @@
 
     function closeSuccessModal() {
       document.getElementById('successModal').classList.add('hidden');
+      if (typeof purgeSharedDeviceStudentData === 'function' && !isStudentPersonalMobileDevice()) {
+        purgeSharedDeviceStudentData();
+      }
     }
 
     function statusBadgeHtml(status) {
@@ -1999,7 +2005,97 @@
     ];
     let draftSaveTimer = null;
 
+    // v36: Mobile-only browser data retention policy (never retain student input on desktop/shared computers)
+    function isStudentPersonalMobileDevice() {
+      try {
+        if (window.v19IsKiosk) return false;
+        const ua = navigator.userAgent || '';
+        const uaMobile = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+        const uaDataMobile = Boolean(navigator.userAgentData && navigator.userAgentData.mobile);
+        const coarseTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        const maxTouch = (navigator.maxTouchPoints || 0) > 0;
+        const minDim = Math.min(window.innerWidth || 9999, window.screen?.width || 9999);
+        return Boolean(uaMobile || uaDataMobile || (coarseTouch && maxTouch && minDim <= 768));
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function purgeSharedDeviceStudentData() {
+      if (isStudentPersonalMobileDevice()) return;
+      try {
+        localStorage.removeItem(STUDENT_DRAFT_KEY);
+        localStorage.removeItem('fadl_last_ticket_v18');
+        sessionStorage.removeItem(STUDENT_DRAFT_KEY);
+        sessionStorage.removeItem('fadl_last_ticket_v18');
+      } catch (_) {}
+      window._v19LastFamilyContext = null;
+      const form = document.getElementById('studentComplaintForm');
+      if (form) {
+        form.reset();
+        form.querySelectorAll('input, textarea').forEach(el => {
+          if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
+          else if (el.type !== 'hidden' && el.type !== 'button' && el.type !== 'submit') el.value = '';
+        });
+      }
+      ['lookupInput', 'emailFinderCode', 'emailFinderNid'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const efOut = document.getElementById('emailFinderOutput');
+      if (efOut) efOut.classList.add('hidden');
+      const notice = document.getElementById('draftRestoredNotice');
+      if (notice) notice.classList.add('hidden');
+      if (typeof updateFormProgressBar === 'function') updateFormProgressBar();
+    }
+
+    function applySharedDevicePrivacyPolicy() {
+      const isMobile = isStudentPersonalMobileDevice();
+      const sibBtn = document.getElementById('siblingComplaintBtn');
+      if (sibBtn) sibBtn.classList.toggle('hidden', !isMobile);
+
+      const forms = [document.getElementById('studentComplaintForm'), document.getElementById('supplementForm')].filter(Boolean);
+      const standaloneInputs = ['lookupInput', 'emailFinderCode', 'emailFinderNid']
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+
+      if (!isMobile) {
+        try {
+          localStorage.removeItem(STUDENT_DRAFT_KEY);
+          localStorage.removeItem('fadl_last_ticket_v18');
+        } catch (_) {}
+        forms.forEach(f => {
+          f.setAttribute('autocomplete', 'off');
+          f.querySelectorAll('input, textarea, select').forEach(el => {
+            const t = (el.type || '').toLowerCase();
+            if (el.tagName === 'INPUT' && ['text', 'tel', 'email', 'number', 'search'].includes(t)) {
+              el.setAttribute('autocomplete', 'new-password');
+            } else {
+              el.setAttribute('autocomplete', 'off');
+            }
+            el.setAttribute('autocorrect', 'off');
+            el.setAttribute('autocapitalize', 'off');
+            el.setAttribute('spellcheck', 'false');
+            el.setAttribute('data-lpignore', 'true');
+            el.setAttribute('data-form-type', 'other');
+          });
+        });
+        standaloneInputs.forEach(el => {
+          el.setAttribute('autocomplete', 'new-password');
+          el.setAttribute('autocorrect', 'off');
+          el.setAttribute('spellcheck', 'false');
+          el.setAttribute('data-lpignore', 'true');
+        });
+      } else {
+        forms.forEach(f => f.setAttribute('autocomplete', 'on'));
+      }
+    }
+
     function saveStudentDraft() {
+      if (!isStudentPersonalMobileDevice()) {
+        try { localStorage.removeItem(STUDENT_DRAFT_KEY); } catch (_) {}
+        return;
+      }
       try {
         const data = {
           section: document.getElementById('section')?.value || '',
@@ -2029,6 +2125,12 @@
     }
 
     function restoreStudentDraft() {
+      if (!isStudentPersonalMobileDevice()) {
+        try { localStorage.removeItem(STUDENT_DRAFT_KEY); } catch (_) {}
+        const notice = document.getElementById('draftRestoredNotice');
+        if (notice) notice.classList.add('hidden');
+        return;
+      }
       try {
         const raw = localStorage.getItem(STUDENT_DRAFT_KEY);
         if (!raw) return;
@@ -2055,9 +2157,11 @@
     }
 
     (function initAutoSaveDraft() {
+      applySharedDevicePrivacyPolicy();
       const form = document.getElementById('studentComplaintForm');
       if (!form) return;
       const scheduleSave = () => {
+        if (!isStudentPersonalMobileDevice()) return;
         clearTimeout(draftSaveTimer);
         draftSaveTimer = setTimeout(saveStudentDraft, 300);
       };
@@ -2066,7 +2170,16 @@
       form.addEventListener('click', (e) => {
         if (e.target.closest('.segmented-btn')) scheduleSave();
       });
-      setTimeout(restoreStudentDraft, 150);
+      if (isStudentPersonalMobileDevice()) {
+        setTimeout(restoreStudentDraft, 150);
+      } else {
+        window.addEventListener('pageshow', (ev) => {
+          if (ev.persisted) purgeSharedDeviceStudentData();
+        });
+        window.addEventListener('beforeunload', () => {
+          purgeSharedDeviceStudentData();
+        });
+      }
     })();
 
 
@@ -2169,32 +2282,21 @@
     /* ================= V18 FEATURES: UNIFIED EMAIL FINDER, LAST TICKET BAR, COPY RESOLUTION ================= */
     const LAST_TICKET_KEY = 'fadl_last_ticket_v18';
 
-    function saveLastTicketToDevice(ticket_code, national_id, student_name = '') {
-      try {
-        localStorage.setItem(LAST_TICKET_KEY, JSON.stringify({ ticket_code, national_id, student_name }));
-        renderLastTicketQuickBar();
-      } catch (_) {}
+    // v35: Strict student privacy — never auto-store or auto-display any student's ticket/name on page load.
+    // Data is shown ONLY when the student explicitly enters their Ticket Code or National ID and searches.
+    function saveLastTicketToDevice() {
+      try { localStorage.removeItem(LAST_TICKET_KEY); } catch (_) {}
+      renderLastTicketQuickBar();
     }
 
     function renderLastTicketQuickBar() {
+      try { localStorage.removeItem(LAST_TICKET_KEY); } catch (_) {}
       const bar = document.getElementById('lastTicketQuickBar');
       const lbl = document.getElementById('lastTicketQuickLabel');
       const badge = document.getElementById('lastTicketLiveBadge');
-      if (!bar || !lbl) return;
-      try {
-        const saved = JSON.parse(localStorage.getItem(LAST_TICKET_KEY) || 'null');
-        if (saved && (saved.ticket_code || saved.national_id)) {
-          lbl.textContent = saved.ticket_code + (saved.student_name ? ` — ${saved.student_name}` : '');
-          bar.classList.remove('hidden');
-          if (badge) {
-            badge.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">⏳ جاري التحقق من آخر حالة...</span>';
-            badge.classList.remove('hidden');
-            refreshLastTicketLiveBadge(saved);
-          }
-          return;
-        }
-      } catch (_) {}
-      bar.classList.add('hidden');
+      if (lbl) lbl.textContent = '';
+      if (badge) { badge.innerHTML = ''; badge.classList.add('hidden'); }
+      if (bar) bar.classList.add('hidden');
     }
 
     async function refreshLastTicketLiveBadge(saved) {
