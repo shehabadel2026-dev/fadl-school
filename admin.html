@@ -271,7 +271,7 @@
           <button type="button" onclick="openWallboardMode()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-800 transition">📺 شاشة حية</button>
           <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت التطبيق</button>
           <a href="./index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800 transition">بوابة الطالب ↗</a>
-          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">v33</span>
+          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">v34</span>
         </div>
       </div>
       <!-- Internal Team Notice Banner (Visible to Staff & Admins only, never to Students) -->
@@ -314,45 +314,57 @@
           </div>
         </div>
 
-        <!-- v33: Compact Side-by-Side Strip (KPIs 2x2 + Grade Chart + Service Chart in 1 Row) -->
-        <div id="dashboardTopStrip" class="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-stretch">
-          <!-- Compact 2x2 KPI Cards -->
-          <div class="xl:col-span-4 grid grid-cols-2 gap-2.5">
-            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm flex flex-col justify-between">
-              <div class="text-[11px] font-bold text-slate-500">إجمالي الشكاوى</div>
-              <div id="kpiTotal" class="text-2xl font-extrabold text-slate-800 mt-1">0</div>
-            </div>
-            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm border-r-4 border-r-amber-500 flex flex-col justify-between">
-              <div class="text-[11px] font-bold text-amber-700">شكاوى مفتوحة</div>
-              <div class="flex flex-wrap items-baseline justify-between gap-1 mt-1">
-                <span id="kpiOpen" class="text-2xl font-extrabold text-amber-600">0</span>
-                <button type="button" id="kpiOverdueBtn" onclick="openOverdueComplaints()" class="hidden text-[10px] font-extrabold bg-rose-100 hover:bg-rose-200 text-rose-700 px-2 py-0.5 rounded-full transition">متأخرة +24س: <span id="kpiOverdueCount">0</span></button>
-                <button type="button" id="kpiUrgentBtn" onclick="openUrgentComplaints()" class="hidden text-[10px] font-extrabold bg-red-600 hover:bg-red-700 text-white px-2 py-0.5 rounded-full shadow-sm transition">🔥 عاجل: <span id="kpiUrgentCount">0</span></button>
+        <!-- v34: Ultra-Slim Single-Row Collapsible KPI + Charts Strip (~1/4 height) -->
+        <div id="dashboardTopStripCard" class="bg-white rounded-2xl px-3 py-2 border border-slate-200/80 shadow-sm space-y-2">
+          <div class="flex items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleDashboardTopStrip()">
+            <span class="text-xs font-extrabold text-slate-800">📊 ملخص الإحصاءات والرسوم السريعة</span>
+            <button type="button" id="toggleTopStripBtn" class="px-2.5 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[11px] font-extrabold text-slate-700 transition">▴ إخفاء</button>
+          </div>
+          <div id="dashboardTopStrip" class="grid grid-cols-1 xl:grid-cols-12 gap-2 items-stretch">
+            <!-- All 4 KPI Cards in ONE slim horizontal row -->
+            <div class="xl:col-span-5 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <div class="bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80 flex flex-col justify-center">
+                <div class="text-[10px] font-bold text-slate-500 truncate">إجمالي الشكاوى</div>
+                <div id="kpiTotal" class="text-xl font-extrabold text-slate-800 leading-tight mt-0.5">0</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80 border-r-4 border-r-amber-500 flex flex-col justify-center">
+                <div class="text-[10px] font-bold text-amber-700 truncate">مفتوحة</div>
+                <div class="flex flex-wrap items-center gap-1 mt-0.5">
+                  <span id="kpiOpen" class="text-xl font-extrabold text-amber-600 leading-tight">0</span>
+                  <button type="button" id="kpiOverdueBtn" onclick="openOverdueComplaints()" class="hidden text-[9px] font-extrabold bg-rose-100 hover:bg-rose-200 text-rose-700 px-1.5 py-0.5 rounded-full transition">+24س: <span id="kpiOverdueCount">0</span></button>
+                  <button type="button" id="kpiUrgentBtn" onclick="openUrgentComplaints()" class="hidden text-[9px] font-extrabold bg-red-600 hover:bg-red-700 text-white px-1.5 py-0.5 rounded-full transition">🔥 <span id="kpiUrgentCount">0</span></button>
+                </div>
+              </div>
+              <div class="bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80 border-r-4 border-r-blue-500 flex flex-col justify-center">
+                <div class="text-[10px] font-bold text-blue-700 truncate">قيد المتابعة</div>
+                <div id="kpiProgress" class="text-xl font-extrabold text-blue-600 leading-tight mt-0.5">0</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80 border-r-4 border-r-emerald-500 flex flex-col justify-center">
+                <div class="text-[10px] font-bold text-emerald-700 truncate">تم الحل</div>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span id="kpiResolved" class="text-xl font-extrabold text-emerald-600 leading-tight">0</span>
+                  <span id="kpiRate" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full">0%</span>
+                </div>
               </div>
             </div>
-            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm border-r-4 border-r-blue-500 flex flex-col justify-between">
-              <div class="text-[11px] font-bold text-blue-700">قيد المتابعة</div>
-              <div id="kpiProgress" class="text-2xl font-extrabold text-blue-600 mt-1">0</div>
-            </div>
-            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm border-r-4 border-r-emerald-500 flex flex-col justify-between">
-              <div class="text-[11px] font-bold text-emerald-700">تم الحل</div>
-              <div class="flex items-baseline gap-1.5 mt-1">
-                <span id="kpiResolved" class="text-2xl font-extrabold text-emerald-600">0</span>
-                <span id="kpiRate" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">0%</span>
+
+            <!-- Ultra-Slim Grade & Section Bar Chart -->
+            <div class="xl:col-span-4 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80 flex flex-col justify-center">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-extrabold text-slate-700 truncate">الصف والقسم</span>
+                <span class="flex items-center gap-2 text-[9px] font-bold text-slate-500 shrink-0">
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm inline-block bg-teal-700"></span>عربي</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm inline-block bg-amber-500"></span>لغات</span>
+                </span>
               </div>
+              <div class="h-[58px]"><canvas id="gradeChart"></canvas></div>
             </div>
-          </div>
 
-          <!-- Compact Grade & Section Chart -->
-          <div class="xl:col-span-5 bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm flex flex-col">
-            <h3 class="text-xs font-extrabold text-slate-800 mb-2">الشكاوى حسب الصف الدراسي والقسم (عربي / لغات)</h3>
-            <div class="h-44 flex-1"><canvas id="gradeChart"></canvas></div>
-          </div>
-
-          <!-- Compact Service Distribution Chart -->
-          <div class="xl:col-span-3 bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm flex flex-col">
-            <h3 class="text-xs font-extrabold text-slate-800 mb-2">توزيع الشكاوى حسب الخدمة</h3>
-            <div class="h-44 flex-1"><canvas id="serviceChart"></canvas></div>
+            <!-- Ultra-Slim Service Distribution Donut Chart -->
+            <div class="xl:col-span-3 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80 flex flex-col justify-center">
+              <div class="text-[10px] font-extrabold text-slate-700 mb-1 truncate">توزيع الخدمات</div>
+              <div class="h-[58px]"><canvas id="serviceChart"></canvas></div>
+            </div>
           </div>
         </div>
 
@@ -8451,17 +8463,30 @@
         maintainAspectRatio: false,
         plugins: {
           legend: {
-            position: kind === 'doughnut' ? 'bottom' : 'top',
+            display: kind !== 'bar',
+            position: kind === 'doughnut' ? 'right' : 'top',
             labels: {
               color: txtColor,
-              boxWidth: 14,
-              padding: 10,
-              font: { family: 'Cairo', weight: 'bold', size: 11 }
+              boxWidth: 10,
+              padding: 6,
+              font: { family: 'Cairo', weight: 'bold', size: kind === 'doughnut' ? 10 : 11 }
             }
           }
         }
       };
-      if (kind !== 'doughnut') {
+      if (kind === 'bar') {
+        base.scales = {
+          x: {
+            ticks: { color: txtColor, font: { family: 'Cairo', weight: 'bold', size: 10 } },
+            grid: { display: false }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: txtColor, precision: 0, maxTicksLimit: 3, font: { family: 'Cairo', size: 9 } },
+            grid: { color: gridColor }
+          }
+        };
+      } else if (kind === 'line') {
         base.scales = {
           x: {
             ticks: { color: txtColor, font: { family: 'Cairo', weight: 'bold', size: 11 } },
@@ -8475,6 +8500,28 @@
         };
       }
       return base;
+    }
+
+    function applyDashboardTopStripVisibility(isOpen) {
+      const body = document.getElementById('dashboardTopStrip');
+      const btn = document.getElementById('toggleTopStripBtn');
+      if (!body || !btn) return;
+      body.classList.toggle('hidden', !isOpen);
+      btn.textContent = isOpen ? '▴ إخفاء' : '▾ إظهار';
+      if (isOpen) {
+        setTimeout(() => {
+          try { if (typeof gradeChartInstance !== 'undefined' && gradeChartInstance) gradeChartInstance.resize(); } catch (_) {}
+          try { if (typeof serviceChartInstance !== 'undefined' && serviceChartInstance) serviceChartInstance.resize(); } catch (_) {}
+        }, 60);
+      }
+    }
+
+    function toggleDashboardTopStrip() {
+      const body = document.getElementById('dashboardTopStrip');
+      if (!body) return;
+      const nextOpen = body.classList.contains('hidden');
+      try { localStorage.setItem('admin_top_strip_open_v34', nextOpen ? '1' : '0'); } catch (_) {}
+      applyDashboardTopStripVisibility(nextOpen);
     }
 
     function syncChartsDarkTheme(isDark) {
@@ -8526,6 +8573,8 @@
     (function initV33DashboardPrefs() {
       const saved = localStorage.getItem('admin_daily_trend_open_v33');
       applyDailyTrendVisibility(saved !== '0');
+      const savedTop = localStorage.getItem('admin_top_strip_open_v34');
+      applyDashboardTopStripVisibility(savedTop !== '0');
       syncChartsDarkTheme(document.documentElement.classList.contains('dark-mode'));
     })();
 
