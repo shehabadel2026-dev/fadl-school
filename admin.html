@@ -227,9 +227,13 @@
           <button type="button" onclick="showView('reports')" data-nav="reports" class="nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2.5">
             <span class="text-base opacity-90">🖨️</span><span>التقارير والطباعة وExcel</span>
           </button>
-          <button type="button" onclick="showView('settings')" data-nav="settings" class="dev-only nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2.5">
-            <span class="text-base opacity-90">⚙️</span><span>إعدادات وهوية المدرسة</span>
-          </button>
+                    <a href="settings.html" data-nav="settings" class="dev-only nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition flex items-center justify-between gap-2.5">
+            <span class="flex items-center gap-2.5"><span>⚙️</span><span>مركز الإعدادات</span></span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">منفصل ↗</span>
+          </a>
+          <a href="settings.html#about" data-nav="about" class="nav-btn w-full text-right px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800 hover:text-white transition flex items-center gap-2.5">
+            <span>ℹ️</span><span>حول المنظومة والمبرمج</span>
+          </a>
         </nav>
       </div>
 
@@ -271,7 +275,7 @@
           <button type="button" onclick="openWallboardMode()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-800 transition">📺 شاشة حية</button>
           <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت التطبيق</button>
           <a href="./index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800 transition">بوابة الطالب ↗</a>
-          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">v36</span>
+          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.37-19122026</span>
         </div>
       </div>
       <!-- Internal Team Notice Banner (Visible to Staff & Admins only, never to Students) -->
