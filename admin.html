@@ -279,7 +279,7 @@
           <button type="button" onclick="openWallboardMode()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-800 transition">📺 شاشة حية</button>
           <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت التطبيق</button>
           <a href="./index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800 transition">بوابة الطالب ↗</a>
-          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.38-22122026</span>
+          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.38.2-22122026</span>
         </div>
       </div>
       <!-- Internal Team Notice Banner (Visible to Staff & Admins only, never to Students) -->
@@ -295,7 +295,7 @@
 
 
       <!-- VIEW 1: DASHBOARD -->
-            <!-- V.38-22122026 Live Cloud Storage Monitor Bar (Color-Shifting Progress + Safe Purge Trigger) -->
+            <!-- V.38.2-22122026 Live Cloud Storage Monitor Bar (Color-Shifting Progress + Safe Purge Trigger) -->
       <div id="liveCloudStorageBar" class="mb-4 bg-white rounded-2xl border border-slate-200/90 px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 flex-1 min-w-[240px]">
           <div id="cloudStorageStatusDot" class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center text-lg shrink-0">☁️</div>
@@ -977,7 +977,7 @@
       </section>
 
       <!-- VIEW 5: SCHOOL BRANDING & SETTINGS + ACADEMIC YEAR RESET -->
-            <!-- V.38-22122026: Student Championships & Achievements Management View -->
+            <!-- V.38.2-22122026: Student Championships & Achievements Management View -->
       <section id="view-achievements" class="hidden space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -8763,7 +8763,7 @@
   </div>
 
 
-  <!-- V.38-22122026: Student Achievement Detail & Single-Student ZIP Modal -->
+  <!-- V.38.2-22122026: Student Achievement Detail & Single-Student ZIP Modal -->
   <div id="achDetailModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[92vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -8815,7 +8815,7 @@
     </div>
   </div>
 
-  <!-- V.38-22122026: Safe Cloud Backup & Purge Wizard Modal (75% / Monthly) -->
+  <!-- V.38.2-22122026: Safe Cloud Backup & Purge Wizard Modal (75% / Monthly) -->
   <div id="cloudSafePurgeModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl my-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -8887,7 +8887,7 @@
 
   <script>
     // =========================================================================
-    // V.38-22122026: ACHIEVEMENTS PORTAL ADMIN + LIVE CLOUD STORAGE + SAFE PURGE
+    // V.38.2-22122026: ACHIEVEMENTS PORTAL ADMIN + LIVE CLOUD STORAGE + SAFE PURGE
     // =========================================================================
     (function () {
       let allAchievements = [];
@@ -8920,9 +8920,9 @@
 
       // ================= 1. LIVE CLOUD STORAGE MONITOR =================
       window.refreshLiveCloudStorage = async function (showFeedback = false) {
-        if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+        if (typeof sb === 'undefined' || !sb) return;
         try {
-          const { data, error } = await supabaseClient.rpc('get_cloud_storage_usage');
+          const { data, error } = await sb.rpc('get_cloud_storage_usage');
           if (error || !data) {
             const numEl = document.getElementById('cloudStorageNumbers');
             if (numEl) numEl.textContent = 'قم بتشغيل القسم 23 في SQL لتفعيل العداد الحي';
@@ -8974,8 +8974,8 @@
           if (showFeedback && typeof showToast === 'function') showToast('تم تحديث المساحة السحابية الحية ✓');
 
           // Auto-trigger check: >= threshold (default 75%) OR last 3 days of month without backup
-          const cfgThreshold = Number(window.currentSchoolSettings?.portal_config?.storage_policy?.threshold_pct || 75);
-          const monthlyEnabled = window.currentSchoolSettings?.portal_config?.storage_policy?.monthly_auto !== false;
+          const cfgThreshold = Number((typeof currentSettings !== 'undefined' ? currentSettings : {})?.portal_config?.storage_policy?.threshold_pct || 75);
+          const monthlyEnabled = (typeof currentSettings !== 'undefined' ? currentSettings : {})?.portal_config?.storage_policy?.monthly_auto !== false;
           const now = new Date();
           const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
           const isEndOfMonth = (daysInMonth - now.getDate()) <= 2;
@@ -9025,7 +9025,7 @@
       };
 
       async function fetchStorageBlob(bucket, path) {
-        const { data, error } = await supabaseClient.storage.from(bucket).download(path);
+        const { data, error } = await sb.storage.from(bucket).download(path);
         if (error || !data) return null;
         return data;
       }
@@ -9046,7 +9046,7 @@
           const touchedAchievements = new Set();
 
           // 1. Fetch complaints
-          let cQuery = supabaseClient.from('complaints').select('*');
+          let cQuery = sb.from('complaints').select('*');
           if (scope === 'safe_completed') cQuery = cQuery.eq('status', 'تم الحل');
           const { data: cRows } = await cQuery;
           const complaintsList = cRows || [];
@@ -9070,7 +9070,7 @@
           }
 
           // 2. Fetch achievements
-          let aQuery = supabaseClient.from('student_achievements').select('*');
+          let aQuery = sb.from('student_achievements').select('*');
           if (scope === 'safe_completed') aQuery = aQuery.eq('status', 'معتمد');
           const { data: aRows } = await aQuery;
           const achList = aRows || [];
@@ -9163,17 +9163,17 @@
           // Delete in batches of 50
           for (let i = 0; i < allPaths.length; i += 50) {
             const batch = allPaths.slice(i, i + 50);
-            await supabaseClient.storage.from('student-documents').remove(batch);
+            await sb.storage.from('student-documents').remove(batch);
           }
 
           const archiveDate = new Date().toISOString().slice(0, 10);
           if (window._v38TouchedComplaints && window._v38TouchedComplaints.length) {
-            await supabaseClient.from('complaints')
+            await sb.from('complaints')
               .update({ id_card_url: null, photo_4x6_url: null, error_image_url: null, photos_archived_at: archiveDate })
               .in('id', window._v38TouchedComplaints);
           }
           if (window._v38TouchedAchievements && window._v38TouchedAchievements.length) {
-            await supabaseClient.from('student_achievements')
+            await sb.from('student_achievements')
               .update({ photo_4x6_url: '', certificate_url: '', event_photos: [], photos_archived_at: archiveDate })
               .in('id', window._v38TouchedAchievements);
           }
@@ -9191,9 +9191,9 @@
 
       // ================= 2. ACHIEVEMENTS ADMIN VIEW =================
       window.loadAchievementsAdmin = async function () {
-        if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+        if (typeof sb === 'undefined' || !sb) return;
         try {
-          const { data, error } = await supabaseClient
+          const { data, error } = await sb
             .from('student_achievements')
             .select('*')
             .order('created_at', { ascending: false });
@@ -9322,7 +9322,7 @@
       async function getSignedUrl(path) {
         if (!path) return '';
         if (String(path).startsWith('http')) return path;
-        const { data } = await supabaseClient.storage.from('student-documents').createSignedUrl(path, 3600);
+        const { data } = await sb.storage.from('student-documents').createSignedUrl(path, 3600);
         return data?.signedUrl || '';
       }
 
@@ -9385,7 +9385,7 @@
         const newName = document.getElementById('achDetChampEdit').value.trim();
         if (newName.length < 3) return;
         const newKey = normalizeArabicKey(newName);
-        const { error } = await supabaseClient.from('student_achievements')
+        const { error } = await sb.from('student_achievements')
           .update({ championship_name: newName, championship_key: newKey })
           .eq('id', currentDetailAch.id);
         if (error) { alert(error.message); return; }
@@ -9396,7 +9396,7 @@
 
       window.updateAchStatus = async function (newStatus) {
         if (!currentDetailAch) return;
-        const { error } = await supabaseClient.from('student_achievements')
+        const { error } = await sb.from('student_achievements')
           .update({ status: newStatus })
           .eq('id', currentDetailAch.id);
         if (error) { alert(error.message); return; }
@@ -9410,9 +9410,9 @@
         if (!confirm(`هل أنت متأكد من حذف إنجاز الطالب «${currentDetailAch.student_name}» نهائياً؟`)) return;
         const paths = [currentDetailAch.photo_4x6_url, currentDetailAch.certificate_url, ...(Array.isArray(currentDetailAch.event_photos) ? currentDetailAch.event_photos : [])].filter(Boolean);
         if (paths.length) {
-          try { await supabaseClient.storage.from('student-documents').remove(paths); } catch (_) {}
+          try { await sb.storage.from('student-documents').remove(paths); } catch (_) {}
         }
-        await supabaseClient.from('student_achievements').delete().eq('id', currentDetailAch.id);
+        await sb.from('student_achievements').delete().eq('id', currentDetailAch.id);
         if (typeof showToast === 'function') showToast('تم حذف السجل وصوره ✓');
         closeAchDetailModal();
         await loadAchievementsAdmin();
@@ -9513,8 +9513,8 @@
           (a.rank_title || '').localeCompare(b.rank_title || '', 'ar')
         );
         if (!list.length) { alert('لا توجد بيانات للطباعة.'); return; }
-        const schoolName = window.currentSchoolSettings?.school_name || 'كشف حصر البطولات والإنجازات';
-        const eduAdmin = window.currentSchoolSettings?.education_admin || '';
+        const schoolName = (typeof currentSettings !== 'undefined' ? currentSettings : {})?.school_name || 'كشف حصر البطولات والإنجازات';
+        const eduAdmin = (typeof currentSettings !== 'undefined' ? currentSettings : {})?.education_admin || '';
 
         const rowsHtml = [];
         for (let i = 0; i < list.length; i++) {
@@ -9560,8 +9560,8 @@
       let _v38Booted = false;
       setInterval(() => {
         if (_v38Booted) return;
-        const app = document.getElementById('adminApp');
-        if (app && !app.classList.contains('hidden') && typeof supabaseClient !== 'undefined' && supabaseClient) {
+        const app = document.getElementById('appShell');
+        if (app && !app.classList.contains('hidden') && typeof sb !== 'undefined' && sb) {
           _v38Booted = true;
           refreshLiveCloudStorage(false);
           loadAchievementsAdmin();

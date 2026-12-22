@@ -6,7 +6,7 @@
   <link rel="manifest" href="./manifest-admin.json" />
   <link rel="apple-touch-icon" href="./icon-admin-192.png" />
   <meta name="theme-color" content="#0f3d75" />
-  <title>مركز التحكم والإعدادات الشامل — V.38-22122026</title>
+  <title>مركز التحكم والإعدادات الشامل — V.38.2-22122026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -150,7 +150,7 @@
     [data-device-switcher-wrap], .device-mode-switcher-wrap { display: none !important; }
 
   
-    /* === V.38-22122026 Standalone Control Center (settings.html) === */
+    /* === V.38.2-22122026 Standalone Control Center (settings.html) === */
     body.standalone-settings-mode #adminSidebar,
     body.standalone-settings-mode aside:not(#proSettingsSidebar),
     body.standalone-settings-mode #desktopUtilityBar,
@@ -161,7 +161,7 @@
     body.standalone-settings-mode #view-reports,
     body.standalone-settings-mode #mobileBottomNav,
     body.standalone-settings-mode #v20SettingsSubNav { display: none !important; }
-    body.standalone-settings-mode #adminApp { display: block !important; min-height: 100vh; }
+    body.standalone-settings-mode #appShell { display: block !important; min-height: 100vh; }
     body.standalone-settings-mode main { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
     body.standalone-settings-mode #view-settings {
       display: block !important;
@@ -335,7 +335,7 @@
           <button type="button" onclick="openWallboardMode()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-800 transition">📺 شاشة حية</button>
           <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت التطبيق</button>
           <a href="./index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800 transition">بوابة الطالب ↗</a>
-          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.38-22122026</span>
+          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.38.2-22122026</span>
         </div>
       </div>
       <!-- Internal Team Notice Banner (Visible to Staff & Admins only, never to Students) -->
@@ -1010,7 +1010,7 @@
 
       <!-- VIEW 5: SCHOOL BRANDING & SETTINGS + ACADEMIC YEAR RESET -->
             <section id="view-settings" class="w-full">
-        <!-- V.38-22122026 Standalone Control Center Header -->
+        <!-- V.38.2-22122026 Standalone Control Center Header -->
         <div id="proSettingsTopbar" class="sticky top-0 z-30 mb-5 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-700 to-sky-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">⚙️</div>
@@ -1018,7 +1018,7 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">مركز التحكم والإعدادات الشامل</h1>
                 <span dir="ltr" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-900 text-teal-300 border border-teal-500/40 font-mono text-[11px] font-extrabold">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>V.38-22122026
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>V.38.2-22122026
                 </span>
               </div>
               <p id="proSettingsSchoolLabel" class="text-[11px] text-slate-500 font-semibold truncate">إدارة متكاملة ومفصولة لبوابة الطلاب وبوابة الإدارة والنظام</p>
@@ -1037,7 +1037,7 @@
           </div>
         </div>
 
-        <!-- V.38-22122026 Control Center 2-Column Layout -->
+        <!-- V.38.2-22122026 Control Center 2-Column Layout -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <!-- Portal-Separated Navigation Sidebar -->
           <aside id="proSettingsSidebar" class="lg:col-span-3 lg:sticky lg:top-24 bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-sm space-y-1">
@@ -1096,7 +1096,7 @@
           <!-- Main Settings Workspace -->
           <div id="proSettingsMainCol" class="lg:col-span-9 space-y-5 min-w-0">
             <!-- Hardcoded Developer About Tab (Code-Locked, Not Editable from App) -->
-            <!-- V.38-22122026: Unified Portal Full CMS & Dynamic Cards Manager -->
+            <!-- V.38.2-22122026: Unified Portal Full CMS & Dynamic Cards Manager -->
             <div id="proUnifiedPortalCard" data-pro-section="unified_portal" class="pro-hidden bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-5">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                 <div>
@@ -1157,7 +1157,7 @@
               </div>
             </div>
 
-            <!-- V.38-22122026: Achievements Portal + Cloud Auto-Backup Policy Card -->
+            <!-- V.38.2-22122026: Achievements Portal + Cloud Auto-Backup Policy Card -->
             <div id="proAchievementsPortalCard" data-pro-section="achievements_portal" class="pro-hidden bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-5">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                 <div>
@@ -1220,7 +1220,7 @@
                   </div>
                 </div>
                 <div dir="ltr" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-950/80 border border-teal-400/40 text-teal-300 font-mono text-xs font-extrabold">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>V.38-22122026
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>V.38.2-22122026
                 </div>
               </div>
 
@@ -1266,7 +1266,7 @@
                 </div>
 
                 <div class="rounded-xl bg-teal-50/70 border border-teal-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div class="font-bold text-teal-900">رقم الإصدار الحالي: <span dir="ltr" class="font-mono font-extrabold">V.38-22122026</span></div>
+                  <div class="font-bold text-teal-900">رقم الإصدار الحالي: <span dir="ltr" class="font-mono font-extrabold">V.38.2-22122026</span></div>
                   <div class="font-bold text-slate-600">تاريخ الإصدار: 22 / 12 / 2026</div>
                 </div>
               </div>
@@ -1984,7 +1984,7 @@
                 </div>
         </div>
 
-        <!-- V.38-22122026 Floating Sticky Save Bar -->
+        <!-- V.38.2-22122026 Floating Sticky Save Bar -->
         <div id="proStickySaveBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-xl bg-slate-900 text-white border border-teal-500/50 rounded-2xl px-4 py-3 shadow-2xl flex items-center justify-between gap-3">
           <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-teal-200">
             <span>⚠️</span><span>لديك تعديلات غير محفوظة في الإعدادات</span>
@@ -8966,7 +8966,7 @@
 
   <script>
     // =========================================================================
-    // V.38-22122026 PROFESSIONAL SEPARATED SETTINGS CONTROL CENTER ENGINE
+    // V.38.2-22122026 PROFESSIONAL SEPARATED SETTINGS CONTROL CENTER ENGINE
     // =========================================================================
     (function () {
       let currentProTab = 'branding';
@@ -9138,7 +9138,7 @@
         new MutationObserver(syncBtn).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
         setInterval(() => {
-          const app = document.getElementById('adminApp');
+          const app = document.getElementById('appShell');
           const vs = document.getElementById('view-settings');
           if (app && !app.classList.contains('hidden') && vs && vs.classList.contains('hidden')) {
             vs.classList.remove('hidden');
@@ -9161,7 +9161,7 @@
 
   <script>
     // =========================================================================
-    // V.38-22122026: UNIFIED PORTAL CMS + ACHIEVEMENTS & STORAGE POLICY MANAGER
+    // V.38.2-22122026: UNIFIED PORTAL CMS + ACHIEVEMENTS & STORAGE POLICY MANAGER
     // =========================================================================
     (function () {
       const DEFAULT_UP_CARDS = [
@@ -9261,7 +9261,7 @@
       };
 
       function loadV38PortalConfigToUI() {
-        const pCfg = (window.currentSchoolSettings && window.currentSchoolSettings.portal_config) || {};
+        const pCfg = (typeof currentSettings !== 'undefined' && currentSettings && currentSettings.portal_config) || {};
         const up = pCfg.unified_portal || {};
         const ap = pCfg.achievements_portal || {};
         const sp = pCfg.storage_policy || {};
@@ -9296,9 +9296,9 @@
       }
 
       window.saveV38PortalConfig = async function () {
-        if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+        if (typeof sb === 'undefined' || !sb) return;
         try {
-          const { data: curRow } = await supabaseClient.from('school_settings').select('portal_config').eq('id', 1).maybeSingle();
+          const { data: curRow } = await sb.from('school_settings').select('portal_config').eq('id', 1).maybeSingle();
           const merged = Object.assign({}, (curRow && curRow.portal_config) || {});
           merged.unified_portal = {
             header_title: document.getElementById('up_header_title')?.value.trim() || '',
@@ -9327,9 +9327,9 @@
             monthly_auto: !!document.getElementById('sp_monthly_auto')?.checked
           };
 
-          const { error } = await supabaseClient.from('school_settings').update({ portal_config: merged }).eq('id', 1);
+          const { error } = await sb.from('school_settings').update({ portal_config: merged }).eq('id', 1);
           if (error) throw error;
-          if (window.currentSchoolSettings) window.currentSchoolSettings.portal_config = merged;
+          if (typeof currentSettings !== 'undefined' && currentSettings) currentSettings.portal_config = merged;
           if (typeof showToast === 'function') showToast('✅ تم حفظ إعدادات البوابة الموحدة والبطولات والسحابة بنجاح');
         } catch (err) {
           alert('تعذر حفظ الإعدادات: ' + (err.message || err));
@@ -9338,7 +9338,7 @@
 
       let _v38SettingsLoaded = false;
       setInterval(() => {
-        if (!_v38SettingsLoaded && window.currentSchoolSettings) {
+        if (!_v38SettingsLoaded && typeof currentSettings !== 'undefined' && currentSettings && currentSettings.school_name) {
           _v38SettingsLoaded = true;
           loadV38PortalConfigToUI();
         }
