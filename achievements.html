@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة توثيق البطولات والمسابقات والإنجازات — V.38-22122026</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#b45309" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    * { font-family: 'Cairo', sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; min-height: 100vh; }
+    .portrait-4x6-box {
+      aspect-ratio: 2 / 3;
+      max-width: 190px;
+      width: 100%;
+    }
+    .upload-zone {
+      border: 2px dashed #cbd5e1;
+      background: #f8fafc;
+      transition: all 0.2s;
+    }
+    .upload-zone:hover { border-color: #d97706; background: #fffbeb; }
+    .upload-zone.has-file { border-style: solid; border-color: #10b981; background: #ecfdf5; }
+    .seg-btn {
+      border: 2px solid #cbd5e1; background: #fff; color: #334155;
+      transition: all 0.15s; cursor: pointer;
+    }
+    .seg-btn.active {
+      border-color: #0f766e; background: #0f766e; color: #fff;
+      box-shadow: 0 4px 12px -4px rgba(15, 118, 110, 0.45);
+    }
+    /* Dark Mode */
+    html.dark-mode body { background-color: #0b1120 !important; color: #f1f5f9 !important; }
+    html.dark-mode .bg-white, html.dark-mode .bg-slate-50, html.dark-mode .bg-slate-100 { background-color: #162032 !important; color: #f1f5f9 !important; }
+    html.dark-mode .border-slate-200, html.dark-mode .border-slate-300 { border-color: #334155 !important; }
+    html.dark-mode .text-slate-900, html.dark-mode .text-slate-800, html.dark-mode .text-slate-700 { color: #f1f5f9 !important; }
+    html.dark-mode .text-slate-600, html.dark-mode .text-slate-500 { color: #cbd5e1 !important; }
+    html.dark-mode input, html.dark-mode select, html.dark-mode textarea {
+      background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important;
+    }
+    html.dark-mode input::placeholder, html.dark-mode textarea::placeholder { color: #94a3b8 !important; }
+    html.dark-mode select option { background-color: #0f172a !important; color: #f8fafc !important; }
+    html.dark-mode .upload-zone { background-color: #0f172a !important; border-color: #475569 !important; }
+    html.dark-mode .upload-zone.has-file { background-color: #0d2b20 !important; border-color: #10b981 !important; }
+    html.dark-mode .seg-btn { background-color: #0f172a !important; color: #cbd5e1 !important; border-color: #334155 !important; }
+    html.dark-mode .seg-btn.active { background-color: #0f766e !important; color: #fff !important; border-color: #14b8a6 !important; }
+    html.dark-mode .bg-amber-50 { background-color: #2c210e !important; border-color: #92400e !important; color: #fde68a !important; }
+    html.dark-mode .bg-teal-50 { background-color: #102a2e !important; border-color: #115e59 !important; color: #99f6e4 !important; }
+    html.dark-mode .bg-emerald-50 { background-color: #0d2b20 !important; border-color: #047857 !important; color: #a7f3d0 !important; }
+    html.dark-mode .bg-rose-50 { background-color: #3a1220 !important; border-color: #9f1239 !important; color: #fecdd3 !important; }
+    html.dark-mode .text-amber-900, html.dark-mode .text-amber-800 { color: #fde68a !important; }
+    html.dark-mode .text-teal-900, html.dark-mode .text-teal-800 { color: #5eead4 !important; }
+    html.dark-mode .text-emerald-900, html.dark-mode .text-emerald-800 { color: #6ee7b7 !important; }
+    html.dark-mode .text-rose-800, html.dark-mode .text-rose-700 { color: #fda4af !important; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- Header -->
+  <header class="bg-gradient-to-l from-slate-900 via-amber-900 to-amber-700 text-white shadow-lg">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="aRightLogo" class="hidden h-12 w-12 rounded-xl bg-white/95 p-1 object-contain shadow shrink-0" alt="شعار المدرسة" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="aHeaderTitle" class="text-base sm:text-xl font-black truncate">🏆 بوابة توثيق البطولات والمسابقات والإنجازات</h1>
+            <span dir="ltr" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-amber-100">V.38-22122026</span>
+          </div>
+          <p id="aHeaderSub" class="text-xs text-amber-100/90 font-semibold truncate">تسجيل شهادات وإنجازات الطلاب لحصر المراكز والتكريم</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="portal.html" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-extrabold transition">🏠 البوابة الموحدة</a>
+        <button type="button" id="aDarkBtn" onclick="toggleAchDarkMode()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-extrabold transition">🌙 ليلي</button>
+        <img id="aLeftLogo" class="hidden h-12 w-12 rounded-xl bg-white/95 p-1 object-contain shadow shrink-0" alt="شعار الإدارة" />
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 space-y-5">
+    <!-- Closed Notice -->
+    <div id="achClosedBanner" class="hidden bg-rose-50 border-2 border-rose-200 rounded-2xl p-6 text-center space-y-2">
+      <div class="text-3xl">🔒</div>
+      <h2 class="text-lg font-extrabold text-rose-800">تسجيل البطولات والإنجازات مغلق حالياً</h2>
+      <p id="achClosedMsg" class="text-sm font-bold text-rose-700"></p>
+    </div>
+
+    <!-- Stepper Indicator -->
+    <div id="achStepperWrap" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" id="stepTab1" onclick="goToStep(1)" class="flex items-center gap-2.5 p-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-right transition">
+          <span class="w-8 h-8 rounded-full bg-amber-600 text-white font-black text-sm flex items-center justify-center shrink-0">1</span>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-black text-amber-900">البيانات الأساسية</div>
+            <div class="text-[11px] font-semibold text-amber-800 truncate">بيانات الطالب والمرحلة</div>
+          </div>
+        </button>
+        <button type="button" id="stepTab2" onclick="tryProceedToStep2()" class="flex items-center gap-2.5 p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-right transition opacity-80">
+          <span id="step2Badge" class="w-8 h-8 rounded-full bg-slate-400 text-white font-black text-sm flex items-center justify-center shrink-0">2</span>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-black text-slate-700">بيانات الإنجاز والصور</div>
+            <div class="text-[11px] font-semibold text-slate-500 truncate">البطولة، المركز، و3 صور إلزامية</div>
+          </div>
+        </button>
+      </div>
+      <p id="achInstructionText" class="text-[11px] font-bold text-slate-500 mt-3 text-center">
+        جميع البيانات والصور المطلوبة إلزامية (ما عدا «الجهة المنظمة» اختياري). يُسمح بالتسجيل أكثر من مرة لنفس الطالب عند اختلاف البطولة أو المركز.
+      </p>
+    </div>
+
+    <!-- Error Alert -->
+    <div id="achErrorBox" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-xl px-4 py-3 text-xs sm:text-sm font-extrabold flex items-center gap-2">
+      <span>⚠️</span><span id="achErrorText"></span>
+    </div>
+
+    <!-- Main Form -->
+    <form id="achievementForm" class="space-y-5" novalidate>
+      <!-- STEP 1: Basic Student Information -->
+      <section id="achStep1" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="border-b border-slate-200 pb-3">
+          <h2 class="text-base sm:text-lg font-black text-slate-900">1️⃣ البيانات الأساسية للطالب</h2>
+          <p class="text-xs font-semibold text-slate-500 mt-0.5">أكمل جميع الحقول التالية للانتقال إلى بيانات الإنجاز والصور</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="md:col-span-2">
+            <label for="ach_student_name" class="block text-xs font-extrabold text-slate-700 mb-1.5">الاسم بالكامل (رباعي) <span class="text-rose-600">*</span></label>
+            <input type="text" id="ach_student_name" required placeholder="اكتب اسم الطالب رباعياً كما في شهادة الميلاد"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div>
+            <label for="ach_grade" class="block text-xs font-extrabold text-slate-700 mb-1.5">المرحلة والصف الدراسي <span class="text-rose-600">*</span></label>
+            <select id="ach_grade" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="">-- اختر الصف الدراسي --</option>
+              <optgroup label="رياض الأطفال">
+                <option value="KG1" data-stage="رياض أطفال">رياض الأطفال — KG1</option>
+                <option value="KG2" data-stage="رياض أطفال">رياض الأطفال — KG2</option>
+              </optgroup>
+              <optgroup label="المرحلة الابتدائية">
+                <option value="الأول الابتدائي" data-stage="ابتدائي">الأول الابتدائي</option>
+                <option value="الثاني الابتدائي" data-stage="ابتدائي">الثاني الابتدائي</option>
+                <option value="الثالث الابتدائي" data-stage="ابتدائي">الثالث الابتدائي</option>
+                <option value="الرابع الابتدائي" data-stage="ابتدائي">الرابع الابتدائي</option>
+                <option value="الخامس الابتدائي" data-stage="ابتدائي">الخامس الابتدائي</option>
+                <option value="السادس الابتدائي" data-stage="ابتدائي">السادس الابتدائي</option>
+              </optgroup>
+              <optgroup label="المرحلة الإعدادية">
+                <option value="الأول الإعدادي" data-stage="إعدادي">الأول الإعدادي</option>
+                <option value="الثاني الإعدادي" data-stage="إعدادي">الثاني الإعدادي</option>
+                <option value="الثالث الإعدادي" data-stage="إعدادي">الثالث الإعدادي</option>
+              </optgroup>
+              <optgroup label="المرحلة الثانوية">
+                <option value="الأول الثانوي" data-stage="ثانوي">الأول الثانوي</option>
+                <option value="الثاني الثانوي" data-stage="ثانوي">الثاني الثانوي</option>
+                <option value="الثالث الثانوي" data-stage="ثانوي">الثالث الثانوي</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">القسم <span class="text-rose-600">*</span></label>
+            <input type="hidden" id="ach_section" value="" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-sec="عربي" onclick="selectAchSection('عربي')" class="seg-btn py-2.5 rounded-xl text-sm font-extrabold">عربي</button>
+              <button type="button" data-sec="لغات" onclick="selectAchSection('لغات')" class="seg-btn py-2.5 rounded-xl text-sm font-extrabold">لغات</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="ach_national_id" class="block text-xs font-extrabold text-slate-700 mb-1.5">الرقم القومي (14 رقماً) <span class="text-rose-600">*</span></label>
+            <input type="tel" id="ach_national_id" maxlength="14" dir="ltr" required placeholder="30000000000000"
+              oninput="this.value=toLatinDigits(this.value).replace(/\D/g,'').slice(0,14)"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono font-bold text-right focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div>
+            <label for="ach_whatsapp" class="block text-xs font-extrabold text-slate-700 mb-1.5">رقم الواتساب للتواصل <span class="text-rose-600">*</span></label>
+            <input type="tel" id="ach_whatsapp" maxlength="11" dir="ltr" required placeholder="01xxxxxxxxx"
+              oninput="this.value=toLatinDigits(this.value).replace(/\D/g,'').slice(0,11)"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono font-bold text-right focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button type="button" onclick="tryProceedToStep2()" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-black shadow-md transition">
+            التالي: بيانات الإنجاز والصور ←
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 2: Achievement Details & Mandatory Photos -->
+      <section id="achStep2" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-3 flex-wrap">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900">2️⃣ بيانات الإنجاز والمرفقات الإلزامية</h2>
+            <p id="step2StudentSummary" class="text-xs font-bold text-teal-700 mt-0.5"></p>
+          </div>
+          <button type="button" onclick="goToStep(1)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold border border-slate-200">
+            → تعديل البيانات الأساسية
+          </button>
+        </div>
+
+        <!-- Achievement Fields -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="ach_category" class="block text-xs font-extrabold text-slate-700 mb-1.5">تصنيف البطولة / المسابقة <span class="text-rose-600">*</span></label>
+            <select id="ach_category" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="">-- اختر التصنيف --</option>
+              <option value="رياضي">🏅 رياضي</option>
+              <option value="علمي">🔬 علمي</option>
+              <option value="ثقافي">📚 ثقافي</option>
+              <option value="فني">🎨 فني وموسيقي</option>
+              <option value="ديني">🕌 ديني وحفظ قرآن</option>
+              <option value="تكنولوجي">💻 تكنولوجي وبرمجة وروبوت</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="ach_level" class="block text-xs font-extrabold text-slate-700 mb-1.5">مستوى البطولة <span class="text-rose-600">*</span></label>
+            <select id="ach_level" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="">-- اختر المستوى --</option>
+              <option value="مدرسة">على مستوى المدرسة</option>
+              <option value="إدارة تعليمية">على مستوى الإدارة التعليمية</option>
+              <option value="محافظة">على مستوى المحافظة</option>
+              <option value="جمهورية">على مستوى الجمهورية</option>
+              <option value="دولي">على المستوى الدولي / العربي</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label for="ach_championship" class="block text-xs font-extrabold text-slate-700 mb-1.5">اسم البطولة أو المسابقة <span class="text-rose-600">*</span></label>
+            <input type="text" id="ach_championship" list="canonicalChampList" required
+              placeholder="مثال: بطولة الجمهورية للسباحة / مسابقة المخترع الصغير / بطولة الجيزة للكاراتيه"
+              oninput="onChampionshipInput(this.value)"
+              onblur="applyCanonicalChampionship(true)"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <datalist id="canonicalChampList"></datalist>
+            <div id="champUnifyNotice" class="hidden mt-1.5 px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-extrabold"></div>
+          </div>
+
+          <div>
+            <label for="ach_rank" class="block text-xs font-extrabold text-slate-700 mb-1.5">المركز المحقق <span class="text-rose-600">*</span></label>
+            <select id="ach_rank" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="">-- اختر المركز --</option>
+              <option value="المركز الأول">🥇 المركز الأول</option>
+              <option value="المركز الثاني">🥈 المركز الثاني</option>
+              <option value="المركز الثالث">🥉 المركز الثالث</option>
+              <option value="المركز الرابع">🏅 المركز الرابع</option>
+              <option value="ميدالية ذهبية">🥇 ميدالية ذهبية</option>
+              <option value="ميدالية فضية">🥈 ميدالية فضية</option>
+              <option value="ميدالية برونزية">🥉 ميدالية برونزية</option>
+              <option value="تكريم خاص / تميز">⭐ تكريم خاص / تميز</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="ach_date" class="block text-xs font-extrabold text-slate-700 mb-1.5">تاريخ الحصول على الإنجاز <span class="text-rose-600">*</span></label>
+            <input type="date" id="ach_date" required
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label for="ach_organizer" class="block text-xs font-extrabold text-slate-700 mb-1.5">الجهة المنظمة <span class="text-slate-400 font-semibold">(اختياري)</span></label>
+            <input type="text" id="ach_organizer" placeholder="مثال: الاتحاد المصري للسباحة / وزارة التربية والتعليم / نادي..."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label for="ach_details" class="block text-xs font-extrabold text-slate-700 mb-1.5">تفاصيل أخرى عن الإنجاز <span class="text-rose-600">*</span></label>
+            <textarea id="ach_details" rows="2" required placeholder="اكتب تفاصيل مختصرة مثل: اللعبة/الوزن/المرحلة السنية أو موضوع المسابقة..."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+          </div>
+        </div>
+
+        <!-- 3 Mandatory Photo Uploaders -->
+        <div class="border-t border-slate-200 pt-5 space-y-5">
+          <h3 class="text-sm sm:text-base font-black text-slate-900">📸 المرفقات المطلوبة (جميعها إلزامية)</h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+            <!-- 1. Vertical 4x6 Portrait with Cropper -->
+            <div class="flex flex-col items-center text-center space-y-2">
+              <label class="text-xs font-extrabold text-slate-800">1. الصورة الشخصية (مربع رأسي 4×6) <span class="text-rose-600">*</span></label>
+              <div id="portraitZone" onclick="document.getElementById('ach_photo_4x6').click()"
+                class="upload-zone portrait-4x6-box rounded-2xl p-3 flex flex-col items-center justify-center cursor-pointer relative overflow-hidden">
+                <img id="portraitPreview" class="hidden absolute inset-0 w-full h-full object-cover" alt="صورة 4×6" />
+                <div id="portraitPlaceholder" class="space-y-2 pointer-events-none">
+                  <div class="text-3xl">🪪</div>
+                  <div class="text-xs font-extrabold text-slate-700">اضغط لرفع صورة 4×6</div>
+                  <div class="text-[10px] font-bold text-slate-500">يفتح محرر القص والتعديل تلقائياً</div>
+                </div>
+              </div>
+              <input type="file" id="ach_photo_4x6" accept="image/*" class="hidden" onchange="onPortraitSelected(this)" />
+              <button type="button" id="recropPortraitBtn" onclick="openPortraitCropper()" class="hidden px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-extrabold border border-amber-300">
+                ✂️ تعديل وقص الصورة
+              </button>
+            </div>
+
+            <!-- 2. Certificate Photo -->
+            <div class="space-y-2">
+              <label class="block text-xs font-extrabold text-slate-800">2. صورة شهادة البطولة أو التكريم <span class="text-rose-600">*</span></label>
+              <div id="certZone" onclick="document.getElementById('ach_certificate').click()"
+                class="upload-zone rounded-2xl p-4 min-h-[220px] flex flex-col items-center justify-center text-center cursor-pointer relative overflow-hidden">
+                <img id="certPreview" class="hidden max-h-48 rounded-xl object-contain shadow-sm" alt="صورة الشهادة" />
+                <div id="certPlaceholder" class="space-y-2 pointer-events-none">
+                  <div class="text-3xl">📜</div>
+                  <div class="text-xs font-extrabold text-slate-700">اضغط لرفع صورة الشهادة</div>
+                  <div class="text-[10px] font-bold text-slate-500">صورة واضحة لشهادة التقدير أو البطولة (JPG/PNG)</div>
+                </div>
+              </div>
+              <input type="file" id="ach_certificate" accept="image/*" class="hidden" onchange="onCertSelected(this)" />
+            </div>
+
+            <!-- 3. Event Photos (1 or more) -->
+            <div class="space-y-2">
+              <label class="block text-xs font-extrabold text-slate-800">3. صورة أو أكثر أثناء البطولة <span class="text-rose-600">*</span></label>
+              <div id="eventZone" onclick="document.getElementById('ach_event_photos').click()"
+                class="upload-zone rounded-2xl p-4 min-h-[130px] flex flex-col items-center justify-center text-center cursor-pointer">
+                <div class="text-3xl">📸</div>
+                <div class="text-xs font-extrabold text-slate-700 mt-1">اضغط لإضافة صور أثناء البطولة</div>
+                <div id="eventLimitHint" class="text-[10px] font-bold text-slate-500 mt-0.5">إلزامي صورة واحدة على الأقل (حتى 4 صور)</div>
+              </div>
+              <input type="file" id="ach_event_photos" accept="image/*" multiple class="hidden" onchange="onEventPhotosSelected(this)" />
+              <div id="eventThumbsGrid" class="grid grid-cols-2 gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200">
+          <button type="button" onclick="goToStep(1)" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-extrabold">
+            → السابق
+          </button>
+          <button type="submit" id="achSubmitBtn" class="flex-1 sm:flex-initial px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-md transition">
+            ✅ حفظ وإرسال بيانات الإنجاز
+          </button>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <!-- 4x6 Portrait Cropper Modal -->
+  <div id="cropModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <h3 class="text-sm sm:text-base font-black text-slate-900">✂️ قص وضبط الصورة الشخصية (4×6 رأسي)</h3>
+        <button type="button" onclick="closePortraitCropper()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <div class="flex flex-col items-center gap-3">
+        <canvas id="cropCanvas" width="280" height="420" class="rounded-xl border-2 border-amber-500 shadow-md cursor-move touch-none bg-slate-900"></canvas>
+        <p class="text-[11px] font-bold text-slate-500">اسحب الصورة لتوسيط الوجه واستخدم شريط التكبير</p>
+        <div class="w-full flex items-center gap-3">
+          <span class="text-xs font-extrabold text-slate-700">تكبير:</span>
+          <input type="range" id="cropZoom" min="0.5" max="3" step="0.02" value="1" oninput="renderCropCanvas()" class="flex-1 accent-amber-600" />
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+        <button type="button" onclick="closePortraitCropper()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">إلغاء</button>
+        <button type="button" onclick="confirmPortraitCrop()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">✅ اعتماد القص</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div id="achSuccessModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl mx-auto">🏆</div>
+      <h3 class="text-xl font-black text-slate-900">تم تسجيل الإنجاز بنجاح!</h3>
+      <p class="text-xs sm:text-sm font-bold text-slate-600">تم استلام شهادة وصور الطالب وإدراجها في كشوف الحصر للمراجعة والاعتماد.</p>
+      <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">
+        <div class="text-[11px] font-bold text-amber-800">رقم التوثيق المرجعي</div>
+        <div id="achSuccessCode" dir="ltr" class="font-mono text-lg font-black text-amber-950 mt-0.5 select-all"></div>
+      </div>
+      <div class="space-y-2 pt-1">
+        <button type="button" id="anotherAchBtn" onclick="startAnotherAchievementSameStudent()" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-extrabold shadow-sm transition">
+          🏆 تسجيل بطولة أو إنجاز آخر لنفس الطالب
+        </button>
+        <button type="button" onclick="closeAchSuccessModal()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">
+          حسناً
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ACH_VERSION = 'V.38-22122026';
+    let sbClient = null;
+    let achConfig = { open: true, closed_message: '', max_event_photos: 4 };
+    let canonicalChampionships = []; // [{ championship_key, championship_name, usage_count }]
+
+    // Processed files state
+    let portraitRawImg = null;
+    let portraitCroppedBlob = null;
+    let certBlob = null;
+    let eventPhotoItems = []; // [{ blob, url, name }]
+    let lastMobileStudentBasic = null;
+
+    // Cropper state
+    let cropOffsetX = 0, cropOffsetY = 0, cropDragging = false, cropStartX = 0, cropStartY = 0;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function toLatinDigits(str) {
+      return String(str || '').replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+    }
+
+    // Mobile-only privacy detection (honors v36 policy)
+    function isStudentPersonalMobileDevice() {
+      try {
+        const ua = navigator.userAgent || '';
+        const uaMobile = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+        const uaDataMobile = Boolean(navigator.userAgentData && navigator.userAgentData.mobile);
+        const coarseTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        const maxTouch = (navigator.maxTouchPoints || 0) > 0;
+        const minDim = Math.min(window.innerWidth || 9999, window.screen?.width || 9999);
+        return Boolean(uaMobile || uaDataMobile || (coarseTouch && maxTouch && minDim <= 768));
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function applyAchPrivacyPolicy() {
+      const isMob = isStudentPersonalMobileDevice();
+      const anotherBtn = document.getElementById('anotherAchBtn');
+      if (anotherBtn) anotherBtn.classList.toggle('hidden', !isMob);
+      if (!isMob) {
+        const form = document.getElementById('achievementForm');
+        if (form) {
+          form.setAttribute('autocomplete', 'off');
+          form.querySelectorAll('input, textarea').forEach(el => {
+            if (['text', 'tel', 'search'].includes((el.type || '').toLowerCase())) {
+              el.setAttribute('autocomplete', 'new-password');
+            } else {
+              el.setAttribute('autocomplete', 'off');
+            }
+          });
+        }
+      }
+    }
+
+    function applyDarkModeUI(isDark) {
+      document.documentElement.classList.toggle('dark-mode', !!isDark);
+      const btn = document.getElementById('aDarkBtn');
+      if (btn) btn.textContent = isDark ? '☀️ نهاري' : '🌙 ليلي';
+    }
+    function toggleAchDarkMode() {
+      const next = !document.documentElement.classList.contains('dark-mode');
+      try { localStorage.setItem('fadl_dark_mode', next ? '1' : '0'); } catch (_) {}
+      applyDarkModeUI(next);
+    }
+    applyDarkModeUI(localStorage.getItem('fadl_dark_mode') === '1');
+
+    function showAchError(msg) {
+      document.getElementById('achErrorText').textContent = msg;
+      document.getElementById('achErrorBox').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function hideAchError() {
+      document.getElementById('achErrorBox').classList.add('hidden');
+    }
+
+    // Smart Arabic Championship Normalizer & Auto-Unification
+    function normalizeArabicChampionshipKey(raw) {
+      let s = String(raw || '').trim().toLowerCase();
+      s = s.replace(/[\u064B-\u065F\u0670\u0640]/g, ''); // remove diacritics & tatweel
+      s = s.replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+      s = s.replace(/[^\u0600-\u06FFa-z0-9\s]/g, ' ');
+      // Normalize leading "ال" on each word so "كاراتيه" & "الكاراتيه" unify cleanly
+      const stopWords = new Set(['بطوله', 'مسابقه', 'دوره', 'في', 'ل', 'عن']);
+      const tokens = s.split(/\s+/).filter(Boolean).map(w => {
+        if (w.startsWith('ال') && w.length > 3) w = w.slice(2);
+        else if (w.startsWith('لل') && w.length > 3) w = w.slice(2);
+        return w;
+      }).filter(w => !stopWords.has(w));
+      return (tokens.length ? tokens.join('_') : s.replace(/\s+/g, '_')).slice(0, 80);
+    }
+
+    function findCanonicalMatch(rawName) {
+      const key = normalizeArabicChampionshipKey(rawName);
+      if (!key) return null;
+      return canonicalChampionships.find(c => c.championship_key === key || normalizeArabicChampionshipKey(c.championship_name) === key) || null;
+    }
+
+    function onChampionshipInput(val) {
+      const notice = document.getElementById('champUnifyNotice');
+      const match = findCanonicalMatch(val);
+      if (match && match.championship_name.trim() !== String(val || '').trim()) {
+        notice.textContent = `✨ سيتم توحيد الاسم تلقائياً إلى: «${match.championship_name}» لتجميع كشوف البطولة معاً.`;
+        notice.classList.remove('hidden');
+      } else {
+        notice.classList.add('hidden');
+      }
+    }
+
+    function applyCanonicalChampionship(updateInput) {
+      const inp = document.getElementById('ach_championship');
+      const val = (inp?.value || '').trim();
+      const match = findCanonicalMatch(val);
+      if (match) {
+        if (updateInput && inp) inp.value = match.championship_name;
+        const notice = document.getElementById('champUnifyNotice');
+        if (notice) {
+          notice.textContent = `✅ تم توحيد اسم البطولة تلقائياً: «${match.championship_name}»`;
+          notice.classList.remove('hidden');
+        }
+        return { name: match.championship_name, key: match.championship_key };
+      }
+      return { name: val, key: normalizeArabicChampionshipKey(val) };
+    }
+
+    function selectAchSection(val) {
+      document.getElementById('ach_section').value = val;
+      document.querySelectorAll('[data-sec]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-sec') === val);
+      });
+    }
+
+    function validateStep1() {
+      hideAchError();
+      const name = document.getElementById('ach_student_name').value.trim();
+      const grade = document.getElementById('ach_grade').value;
+      const section = document.getElementById('ach_section').value;
+      const nid = toLatinDigits(document.getElementById('ach_national_id').value).replace(/\D/g, '');
+      const wa = toLatinDigits(document.getElementById('ach_whatsapp').value).replace(/\D/g, '');
+
+      if (name.split(/\s+/).filter(Boolean).length < 3) {
+        showAchError('يرجى كتابة الاسم الكامل للطالب (ثلاثي أو رباعي على الأقل).');
+        return false;
+      }
+      if (!grade) { showAchError('يرجى اختيار الصف الدراسي.'); return false; }
+      if (!section) { showAchError('يرجى اختيار القسم (عربي أو لغات).'); return false; }
+      if (!/^[23]\d{13}$/.test(nid)) { showAchError('الرقم القومي يجب أن يتكون من 14 رقماً صحيحاً (يبدأ بـ 2 أو 3).'); return false; }
+      if (!/^01[0125]\d{8}$/.test(wa)) { showAchError('يرجى إدخال رقم واتساب مصري صحيح (11 رقماً يبدأ بـ 01).'); return false; }
+      return true;
+    }
+
+    function goToStep(stepNum) {
+      hideAchError();
+      const s1 = document.getElementById('achStep1');
+      const s2 = document.getElementById('achStep2');
+      const t1 = document.getElementById('stepTab1');
+      const t2 = document.getElementById('stepTab2');
+      const b2 = document.getElementById('step2Badge');
+
+      if (stepNum === 1) {
+        s1.classList.remove('hidden');
+        s2.classList.add('hidden');
+        t1.className = 'flex items-center gap-2.5 p-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-right transition';
+        t2.className = 'flex items-center gap-2.5 p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-right transition opacity-80';
+        b2.className = 'w-8 h-8 rounded-full bg-slate-400 text-white font-black text-sm flex items-center justify-center shrink-0';
+      } else {
+        s1.classList.add('hidden');
+        s2.classList.remove('hidden');
+        t1.className = 'flex items-center gap-2.5 p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-right transition';
+        t2.className = 'flex items-center gap-2.5 p-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-right transition';
+        b2.className = 'w-8 h-8 rounded-full bg-amber-600 text-white font-black text-sm flex items-center justify-center shrink-0';
+        const nm = document.getElementById('ach_student_name').value.trim();
+        const gr = document.getElementById('ach_grade').value;
+        const sc = document.getElementById('ach_section').value;
+        document.getElementById('step2StudentSummary').textContent = `الطالب: ${nm} — ${gr} (${sc})`;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function tryProceedToStep2() {
+      if (validateStep1()) goToStep(2);
+    }
+
+    // ================= IMAGE COMPRESSION & 4x6 CROPPER =================
+    function compressImageFile(file, maxW = 1400, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('تعذر قراءة الصورة.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('ملف الصورة غير صالح.'));
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            canvas.toBlob(blob => {
+              if (!blob) reject(new Error('تعذر ضغط الصورة.'));
+              else resolve(blob);
+            }, 'image/jpeg', quality);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function onPortraitSelected(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          portraitRawImg = img;
+          cropOffsetX = 0; cropOffsetY = 0;
+          const zoomEl = document.getElementById('cropZoom');
+          const fitScale = Math.max(280 / img.width, 420 / img.height);
+          zoomEl.min = (fitScale * 0.6).toFixed(2);
+          zoomEl.max = (fitScale * 3.0).toFixed(2);
+          zoomEl.value = fitScale.toFixed(2);
+          openPortraitCropper();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      input.value = '';
+    }
+
+    function openPortraitCropper() {
+      if (!portraitRawImg) return;
+      document.getElementById('cropModal').classList.remove('hidden');
+      renderCropCanvas();
+    }
+    function closePortraitCropper() {
+      document.getElementById('cropModal').classList.add('hidden');
+    }
+
+    function renderCropCanvas() {
+      const canvas = document.getElementById('cropCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (!portraitRawImg) return;
+      const scale = parseFloat(document.getElementById('cropZoom').value || '1');
+      const dw = portraitRawImg.width * scale;
+      const dh = portraitRawImg.height * scale;
+      const dx = (canvas.width - dw) / 2 + cropOffsetX;
+      const dy = (canvas.height - dh) / 2 + cropOffsetY;
+      ctx.drawImage(portraitRawImg, dx, dy, dw, dh);
+    }
+
+    (function bindCropDrag() {
+      const canvas = document.getElementById('cropCanvas');
+      if (!canvas) return;
+      const start = (x, y) => { cropDragging = true; cropStartX = x; cropStartY = y; };
+      const move = (x, y) => {
+        if (!cropDragging) return;
+        cropOffsetX += (x - cropStartX);
+        cropOffsetY += (y - cropStartY);
+        cropStartX = x; cropStartY = y;
+        renderCropCanvas();
+      };
+      const end = () => { cropDragging = false; };
+      canvas.addEventListener('mousedown', e => start(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches[0]) start(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener('touchmove', e => {
+        if (cropDragging && e.touches[0]) { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); }
+      }, { passive: false });
+      window.addEventListener('touchend', end);
+    })();
+
+    function confirmPortraitCrop() {
+      const out = document.createElement('canvas');
+      out.width = 480; out.height = 720; // crisp 4x6 ratio
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, out.width, out.height);
+      const scale = parseFloat(document.getElementById('cropZoom').value || '1') * (480 / 280);
+      const dw = portraitRawImg.width * scale;
+      const dh = portraitRawImg.height * scale;
+      const dx = (out.width - dw) / 2 + cropOffsetX * (480 / 280);
+      const dy = (out.height - dh) / 2 + cropOffsetY * (720 / 420);
+      ctx.drawImage(portraitRawImg, dx, dy, dw, dh);
+      out.toBlob(blob => {
+        portraitCroppedBlob = blob;
+        const preview = document.getElementById('portraitPreview');
+        preview.src = URL.createObjectURL(blob);
+        preview.classList.remove('hidden');
+        document.getElementById('portraitPlaceholder').classList.add('hidden');
+        document.getElementById('portraitZone').classList.add('has-file');
+        document.getElementById('recropPortraitBtn').classList.remove('hidden');
+        closePortraitCropper();
+      }, 'image/jpeg', 0.86);
+    }
+
+    async function onCertSelected(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      try {
+        certBlob = await compressImageFile(file, 1500, 0.84);
+        const preview = document.getElementById('certPreview');
+        preview.src = URL.createObjectURL(certBlob);
+        preview.classList.remove('hidden');
+        document.getElementById('certPlaceholder').classList.add('hidden');
+        document.getElementById('certZone').classList.add('has-file');
+      } catch (err) {
+        showAchError(err.message);
+      }
+      input.value = '';
+    }
+
+    async function onEventPhotosSelected(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const maxCount = Math.max(1, Number(achConfig.max_event_photos) || 4);
+      for (const f of files) {
+        if (eventPhotoItems.length >= maxCount) {
+          showAchError(`الحد الأقصى لصور أثناء البطولة هو ${maxCount} صور.`);
+          break;
+        }
+        try {
+          const blob = await compressImageFile(f, 1400, 0.80);
+          eventPhotoItems.push({ blob, url: URL.createObjectURL(blob), name: f.name });
+        } catch (err) {
+          showAchError(err.message);
+        }
+      }
+      renderEventThumbs();
+      input.value = '';
+    }
+
+    function removeEventPhoto(idx) {
+      eventPhotoItems.splice(idx, 1);
+      renderEventThumbs();
+    }
+
+    function renderEventThumbs() {
+      const grid = document.getElementById('eventThumbsGrid');
+      const zone = document.getElementById('eventZone');
+      zone.classList.toggle('has-file', eventPhotoItems.length > 0);
+      grid.innerHTML = eventPhotoItems.map((item, i) => `
+        <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-square">
+          <img src="${item.url}" class="w-full h-full object-cover" alt="صورة البطولة ${i + 1}" />
+          <button type="button" onclick="removeEventPhoto(${i})" class="absolute top-1 left-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-black shadow">✕</button>
+        </div>`).join('');
+    }
+
+    function resetAchievementForm(keepStudentBasic = false) {
+      const saved = keepStudentBasic ? lastMobileStudentBasic : null;
+      document.getElementById('achievementForm').reset();
+      selectAchSection('');
+      portraitRawImg = null;
+      portraitCroppedBlob = null;
+      certBlob = null;
+      eventPhotoItems = [];
+
+      document.getElementById('portraitPreview').classList.add('hidden');
+      document.getElementById('portraitPlaceholder').classList.remove('hidden');
+      document.getElementById('portraitZone').classList.remove('has-file');
+      document.getElementById('recropPortraitBtn').classList.add('hidden');
+
+      document.getElementById('certPreview').classList.add('hidden');
+      document.getElementById('certPlaceholder').classList.remove('hidden');
+      document.getElementById('certZone').classList.remove('has-file');
+      document.getElementById('champUnifyNotice').classList.add('hidden');
+      renderEventThumbs();
+
+      if (saved && isStudentPersonalMobileDevice()) {
+        document.getElementById('ach_student_name').value = saved.student_name || '';
+        document.getElementById('ach_grade').value = saved.grade || '';
+        selectAchSection(saved.section || '');
+        document.getElementById('ach_national_id').value = saved.national_id || '';
+        document.getElementById('ach_whatsapp').value = saved.whatsapp || '';
+        goToStep(2);
+      } else {
+        goToStep(1);
+      }
+    }
+
+    function startAnotherAchievementSameStudent() {
+      document.getElementById('achSuccessModal').classList.add('hidden');
+      resetAchievementForm(true);
+    }
+    function closeAchSuccessModal() {
+      document.getElementById('achSuccessModal').classList.add('hidden');
+      if (!isStudentPersonalMobileDevice()) {
+        lastMobileStudentBasic = null;
+        resetAchievementForm(false);
+      }
+    }
+
+    // ================= SUBMIT HANDLER =================
+    document.getElementById('achievementForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAchError();
+      if (!validateStep1()) { goToStep(1); return; }
+
+      const category = document.getElementById('ach_category').value;
+      const level = document.getElementById('ach_level').value;
+      const unified = applyCanonicalChampionship(true);
+      const championship_name = unified.name;
+      const championship_key = unified.key;
+      const rank_title = document.getElementById('ach_rank').value;
+      const achievement_date = document.getElementById('ach_date').value;
+      const organizer = document.getElementById('ach_organizer').value.trim();
+      const details = document.getElementById('ach_details').value.trim();
+
+      if (!category) return showAchError('يرجى اختيار تصنيف البطولة أو المسابقة.');
+      if (!level) return showAchError('يرجى اختيار مستوى البطولة.');
+      if (championship_name.length < 3) return showAchError('يرجى كتابة اسم البطولة أو المسابقة.');
+      if (!rank_title) return showAchError('يرجى اختيار المركز المحقق.');
+      if (!achievement_date) return showAchError('يرجى تحديد تاريخ الحصول على الإنجاز.');
+      if (details.length < 3) return showAchError('يرجى كتابة تفاصيل الإنجاز (حقل إلزامي).');
+      if (!portraitCroppedBlob) return showAchError('رفع وقص الصورة الشخصية (4×6) إجباري.');
+      if (!certBlob) return showAchError('رفع صورة شهادة البطولة أو التكريم إجباري.');
+      if (!eventPhotoItems.length) return showAchError('رفع صورة واحدة على الأقل أثناء البطولة أو المسابقة إجباري.');
+
+      const btn = document.getElementById('achSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ جارٍ رفع الصور وحفظ بيانات الإنجاز...';
+
+      try {
+        if (!sbClient) throw new Error('لم يتم الاتصال بقاعدة البيانات. تأكد من ملف config.js.');
+
+        const student_name = document.getElementById('ach_student_name').value.trim();
+        const gradeEl = document.getElementById('ach_grade');
+        const grade = gradeEl.value;
+        const stage = gradeEl.selectedOptions[0]?.getAttribute('data-stage') || '';
+        const section = document.getElementById('ach_section').value;
+        const national_id = toLatinDigits(document.getElementById('ach_national_id').value).replace(/\D/g, '');
+        const whatsapp = toLatinDigits(document.getElementById('ach_whatsapp').value).replace(/\D/g, '');
+
+        const year = new Date().getFullYear();
+        const rand = Math.floor(1000 + Math.random() * 9000);
+        const achievement_code = `ACH-${year}-${rand}`;
+
+        // Safe ASCII storage folder path (Arabic tree is generated on ZIP download!)
+        const safeChampFolder = (championship_key.replace(/[^a-z0-9_]/gi, '') || 'champ') + '_' + Math.abs(hashStr(championship_key)).toString(36);
+        const safeStudentFolder = `${national_id}_${achievement_code}`;
+        const baseDir = `achievements/${safeChampFolder}/${safeStudentFolder}`;
+
+        async function uploadBlob(blob, filename) {
+          const path = `${baseDir}/${filename}`;
+          const { error } = await sbClient.storage.from('student-documents').upload(path, blob, {
+            contentType: 'image/jpeg',
+            upsert: false
+          });
+          if (error) throw new Error('فشل رفع الصورة: ' + error.message);
+          return path;
+        }
+
+        const photo_4x6_url = await uploadBlob(portraitCroppedBlob, '01_portrait_4x6.jpg');
+        const certificate_url = await uploadBlob(certBlob, '02_certificate.jpg');
+        const event_photos = [];
+        for (let i = 0; i < eventPhotoItems.length; i++) {
+          const p = await uploadBlob(eventPhotoItems[i].blob, `03_event_${i + 1}.jpg`);
+          event_photos.push(p);
+        }
+
+        const { error: insErr } = await sbClient.from('student_achievements').insert([{
+          achievement_code,
+          student_name,
+          stage,
+          grade,
+          section,
+          national_id,
+          whatsapp,
+          category,
+          level,
+          championship_name,
+          championship_key,
+          rank_title,
+          achievement_date,
+          organizer,
+          details,
+          photo_4x6_url,
+          certificate_url,
+          event_photos,
+          status: 'قيد المراجعة'
+        }]);
+
+        if (insErr) {
+          if ((insErr.code === '23505') || String(insErr.message || '').includes('idx_ach_no_exact_dup')) {
+            throw new Error('هذا الإنجاز مسجّل بالفعل لنفس الطالب وبنفس البطولة والمركز والتاريخ. يمكنك تسجيل بطولة أو مركز مختلف.');
+          }
+          throw new Error(insErr.message || 'تعذر حفظ بيانات الإنجاز.');
+        }
+
+        if (isStudentPersonalMobileDevice()) {
+          lastMobileStudentBasic = { student_name, grade, section, national_id, whatsapp };
+        } else {
+          lastMobileStudentBasic = null;
+        }
+
+        document.getElementById('achSuccessCode').textContent = achievement_code;
+        document.getElementById('achSuccessModal').classList.remove('hidden');
+        resetAchievementForm(false);
+        loadCanonicalChampionships();
+      } catch (err) {
+        showAchError(err.message || 'حدث خطأ أثناء الإرسال.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ حفظ وإرسال بيانات الإنجاز';
+      }
+    });
+
+    function hashStr(s) {
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+      return h;
+    }
+
+    async function loadCanonicalChampionships() {
+      if (!sbClient) return;
+      try {
+        const { data } = await sbClient.rpc('get_canonical_championships');
+        if (Array.isArray(data)) {
+          canonicalChampionships = data;
+          const dl = document.getElementById('canonicalChampList');
+          if (dl) {
+            dl.innerHTML = data.map(c => `<option value="${escapeHtml(c.championship_name)}"></option>`).join('');
+          }
+        }
+      } catch (_) {}
+    }
+
+    (async function initAchievementsPortal() {
+      applyAchPrivacyPolicy();
+      try {
+        if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.supabase) {
+          sbClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+          const { data } = await sbClient.from('school_settings').select('*').eq('id', 1).maybeSingle();
+          if (data) {
+            if (data.school_name) {
+              document.title = `${data.school_name} — بوابة البطولات والإنجازات`;
+              document.getElementById('aHeaderSub').textContent = `${data.school_name} — ${data.education_admin || 'توثيق البطولات والمسابقات'}`;
+            }
+            if (data.right_logo_url) {
+              const r = document.getElementById('aRightLogo'); r.src = data.right_logo_url; r.classList.remove('hidden');
+            }
+            if (data.left_logo_url) {
+              const l = document.getElementById('aLeftLogo'); l.src = data.left_logo_url; l.classList.remove('hidden');
+            }
+            const ap = data.portal_config?.achievements_portal;
+            if (ap && typeof ap === 'object') {
+              achConfig = Object.assign(achConfig, ap);
+              if (ap.title) document.getElementById('aHeaderTitle').textContent = ap.title;
+              if (ap.instruction) document.getElementById('achInstructionText').textContent = ap.instruction;
+              if (ap.max_event_photos) {
+                document.getElementById('eventLimitHint').textContent = `إلزامي صورة واحدة على الأقل (حتى ${ap.max_event_photos} صور)`;
+              }
+              if (ap.open === false) {
+                document.getElementById('achClosedBanner').classList.remove('hidden');
+                document.getElementById('achClosedMsg').textContent = ap.closed_message || 'تم إغلاق استقبال الإنجازات مؤقتاً من قبل الإدارة.';
+                document.getElementById('achievementForm').classList.add('hidden');
+                document.getElementById('achStepperWrap').classList.add('hidden');
+              }
+            }
+          }
+          await loadCanonicalChampionships();
+        }
+      } catch (err) {
+        console.warn('Achievements init warning:', err);
+      }
+    })();
+  </script>
+</body>
+</html>

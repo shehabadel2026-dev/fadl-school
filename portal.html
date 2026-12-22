@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>البوابة الموحدة للخدمات الرقمية للطلاب — V.38-22122026</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    * { font-family: 'Cairo', sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; min-height: 100vh; transition: background 0.2s, color 0.2s; }
+    .service-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .service-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 35px -15px rgba(15, 118, 110, 0.25);
+    }
+    html.dark-mode body { background-color: #0b1120 !important; color: #f1f5f9 !important; }
+    html.dark-mode .bg-white,
+    html.dark-mode .bg-slate-50 { background-color: #162032 !important; color: #f1f5f9 !important; }
+    html.dark-mode .border-slate-200,
+    html.dark-mode .border-slate-200\/90,
+    html.dark-mode .border-slate-100 { border-color: #334155 !important; }
+    html.dark-mode .text-slate-900,
+    html.dark-mode .text-slate-800,
+    html.dark-mode .text-slate-700 { color: #f1f5f9 !important; }
+    html.dark-mode .text-slate-600,
+    html.dark-mode .text-slate-500 { color: #cbd5e1 !important; }
+    html.dark-mode .bg-amber-50 { background-color: #2c210e !important; border-color: #92400e !important; color: #fde68a !important; }
+    html.dark-mode .text-amber-900 { color: #fde68a !important; }
+    html.dark-mode .bg-teal-50 { background-color: #102a2e !important; border-color: #115e59 !important; color: #99f6e4 !important; }
+    html.dark-mode .bg-indigo-50 { background-color: #1e1b4b !important; border-color: #4338ca !important; color: #e0e7ff !important; }
+    html.dark-mode .bg-emerald-50 { background-color: #0d2b20 !important; border-color: #047857 !important; color: #a7f3d0 !important; }
+    html.dark-mode .bg-sky-50 { background-color: #0c2740 !important; border-color: #0369a1 !important; color: #bae6fd !important; }
+    html.dark-mode .bg-rose-50 { background-color: #3a1220 !important; border-color: #9f1239 !important; color: #fecdd3 !important; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- Header -->
+  <header class="bg-gradient-to-l from-slate-900 via-teal-900 to-teal-700 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="pRightLogo" class="hidden h-12 w-12 sm:h-14 sm:w-14 rounded-xl bg-white/95 p-1 object-contain shadow shrink-0" alt="شعار المدرسة" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="pHeaderTitle" class="text-lg sm:text-2xl font-black tracking-tight truncate">البوابة الموحدة للخدمات الرقمية للطلاب</h1>
+            <span id="pVersionBadge" dir="ltr" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100">V.38-22122026</span>
+          </div>
+          <p id="pHeaderSubtitle" class="text-xs sm:text-sm text-teal-100/90 font-semibold mt-0.5 truncate">منصة الخدمات الطلابية الإلكترونية الرسمية</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="pDarkBtn" onclick="togglePortalDarkMode()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-extrabold transition">🌙 ليلي</button>
+        <img id="pLeftLogo" class="hidden h-12 w-12 sm:h-14 sm:w-14 rounded-xl bg-white/95 p-1 object-contain shadow shrink-0" alt="شعار الإدارة" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Optional Announcement Strip -->
+  <div id="pAnnouncementWrap" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5">
+    <div class="max-w-6xl mx-auto flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold text-amber-900 text-center">
+      <span>📢</span>
+      <span id="pAnnouncementText"></span>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-10 space-y-8">
+    <!-- Welcome Hero -->
+    <section id="pWelcomeBanner" class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm text-center space-y-2">
+      <div id="pSchoolBadge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-extrabold">
+        <span>🏫</span><span id="pSchoolNameText">بوابة الخدمات الطلابية</span>
+      </div>
+      <h2 id="pWelcomeTitle" class="text-xl sm:text-3xl font-black text-slate-900 pt-1">أهلاً بك في بوابة الخدمات الرقمية</h2>
+      <p id="pWelcomeSubtitle" class="text-xs sm:text-base text-slate-600 font-semibold max-w-2xl mx-auto">اختر الخدمة المطلوبة من البطاقات التالية للبدء فوراً بكل سهولة وأمان.</p>
+    </section>
+
+    <!-- Dynamic Active Service Cards Grid -->
+    <section id="pCardsSection" class="space-y-4">
+      <div id="pCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      <div id="pCardsEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm font-bold text-slate-500">
+        لا توجد خدمات مفعّلة حالياً.
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer id="pFooter" class="bg-white border-t border-slate-200 py-4 px-4 mt-auto">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-500">
+      <span id="pFooterText">جميع الحقوق محفوظة — منظومة الخدمات الرقمية للطلاب</span>
+      <div class="flex items-center gap-3">
+        <a href="admin.html" class="text-teal-700 hover:underline font-extrabold">دخول المسؤولين 🔐</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const PORTAL_VERSION = 'V.38-22122026';
+    const DEFAULT_UNIFIED_PORTAL = {
+      header_title: 'البوابة الموحدة للخدمات الرقمية للطلاب',
+      header_subtitle: 'منصة الخدمات الطلابية الإلكترونية الرسمية',
+      welcome_title: 'أهلاً بك في بوابة الخدمات الرقمية',
+      welcome_subtitle: 'اختر الخدمة المطلوبة من البطاقات التالية للبدء فوراً بكل سهولة وأمان.',
+      announcement_active: false,
+      announcement_text: '',
+      footer_text: 'جميع الحقوق محفوظة — منظومة الخدمات الرقمية للطلاب',
+      show_logos: true,
+      show_welcome: true,
+      show_dark_toggle: true,
+      show_version: true,
+      show_footer: true,
+      cards: [
+        {
+          id: 'complaints',
+          title: 'بوابة شكاوى الاستمارة الإلكترونية والبريد الموحد',
+          description: 'تسجيل شكاوى الاستمارة الإلكترونية وتفعيل البريد المدرسي الموحد ومتابعة حالة الطلب والردود الرسمية.',
+          icon: '📝',
+          color: 'teal',
+          url: 'index.html',
+          button_text: 'الدخول للخدمة ←',
+          status: 'active'
+        },
+        {
+          id: 'achievements',
+          title: 'بوابة توثيق البطولات والمسابقات والإنجازات',
+          description: 'رفع صور شهادات الطلاب المشاركين في البطولات الرياضية والمسابقات العلمية والثقافية لحصر المراكز والتكريم.',
+          icon: '🏆',
+          color: 'amber',
+          url: 'achievements.html',
+          button_text: 'تسجيل إنجاز جديد ←',
+          status: 'active'
+        }
+      ]
+    };
+
+    const COLOR_STYLES = {
+      teal: {
+        border: 'border-teal-200 hover:border-teal-500',
+        iconBg: 'bg-teal-50 border-teal-200 text-teal-700',
+        btn: 'bg-teal-700 hover:bg-teal-800 text-white',
+        badge: 'bg-teal-50 text-teal-800 border-teal-200'
+      },
+      amber: {
+        border: 'border-amber-200 hover:border-amber-500',
+        iconBg: 'bg-amber-50 border-amber-200 text-amber-700',
+        btn: 'bg-amber-600 hover:bg-amber-700 text-white',
+        badge: 'bg-amber-50 text-amber-800 border-amber-200'
+      },
+      indigo: {
+        border: 'border-indigo-200 hover:border-indigo-500',
+        iconBg: 'bg-indigo-50 border-indigo-200 text-indigo-700',
+        btn: 'bg-indigo-600 hover:bg-indigo-700 text-white',
+        badge: 'bg-indigo-50 text-indigo-800 border-indigo-200'
+      },
+      emerald: {
+        border: 'border-emerald-200 hover:border-emerald-500',
+        iconBg: 'bg-emerald-50 border-emerald-200 text-emerald-700',
+        btn: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+        badge: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+      },
+      sky: {
+        border: 'border-sky-200 hover:border-sky-500',
+        iconBg: 'bg-sky-50 border-sky-200 text-sky-700',
+        btn: 'bg-sky-600 hover:bg-sky-700 text-white',
+        badge: 'bg-sky-50 text-sky-800 border-sky-200'
+      },
+      rose: {
+        border: 'border-rose-200 hover:border-rose-500',
+        iconBg: 'bg-rose-50 border-rose-200 text-rose-700',
+        btn: 'bg-rose-600 hover:bg-rose-700 text-white',
+        badge: 'bg-rose-50 text-rose-800 border-rose-200'
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function applyDarkModeUI(isDark) {
+      document.documentElement.classList.toggle('dark-mode', !!isDark);
+      const btn = document.getElementById('pDarkBtn');
+      if (btn) btn.textContent = isDark ? '☀️ نهاري' : '🌙 ليلي';
+    }
+    function togglePortalDarkMode() {
+      const next = !document.documentElement.classList.contains('dark-mode');
+      try { localStorage.setItem('fadl_dark_mode', next ? '1' : '0'); } catch (_) {}
+      applyDarkModeUI(next);
+    }
+    applyDarkModeUI(localStorage.getItem('fadl_dark_mode') === '1');
+
+    function renderUnifiedPortal(settings) {
+      const pCfg = (settings && settings.portal_config && typeof settings.portal_config === 'object') ? settings.portal_config : {};
+      const up = Object.assign({}, DEFAULT_UNIFIED_PORTAL, pCfg.unified_portal || {});
+      const cards = Array.isArray(up.cards) && up.cards.length ? up.cards : DEFAULT_UNIFIED_PORTAL.cards;
+
+      const schoolName = settings?.school_name || '';
+      const eduAdmin = settings?.education_admin || '';
+      document.title = (schoolName ? schoolName + ' — ' : '') + (up.header_title || DEFAULT_UNIFIED_PORTAL.header_title);
+
+      document.getElementById('pHeaderTitle').textContent = up.header_title || DEFAULT_UNIFIED_PORTAL.header_title;
+      document.getElementById('pHeaderSubtitle').textContent = up.header_subtitle || eduAdmin || DEFAULT_UNIFIED_PORTAL.header_subtitle;
+      document.getElementById('pSchoolNameText').textContent = schoolName || 'بوابة الخدمات الطلابية';
+      document.getElementById('pWelcomeTitle').textContent = up.welcome_title || DEFAULT_UNIFIED_PORTAL.welcome_title;
+      document.getElementById('pWelcomeSubtitle').textContent = up.welcome_subtitle || DEFAULT_UNIFIED_PORTAL.welcome_subtitle;
+      document.getElementById('pFooterText').textContent = up.footer_text || (schoolName ? `جميع الحقوق محفوظة — ${schoolName}` : DEFAULT_UNIFIED_PORTAL.footer_text);
+
+      // Visibility toggles
+      document.getElementById('pWelcomeBanner').classList.toggle('hidden', up.show_welcome === false);
+      document.getElementById('pDarkBtn').classList.toggle('hidden', up.show_dark_toggle === false);
+      document.getElementById('pVersionBadge').classList.toggle('hidden', up.show_version === false);
+      document.getElementById('pFooter').classList.toggle('hidden', up.show_footer === false);
+
+      const annWrap = document.getElementById('pAnnouncementWrap');
+      if (up.announcement_active && (up.announcement_text || '').trim()) {
+        document.getElementById('pAnnouncementText').textContent = up.announcement_text.trim();
+        annWrap.classList.remove('hidden');
+      } else {
+        annWrap.classList.add('hidden');
+      }
+
+      // Logos
+      const rLogo = document.getElementById('pRightLogo');
+      const lLogo = document.getElementById('pLeftLogo');
+      if (up.show_logos !== false && settings?.right_logo_url) {
+        rLogo.src = settings.right_logo_url;
+        rLogo.classList.remove('hidden');
+      } else {
+        rLogo.classList.add('hidden');
+      }
+      if (up.show_logos !== false && settings?.left_logo_url) {
+        lLogo.src = settings.left_logo_url;
+        lLogo.classList.remove('hidden');
+      } else {
+        lLogo.classList.add('hidden');
+      }
+
+      // Render cards (only visible non-hidden cards)
+      const visibleCards = cards.filter(c => c && c.status !== 'hidden');
+      const grid = document.getElementById('pCardsGrid');
+      const empty = document.getElementById('pCardsEmpty');
+      if (!visibleCards.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      grid.className = visibleCards.length >= 3
+        ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5'
+        : 'grid grid-cols-1 md:grid-cols-2 gap-5';
+
+      grid.innerHTML = visibleCards.map(c => {
+        const st = COLOR_STYLES[c.color] || COLOR_STYLES.teal;
+        const isSoon = c.status === 'soon';
+        const href = isSoon ? 'javascript:void(0)' : escapeHtml(c.url || '#');
+        const target = (!isSoon && /^https?:\/\//i.test(c.url || '')) ? ' target="_blank" rel="noopener"' : '';
+        return `
+          <div class="service-card bg-white rounded-3xl border-2 ${st.border} p-6 shadow-sm flex flex-col justify-between gap-5 ${isSoon ? 'opacity-75' : ''}">
+            <div class="space-y-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-14 h-14 rounded-2xl border ${st.iconBg} flex items-center justify-center text-3xl shrink-0 shadow-sm">
+                  ${escapeHtml(c.icon || '✨')}
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${isSoon ? 'bg-slate-100 text-slate-600 border-slate-200' : st.badge}">
+                  ${isSoon ? '⏳ قريباً' : '● متاحة الآن'}
+                </span>
+              </div>
+              <div>
+                <h3 class="text-lg sm:text-xl font-black text-slate-900 leading-snug">${escapeHtml(c.title || '')}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 font-semibold mt-2 leading-relaxed">${escapeHtml(c.description || '')}</p>
+              </div>
+            </div>
+            <div>
+              ${isSoon
+                ? `<button type="button" disabled class="w-full py-3 rounded-2xl bg-slate-200 text-slate-500 text-sm font-extrabold cursor-not-allowed">قريباً — تحت التجهيز</button>`
+                : `<a href="${href}"${target} class="block w-full text-center py-3 rounded-2xl ${st.btn} text-sm font-extrabold shadow-sm transition">${escapeHtml(c.button_text || 'الدخول للخدمة ←')}</a>`
+              }
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    (async function initUnifiedPortal() {
+      renderUnifiedPortal(null);
+      try {
+        if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.supabase) {
+          const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+          const { data } = await sb.from('school_settings').select('*').eq('id', 1).maybeSingle();
+          if (data) renderUnifiedPortal(data);
+        }
+      } catch (err) {
+        console.warn('Unified portal settings fallback:', err);
+      }
+    })();
+  </script>
+</body>
+</html>

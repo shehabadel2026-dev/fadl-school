@@ -6,7 +6,7 @@
   <link rel="manifest" href="./manifest-admin.json" />
   <link rel="apple-touch-icon" href="./icon-admin-192.png" />
   <meta name="theme-color" content="#0f3d75" />
-  <title>مركز التحكم والإعدادات الشامل — V.37-19122026</title>
+  <title>مركز التحكم والإعدادات الشامل — V.38-22122026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -150,7 +150,7 @@
     [data-device-switcher-wrap], .device-mode-switcher-wrap { display: none !important; }
 
   
-    /* === V.37-19122026 Standalone Control Center (settings.html) === */
+    /* === V.38-22122026 Standalone Control Center (settings.html) === */
     body.standalone-settings-mode #adminSidebar,
     body.standalone-settings-mode aside:not(#proSettingsSidebar),
     body.standalone-settings-mode #desktopUtilityBar,
@@ -335,7 +335,7 @@
           <button type="button" onclick="openWallboardMode()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-800 transition">📺 شاشة حية</button>
           <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت التطبيق</button>
           <a href="./index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800 transition">بوابة الطالب ↗</a>
-          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.37-19122026</span>
+          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.38-22122026</span>
         </div>
       </div>
       <!-- Internal Team Notice Banner (Visible to Staff & Admins only, never to Students) -->
@@ -1010,7 +1010,7 @@
 
       <!-- VIEW 5: SCHOOL BRANDING & SETTINGS + ACADEMIC YEAR RESET -->
             <section id="view-settings" class="w-full">
-        <!-- V.37-19122026 Standalone Control Center Header -->
+        <!-- V.38-22122026 Standalone Control Center Header -->
         <div id="proSettingsTopbar" class="sticky top-0 z-30 mb-5 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-700 to-sky-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">⚙️</div>
@@ -1018,7 +1018,7 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">مركز التحكم والإعدادات الشامل</h1>
                 <span dir="ltr" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-900 text-teal-300 border border-teal-500/40 font-mono text-[11px] font-extrabold">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>V.37-19122026
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>V.38-22122026
                 </span>
               </div>
               <p id="proSettingsSchoolLabel" class="text-[11px] text-slate-500 font-semibold truncate">إدارة متكاملة ومفصولة لبوابة الطلاب وبوابة الإدارة والنظام</p>
@@ -1031,18 +1031,27 @@
                 class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
             <button type="button" onclick="toggleAdminDarkMode()" id="proDarkToggleBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold border border-slate-200 transition">🌙 ليلي</button>
+            <a href="portal.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-extrabold border border-amber-200 transition">🌐 البوابة الموحدة ↗</a>
             <a href="index.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-extrabold border border-teal-200 transition">🎓 بوابة الطلاب ↗</a>
             <a href="admin.html" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm transition">🏠 العودة للوحة الإدارة</a>
           </div>
         </div>
 
-        <!-- V.37-19122026 Control Center 2-Column Layout -->
+        <!-- V.38-22122026 Control Center 2-Column Layout -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <!-- Portal-Separated Navigation Sidebar -->
           <aside id="proSettingsSidebar" class="lg:col-span-3 lg:sticky lg:top-24 bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-sm space-y-1">
             <div class="text-[10px] font-extrabold text-slate-400 px-2.5 pt-1 pb-0.5 uppercase">عام والهوية</div>
             <button type="button" data-pro-nav="branding" onclick="switchProSettingsTab('branding')" class="pro-nav-btn active">
               <span>🎨 الهوية والمدرسة</span><span class="pro-nav-pill">مشترك</span>
+            </button>
+
+            <div class="text-[10px] font-extrabold text-amber-700 px-2.5 pt-3 pb-0.5 border-t border-slate-100 mt-2">🌐 البوابة الموحدة والبطولات</div>
+            <button type="button" data-pro-nav="unified_portal" onclick="switchProSettingsTab('unified_portal')" class="pro-nav-btn">
+              <span>🌐 البوابة الموحدة (الكروت)</span><span class="pro-nav-pill">موحدة</span>
+            </button>
+            <button type="button" data-pro-nav="achievements_portal" onclick="switchProSettingsTab('achievements_portal')" class="pro-nav-btn">
+              <span>🏆 بوابة البطولات والسحابة</span><span class="pro-nav-pill">بطولات</span>
             </button>
 
             <div class="text-[10px] font-extrabold text-teal-700 px-2.5 pt-3 pb-0.5 border-t border-slate-100 mt-2">🎓 بوابة الطلاب (index.html)</div>
@@ -1087,6 +1096,119 @@
           <!-- Main Settings Workspace -->
           <div id="proSettingsMainCol" class="lg:col-span-9 space-y-5 min-w-0">
             <!-- Hardcoded Developer About Tab (Code-Locked, Not Editable from App) -->
+            <!-- V.38-22122026: Unified Portal Full CMS & Dynamic Cards Manager -->
+            <div id="proUnifiedPortalCard" data-pro-section="unified_portal" class="pro-hidden bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                <div>
+                  <h2 class="text-lg font-black text-slate-900">🌐 التحكم الشامل في البوابة الموحدة (portal.html)</h2>
+                  <p class="text-xs font-semibold text-slate-500 mt-0.5">تعديل كل حرف وعنصر في البوابة، وإضافة/تعديل/حذف/إخفاء/ترتيب كروت الخدمات بحرية كاملة</p>
+                </div>
+                <a href="portal.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold">معاينة البوابة الموحدة ↗</a>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+                <div>
+                  <label class="block font-extrabold text-slate-700 mb-1">العنوان الرئيسي في الهيدر</label>
+                  <input type="text" id="up_header_title" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-extrabold text-slate-700 mb-1">الوصف الفرعي أسفل العنوان</label>
+                  <input type="text" id="up_header_subtitle" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-extrabold text-slate-700 mb-1">عنوان رسالة الترحيب</label>
+                  <input type="text" id="up_welcome_title" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-extrabold text-slate-700 mb-1">النص الترحيبي أسفل العنوان</label>
+                  <input type="text" id="up_welcome_subtitle" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block font-extrabold text-slate-700 mb-1">نص الشريط الإعلاني أعلى البوابة الموحدة</label>
+                  <input type="text" id="up_announcement_text" placeholder="اتركه فارغاً أو فعّل المفتاح أدناه لعرض إعلان هام..." class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block font-extrabold text-slate-700 mb-1">نص التذييل (Footer)</label>
+                  <input type="text" id="up_footer_text" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+              </div>
+
+              <!-- Visibility Toggles -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs font-extrabold">
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="up_announcement_active" /><span>إظهار الشريط الإعلاني</span></label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="up_show_logos" checked /><span>إظهار الشعارات</span></label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="up_show_welcome" checked /><span>إظهار بانر الترحيب</span></label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="up_show_dark_toggle" checked /><span>زر الوضع الليلي</span></label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="up_show_version" checked /><span>شارة رقم الإصدار</span></label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="up_show_footer" checked /><span>إظهار التذييل</span></label>
+              </div>
+
+              <!-- Dynamic Cards Manager -->
+              <div class="space-y-3 border-t border-slate-200 pt-4">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <h3 class="text-sm font-black text-slate-900">🃏 كروت الخدمات في البوابة الموحدة</h3>
+                  <button type="button" onclick="addUnifiedPortalCard()" class="px-3.5 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">➕ إضافة كارت خدمة جديد</button>
+                </div>
+                <div id="upCardsEditorList" class="space-y-3"></div>
+              </div>
+
+              <div class="pt-2 flex justify-end">
+                <button type="button" onclick="saveV38PortalConfig()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-sm transition">💾 حفظ إعدادات البوابة الموحدة</button>
+              </div>
+            </div>
+
+            <!-- V.38-22122026: Achievements Portal + Cloud Auto-Backup Policy Card -->
+            <div id="proAchievementsPortalCard" data-pro-section="achievements_portal" class="pro-hidden bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                <div>
+                  <h2 class="text-lg font-black text-slate-900">🏆 إعدادات بوابة البطولات وسياسة الأرشفة السحابية</h2>
+                  <p class="text-xs font-semibold text-slate-500 mt-0.5">التحكم في استقبال إنجازات الطلاب وحد الصور وسياسة التنبيه التلقائي للنسخ الاحتياطي (75% / آخر الشهر)</p>
+                </div>
+                <a href="achievements.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold">معاينة بوابة البطولات ↗</a>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <label class="md:col-span-2 flex items-center gap-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 font-extrabold text-emerald-950 cursor-pointer">
+                  <input type="checkbox" id="ap_open" checked />
+                  <span>فتح استقبال تسجيل البطولات والمسابقات للطلاب</span>
+                </label>
+                <div>
+                  <label class="block font-extrabold text-slate-700 mb-1">عنوان بوابة البطولات</label>
+                  <input type="text" id="ap_title" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+                <div>
+                  <label class="block font-extrabold text-slate-700 mb-1">الحد الأقصى لصور «أثناء البطولة» لكل طالب</label>
+                  <input type="number" id="ap_max_photos" min="1" max="6" value="4" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block font-extrabold text-slate-700 mb-1">نص الإرشادات أسفل الخطوات</label>
+                  <input type="text" id="ap_instruction" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block font-extrabold text-slate-700 mb-1">رسالة الإغلاق المؤقت (عند غلق التسجيل)</label>
+                  <input type="text" id="ap_closed_message" placeholder="تم إغلاق استقبال الإنجازات مؤقتاً..." class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                </div>
+              </div>
+
+              <div class="border-t border-slate-200 pt-4 space-y-3">
+                <h3 class="text-sm font-black text-slate-900">☁️ سياسة النسخ الاحتياطي وتفريغ السحابة الآمن</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                  <div>
+                    <label class="block font-extrabold text-slate-700 mb-1">نسبة الامتلاء لفتح معالج الأرشفة تلقائياً (%)</label>
+                    <input type="number" id="sp_threshold_pct" min="30" max="95" value="75" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+                  </div>
+                  <label class="flex items-center gap-3 p-3 rounded-xl bg-amber-50 border border-amber-200 font-extrabold text-amber-950 cursor-pointer">
+                    <input type="checkbox" id="sp_monthly_auto" checked />
+                    <span>تفعيل التذكير التلقائي للنسخ الاحتياطي آخر كل شهر</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="pt-2 flex justify-end">
+                <button type="button" onclick="saveV38PortalConfig()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-sm transition">💾 حفظ إعدادات البطولات والسحابة</button>
+              </div>
+            </div>
+
             <div id="proAboutCard" data-pro-section="about" class="pro-hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
               <div class="bg-gradient-to-l from-slate-900 via-teal-950 to-teal-800 text-white p-6 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-4">
@@ -1098,7 +1220,7 @@
                   </div>
                 </div>
                 <div dir="ltr" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-950/80 border border-teal-400/40 text-teal-300 font-mono text-xs font-extrabold">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>V.37-19122026
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>V.38-22122026
                 </div>
               </div>
 
@@ -1144,8 +1266,8 @@
                 </div>
 
                 <div class="rounded-xl bg-teal-50/70 border border-teal-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div class="font-bold text-teal-900">رقم الإصدار الحالي: <span dir="ltr" class="font-mono font-extrabold">V.37-19122026</span></div>
-                  <div class="font-bold text-slate-600">تاريخ الإصدار: 19 / 12 / 2026</div>
+                  <div class="font-bold text-teal-900">رقم الإصدار الحالي: <span dir="ltr" class="font-mono font-extrabold">V.38-22122026</span></div>
+                  <div class="font-bold text-slate-600">تاريخ الإصدار: 22 / 12 / 2026</div>
                 </div>
               </div>
             </div>
@@ -1862,7 +1984,7 @@
                 </div>
         </div>
 
-        <!-- V.37-19122026 Floating Sticky Save Bar -->
+        <!-- V.38-22122026 Floating Sticky Save Bar -->
         <div id="proStickySaveBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-xl bg-slate-900 text-white border border-teal-500/50 rounded-2xl px-4 py-3 shadow-2xl flex items-center justify-between gap-3">
           <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-teal-200">
             <span>⚠️</span><span>لديك تعديلات غير محفوظة في الإعدادات</span>
@@ -8844,7 +8966,7 @@
 
   <script>
     // =========================================================================
-    // V.37-19122026 PROFESSIONAL SEPARATED SETTINGS CONTROL CENTER ENGINE
+    // V.38-22122026 PROFESSIONAL SEPARATED SETTINGS CONTROL CENTER ENGINE
     // =========================================================================
     (function () {
       let currentProTab = 'branding';
@@ -9005,7 +9127,7 @@
         mapExistingSettingsToPortalTabs();
         initStickySaveWatch();
         const hash = (window.location.hash || '').replace('#', '').trim();
-        const validTabs = ['branding', 'student_ops', 'student_visibility', 'student_email_ocr', 'student_content', 'admin_team', 'admin_routing', 'admin_tools', 'system_health', 'system_backup', 'about'];
+        const validTabs = ['branding', 'unified_portal', 'achievements_portal', 'student_ops', 'student_visibility', 'student_email_ocr', 'student_content', 'admin_team', 'admin_routing', 'admin_tools', 'system_health', 'system_backup', 'about'];
         switchProSettingsTab(validTabs.includes(hash) ? hash : 'branding');
 
         const darkBtn = document.getElementById('proDarkToggleBtn');
@@ -9034,6 +9156,194 @@
       } else {
         bootProControlCenter();
       }
+    })();
+  </script>
+
+  <script>
+    // =========================================================================
+    // V.38-22122026: UNIFIED PORTAL CMS + ACHIEVEMENTS & STORAGE POLICY MANAGER
+    // =========================================================================
+    (function () {
+      const DEFAULT_UP_CARDS = [
+        {
+          id: 'complaints',
+          title: 'بوابة شكاوى الاستمارة الإلكترونية والبريد الموحد',
+          description: 'تسجيل شكاوى الاستمارة الإلكترونية وتفعيل البريد المدرسي الموحد ومتابعة حالة الطلب والردود الرسمية.',
+          icon: '📝', color: 'teal', url: 'index.html', button_text: 'الدخول للخدمة ←', status: 'active'
+        },
+        {
+          id: 'achievements',
+          title: 'بوابة توثيق البطولات والمسابقات والإنجازات',
+          description: 'رفع صور شهادات الطلاب المشاركين في البطولات الرياضية والمسابقات العلمية والثقافية لحصر المراكز والتكريم.',
+          icon: '🏆', color: 'amber', url: 'achievements.html', button_text: 'تسجيل إنجاز جديد ←', status: 'active'
+        }
+      ];
+      let upCardsState = JSON.parse(JSON.stringify(DEFAULT_UP_CARDS));
+
+      function renderUpCardsEditor() {
+        const list = document.getElementById('upCardsEditorList');
+        if (!list) return;
+        list.innerHTML = upCardsState.map((c, idx) => `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-black text-slate-800">كارت #${idx + 1} (${c.status === 'active' ? '🟢 نشط' : c.status === 'soon' ? '🟡 قريباً' : '⚫ مخفي'})</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="moveUpCard(${idx}, -1)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold">↑</button>
+                <button type="button" onclick="moveUpCard(${idx}, 1)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold">↓</button>
+                <button type="button" onclick="deleteUpCard(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-extrabold">حذف 🗑️</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-600 mb-1">عنوان الكارت</label>
+                <input type="text" value="${escapeHtml(c.title || '')}" oninput="updateUpCard(${idx}, 'title', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">الأيقونة (إيموجي)</label>
+                <input type="text" value="${escapeHtml(c.icon || '✨')}" oninput="updateUpCard(${idx}, 'icon', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold text-center" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block font-bold text-slate-600 mb-1">الوصف المختصر</label>
+                <input type="text" value="${escapeHtml(c.description || '')}" oninput="updateUpCard(${idx}, 'description', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">رابط الصفحة / URL</label>
+                <input type="text" dir="ltr" value="${escapeHtml(c.url || '')}" oninput="updateUpCard(${idx}, 'url', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">نص الزر</label>
+                <input type="text" value="${escapeHtml(c.button_text || 'الدخول للخدمة ←')}" oninput="updateUpCard(${idx}, 'button_text', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">اللون</label>
+                  <select onchange="updateUpCard(${idx}, 'color', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-bold">
+                    ${['teal', 'amber', 'indigo', 'emerald', 'sky', 'rose'].map(col => `<option value="${col}" ${c.color === col ? 'selected' : ''}>${col}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">الحالة</label>
+                  <select onchange="updateUpCard(${idx}, 'status', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-bold">
+                    <option value="active" ${c.status === 'active' ? 'selected' : ''}>نشط</option>
+                    <option value="soon" ${c.status === 'soon' ? 'selected' : ''}>قريباً</option>
+                    <option value="hidden" ${c.status === 'hidden' ? 'selected' : ''}>مخفي</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>`).join('');
+      }
+
+      window.updateUpCard = function (idx, key, val) {
+        if (upCardsState[idx]) upCardsState[idx][key] = val;
+      };
+      window.addUnifiedPortalCard = function () {
+        upCardsState.push({
+          id: 'svc_' + Date.now(),
+          title: 'خدمة طلابية جديدة',
+          description: 'وصف مختصر للخدمة الجديدة.',
+          icon: '✨', color: 'indigo', url: '', button_text: 'الدخول للخدمة ←', status: 'active'
+        });
+        renderUpCardsEditor();
+      };
+      window.deleteUpCard = function (idx) {
+        if (!confirm('حذف هذا الكارت من البوابة الموحدة؟')) return;
+        upCardsState.splice(idx, 1);
+        renderUpCardsEditor();
+      };
+      window.moveUpCard = function (idx, dir) {
+        const next = idx + dir;
+        if (next < 0 || next >= upCardsState.length) return;
+        const tmp = upCardsState[idx];
+        upCardsState[idx] = upCardsState[next];
+        upCardsState[next] = tmp;
+        renderUpCardsEditor();
+      };
+
+      function loadV38PortalConfigToUI() {
+        const pCfg = (window.currentSchoolSettings && window.currentSchoolSettings.portal_config) || {};
+        const up = pCfg.unified_portal || {};
+        const ap = pCfg.achievements_portal || {};
+        const sp = pCfg.storage_policy || {};
+
+        const setV = (id, v) => { const e = document.getElementById(id); if (e) e.value = v ?? ''; };
+        const setC = (id, v) => { const e = document.getElementById(id); if (e) e.checked = !!v; };
+
+        setV('up_header_title', up.header_title || 'البوابة الموحدة للخدمات الرقمية للطلاب');
+        setV('up_header_subtitle', up.header_subtitle || 'منصة الخدمات الطلابية الإلكترونية الرسمية');
+        setV('up_welcome_title', up.welcome_title || 'أهلاً بك في بوابة الخدمات الرقمية');
+        setV('up_welcome_subtitle', up.welcome_subtitle || 'اختر الخدمة المطلوبة من البطاقات التالية للبدء فوراً بكل سهولة وأمان.');
+        setV('up_announcement_text', up.announcement_text || '');
+        setV('up_footer_text', up.footer_text || 'جميع الحقوق محفوظة — منظومة الخدمات الرقمية للطلاب');
+        setC('up_announcement_active', up.announcement_active === true);
+        setC('up_show_logos', up.show_logos !== false);
+        setC('up_show_welcome', up.show_welcome !== false);
+        setC('up_show_dark_toggle', up.show_dark_toggle !== false);
+        setC('up_show_version', up.show_version !== false);
+        setC('up_show_footer', up.show_footer !== false);
+
+        upCardsState = (Array.isArray(up.cards) && up.cards.length) ? JSON.parse(JSON.stringify(up.cards)) : JSON.parse(JSON.stringify(DEFAULT_UP_CARDS));
+        renderUpCardsEditor();
+
+        setC('ap_open', ap.open !== false);
+        setV('ap_title', ap.title || '🏆 بوابة توثيق البطولات والمسابقات والإنجازات');
+        setV('ap_max_photos', ap.max_event_photos || 4);
+        setV('ap_instruction', ap.instruction || 'جميع البيانات والصور المطلوبة إلزامية (ما عدا «الجهة المنظمة» اختياري). يُسمح بالتسجيل أكثر من مرة لنفس الطالب عند اختلاف البطولة أو المركز.');
+        setV('ap_closed_message', ap.closed_message || '');
+
+        setV('sp_threshold_pct', sp.threshold_pct || 75);
+        setC('sp_monthly_auto', sp.monthly_auto !== false);
+      }
+
+      window.saveV38PortalConfig = async function () {
+        if (typeof supabaseClient === 'undefined' || !supabaseClient) return;
+        try {
+          const { data: curRow } = await supabaseClient.from('school_settings').select('portal_config').eq('id', 1).maybeSingle();
+          const merged = Object.assign({}, (curRow && curRow.portal_config) || {});
+          merged.unified_portal = {
+            header_title: document.getElementById('up_header_title')?.value.trim() || '',
+            header_subtitle: document.getElementById('up_header_subtitle')?.value.trim() || '',
+            welcome_title: document.getElementById('up_welcome_title')?.value.trim() || '',
+            welcome_subtitle: document.getElementById('up_welcome_subtitle')?.value.trim() || '',
+            announcement_text: document.getElementById('up_announcement_text')?.value.trim() || '',
+            footer_text: document.getElementById('up_footer_text')?.value.trim() || '',
+            announcement_active: !!document.getElementById('up_announcement_active')?.checked,
+            show_logos: !!document.getElementById('up_show_logos')?.checked,
+            show_welcome: !!document.getElementById('up_show_welcome')?.checked,
+            show_dark_toggle: !!document.getElementById('up_show_dark_toggle')?.checked,
+            show_version: !!document.getElementById('up_show_version')?.checked,
+            show_footer: !!document.getElementById('up_show_footer')?.checked,
+            cards: upCardsState
+          };
+          merged.achievements_portal = {
+            open: !!document.getElementById('ap_open')?.checked,
+            title: document.getElementById('ap_title')?.value.trim() || '',
+            max_event_photos: Math.max(1, Math.min(6, Number(document.getElementById('ap_max_photos')?.value || 4))),
+            instruction: document.getElementById('ap_instruction')?.value.trim() || '',
+            closed_message: document.getElementById('ap_closed_message')?.value.trim() || ''
+          };
+          merged.storage_policy = {
+            threshold_pct: Math.max(30, Math.min(95, Number(document.getElementById('sp_threshold_pct')?.value || 75))),
+            monthly_auto: !!document.getElementById('sp_monthly_auto')?.checked
+          };
+
+          const { error } = await supabaseClient.from('school_settings').update({ portal_config: merged }).eq('id', 1);
+          if (error) throw error;
+          if (window.currentSchoolSettings) window.currentSchoolSettings.portal_config = merged;
+          if (typeof showToast === 'function') showToast('✅ تم حفظ إعدادات البوابة الموحدة والبطولات والسحابة بنجاح');
+        } catch (err) {
+          alert('تعذر حفظ الإعدادات: ' + (err.message || err));
+        }
+      };
+
+      let _v38SettingsLoaded = false;
+      setInterval(() => {
+        if (!_v38SettingsLoaded && window.currentSchoolSettings) {
+          _v38SettingsLoaded = true;
+          loadV38PortalConfigToUI();
+        }
+      }, 500);
+      setTimeout(() => { if (!_v38SettingsLoaded) loadV38PortalConfigToUI(); }, 1200);
     })();
   </script>
 </body>
