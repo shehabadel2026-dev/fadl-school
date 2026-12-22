@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>البوابة الموحدة للخدمات الرقمية للطلاب — V.38-22122026</title>
+  <title>البوابة الموحدة للخدمات الرقمية للطلاب — V.38.1-22122026</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f766e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -51,7 +51,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 id="pHeaderTitle" class="text-lg sm:text-2xl font-black tracking-tight truncate">البوابة الموحدة للخدمات الرقمية للطلاب</h1>
-            <span id="pVersionBadge" dir="ltr" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100">V.38-22122026</span>
+            <span id="pVersionBadge" dir="ltr" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100">V.38.1-22122026</span>
           </div>
           <p id="pHeaderSubtitle" class="text-xs sm:text-sm text-teal-100/90 font-semibold mt-0.5 truncate">منصة الخدمات الطلابية الإلكترونية الرسمية</p>
         </div>
@@ -103,7 +103,7 @@
   </footer>
 
   <script>
-    const PORTAL_VERSION = 'V.38-22122026';
+    const PORTAL_VERSION = 'V.38.1-22122026';
     const DEFAULT_UNIFIED_PORTAL = {
       header_title: 'البوابة الموحدة للخدمات الرقمية للطلاب',
       header_subtitle: 'منصة الخدمات الطلابية الإلكترونية الرسمية',
@@ -292,8 +292,10 @@
     (async function initUnifiedPortal() {
       renderUnifiedPortal(null);
       try {
-        if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.supabase) {
-          const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+        const sbUrl = (window.APP_CONFIG && window.APP_CONFIG.SUPABASE_URL) || window.SUPABASE_URL || '';
+        const sbKey = (window.APP_CONFIG && window.APP_CONFIG.SUPABASE_ANON_KEY) || window.SUPABASE_ANON_KEY || '';
+        if (sbUrl && sbKey && window.supabase) {
+          const sb = window.supabase.createClient(sbUrl, sbKey);
           const { data } = await sb.from('school_settings').select('*').eq('id', 1).maybeSingle();
           if (data) renderUnifiedPortal(data);
         }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بوابة توثيق البطولات والمسابقات والإنجازات — V.38-22122026</title>
+  <title>بوابة توثيق البطولات والمسابقات والإنجازات — V.38.1-22122026</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#b45309" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -69,7 +69,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 id="aHeaderTitle" class="text-base sm:text-xl font-black truncate">🏆 بوابة توثيق البطولات والمسابقات والإنجازات</h1>
-            <span dir="ltr" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-amber-100">V.38-22122026</span>
+            <span dir="ltr" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-amber-100">V.38.1-22122026</span>
           </div>
           <p id="aHeaderSub" class="text-xs text-amber-100/90 font-semibold truncate">تسجيل شهادات وإنجازات الطلاب لحصر المراكز والتكريم</p>
         </div>
@@ -387,7 +387,7 @@
   </div>
 
   <script>
-    const ACH_VERSION = 'V.38-22122026';
+    const ACH_VERSION = 'V.38.1-22122026';
     let sbClient = null;
     let achConfig = { open: true, closed_message: '', max_event_photos: 4 };
     let canonicalChampionships = []; // [{ championship_key, championship_name, usage_count }]
@@ -929,8 +929,10 @@
     (async function initAchievementsPortal() {
       applyAchPrivacyPolicy();
       try {
-        if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.supabase) {
-          sbClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+        const sbUrl = (window.APP_CONFIG && window.APP_CONFIG.SUPABASE_URL) || window.SUPABASE_URL || '';
+        const sbKey = (window.APP_CONFIG && window.APP_CONFIG.SUPABASE_ANON_KEY) || window.SUPABASE_ANON_KEY || '';
+        if (sbUrl && sbKey && window.supabase) {
+          sbClient = window.supabase.createClient(sbUrl, sbKey);
           const { data } = await sbClient.from('school_settings').select('*').eq('id', 1).maybeSingle();
           if (data) {
             if (data.school_name) {
