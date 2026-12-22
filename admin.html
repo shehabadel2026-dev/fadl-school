@@ -279,7 +279,7 @@
           <button type="button" onclick="openWallboardMode()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-800 transition">📺 شاشة حية</button>
           <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت التطبيق</button>
           <a href="./index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800 transition">بوابة الطالب ↗</a>
-          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.39-22122026</span>
+          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.40-22122026</span>
         </div>
       </div>
       <!-- Internal Team Notice Banner (Visible to Staff & Admins only, never to Students) -->
@@ -295,7 +295,7 @@
 
 
       <!-- VIEW 1: DASHBOARD -->
-            <!-- V.39-22122026 Live Cloud Storage Monitor Bar (Color-Shifting Progress + Safe Purge Trigger) -->
+            <!-- V.40-22122026 Live Cloud Storage Monitor Bar (Color-Shifting Progress + Safe Purge Trigger) -->
       <div id="liveCloudStorageBar" class="mb-4 bg-white rounded-2xl border border-slate-200/90 px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 flex-1 min-w-[240px]">
           <div id="cloudStorageStatusDot" class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center text-lg shrink-0">☁️</div>
@@ -977,7 +977,7 @@
       </section>
 
       <!-- VIEW 5: SCHOOL BRANDING & SETTINGS + ACADEMIC YEAR RESET -->
-            <!-- V.39-22122026: Student Championships & Achievements Management View -->
+            <!-- V.40-22122026: Student Championships & Achievements Management View -->
       <section id="view-achievements" class="hidden space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -986,7 +986,8 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <a href="achievements.html" target="_blank" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold transition">🏆 بوابة الطلاب ↗</a>
-            <button type="button" onclick="loadAchievementsAdmin()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold border border-slate-200 transition">🔄 تحديث</button>
+            <a href="honor-roll.html" target="_blank" class="px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 text-xs font-extrabold transition">🌟 لوحة الشرف ↗</a>
+            <button type="button" id="achRefreshBtn" onclick="loadAchievementsAdmin(true)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold border border-slate-200 transition">🔄 تحديث</button>
             <button type="button" onclick="exportAchievementsExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">📊 كشف Excel</button>
             <button type="button" onclick="printAchievementsA4(false)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">🖨️ كشف A4</button>
             <button type="button" onclick="printAchievementsA4(true)" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold shadow-sm transition">🪪 كشف A4 بالصور</button>
@@ -1071,11 +1072,28 @@
           </select>
         </div>
 
+        <!-- V.40: Bulk Actions Bar -->
+        <div id="achBulkBar" class="hidden rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 text-xs font-extrabold">
+            <span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 font-black" id="achBulkCount">0</span>
+            <span>طالب/إنجاز محدد</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="bulkUpdateAchStatus('جاري المراجعة')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/30 text-[11px] font-extrabold transition">⏳ جاري المراجعة</button>
+            <button type="button" onclick="bulkUpdateAchStatus('معتمد')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/30 text-[11px] font-extrabold transition">✅ معتمد</button>
+            <button type="button" onclick="bulkUpdateAchStatus('في انتظار النشر')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/30 text-[11px] font-extrabold transition">📣 في انتظار النشر</button>
+            <button type="button" onclick="bulkUpdateAchStatus('تم النشر')" class="px-2.5 py-1.5 rounded-lg bg-purple-500/30 hover:bg-purple-500/45 text-purple-100 border border-purple-400/40 text-[11px] font-extrabold transition">🌟 تم النشر</button>
+            <button type="button" onclick="downloadSelectedAchievementsZip()" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 text-[11px] font-black transition">📦 ZIP للمحدد</button>
+            <button type="button" onclick="clearAchSelection()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[11px] font-bold transition">✕ إلغاء</button>
+          </div>
+        </div>
+
         <!-- Table -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
           <table class="w-full text-right text-xs">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-extrabold">
               <tr>
+                <th class="p-3 w-9 text-center"><input type="checkbox" id="achSelectAll" onchange="toggleSelectAllAchievements(this.checked)" class="w-4 h-4 accent-teal-600 cursor-pointer" title="تحديد الكل" /></th>
                 <th class="p-3">الطالب</th>
                 <th class="p-3">الصف والقسم</th>
                 <th class="p-3">البطولة / المسابقة</th>
@@ -3461,6 +3479,19 @@
             fireDesktopNotification('استكمال بيانات من طالب', `${payload.new.student_name} — ${payload.new.ticket_code}`);
           }
           loadComplaints();
+        })
+        .subscribe();
+
+      // V.40: Live Realtime for student_achievements
+      sb.channel('achievements-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'student_achievements' }, (payload) => {
+          if (payload.eventType === 'INSERT' && payload.new) {
+            playNotificationChime();
+            showToast(`🏆 إنجاز جديد وصل: ${payload.new.student_name} — ${payload.new.championship_name}`);
+            fireDesktopNotification('إنجاز طلابي جديد', `${payload.new.student_name} — ${payload.new.championship_name}`);
+          }
+          if (typeof window.loadAchievementsAdmin === 'function') window.loadAchievementsAdmin(false);
+          if (typeof window.refreshLiveCloudStorage === 'function') window.refreshLiveCloudStorage(false);
         })
         .subscribe();
     }
@@ -8773,7 +8804,7 @@
   </div>
 
 
-  <!-- V.39-22122026: Student Achievement Detail & Single-Student ZIP Modal -->
+  <!-- V.40-22122026: Student Achievement Detail & Single-Student ZIP Modal -->
   <div id="achDetailModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[92vh] overflow-y-auto space-y-5">
       <!-- Card Header -->
@@ -8785,15 +8816,30 @@
           </div>
           <p id="achDetMeta" class="text-xs font-bold text-slate-500 mt-1"></p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="openAchWhatsApp()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
-            💬 واتساب الطالب
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openAchPosterStudio()" class="px-3 py-2 rounded-xl bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-extrabold shadow-sm transition">
+            🎨 بوستر فيسبوك
+          </button>
+          <button type="button" onclick="printStudentCertificateA4()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
+            📜 شهادة تقدير A4
+          </button>
+          <button type="button" onclick="openAchWhatsApp()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+            💬 واتساب
           </button>
           <button type="button" onclick="closeAchDetailModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 text-lg font-black transition flex items-center justify-center">✕</button>
         </div>
       </div>
 
       <div id="achDetArchivedNotice" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs font-extrabold text-amber-900"></div>
+
+      <!-- V.40: Student Grouped Profile (All achievements for this student) -->
+      <div id="achStudentHistoryBox" class="hidden rounded-2xl bg-indigo-50/70 border border-indigo-200 p-3.5 space-y-2">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span id="achStudentHistoryTitle" class="text-xs font-black text-indigo-950"></span>
+          <span class="text-[11px] font-bold text-indigo-700">اضغط على أي بطولة للانتقال الفوري لكارتها</span>
+        </div>
+        <div id="achStudentHistoryList" class="flex flex-wrap gap-2"></div>
+      </div>
 
       <!-- 1-Click Status Selector Bar -->
       <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
@@ -8950,7 +8996,62 @@
     </div>
   </div>
 
-  <!-- V.39-22122026: Safe Cloud Backup & Purge Wizard Modal (75% / Monthly) -->
+  <!-- V.40-22122026: Safe Cloud Backup & Purge Wizard Modal (75% / Monthly) -->
+    <!-- V.40-22122026: Auto Facebook Congratulatory Poster Studio Modal (1080x1350 4:5) -->
+  <div id="achPosterModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-3xl max-w-5xl w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[94vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-lg font-black text-slate-900">🎨 استوديو تصميم بوستر التكريم التلقائي (مقاس فيسبوك 4:5)</h3>
+          <p class="text-xs font-bold text-slate-500 mt-0.5">يُنشئ صورة عالية الدقة (1080×1350) بصورة الطالب وشعار المدرسة ونص المنشور جاهز للنشر</p>
+        </div>
+        <button type="button" onclick="closeAchPosterStudio()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 text-lg font-black">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Live Canvas Preview -->
+        <div class="lg:col-span-6 flex flex-col items-center justify-center bg-slate-900 rounded-2xl p-3 border border-slate-800">
+          <canvas id="achPosterCanvas" width="1080" height="1350" class="w-full max-w-[380px] h-auto rounded-xl shadow-2xl bg-slate-800"></canvas>
+          <div id="achPosterStatus" class="text-[11px] font-bold text-amber-300 mt-2">جاهز للتحميل والنشر ✓</div>
+        </div>
+
+        <!-- Controls & Ready Caption -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="space-y-2">
+            <label class="block text-xs font-black text-slate-700">🎨 اختر تصميم البوستر:</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="setPosterTheme('royal')" id="pTheme_royal" class="px-3 py-2.5 rounded-xl border-2 border-amber-500 bg-slate-900 text-amber-300 text-xs font-extrabold transition">الأزرق الملكي</button>
+              <button type="button" onclick="setPosterTheme('emerald')" id="pTheme_emerald" class="px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-emerald-900 text-amber-200 text-xs font-extrabold transition">الأخضر الزمردي</button>
+              <button type="button" onclick="setPosterTheme('ivory')" id="pTheme_ivory" class="px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-amber-50 text-slate-900 text-xs font-extrabold transition">الأبيض الفاخر</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="block text-xs font-black text-slate-700">✍️ عنوان التهنئة أعلى البوستر:</label>
+            <input type="text" id="achPosterHeadline" value="تهنئة وفخر بأبطالنا المتميزين" oninput="renderAchPosterCanvas()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold" />
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-black text-slate-700">📝 نص منشور فيسبوك جاهز للنسخ:</label>
+              <button type="button" onclick="copyAchPosterCaption()" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold transition">📋 نسخ النص</button>
+            </div>
+            <textarea id="achPosterCaption" rows="7" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold leading-relaxed"></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <button type="button" onclick="downloadAchPosterPng(false)" class="flex-1 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-black shadow transition">
+              ⬇️ تحميل البوستر (PNG)
+            </button>
+            <button type="button" onclick="downloadAchPosterPng(true)" class="flex-1 py-3 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black shadow transition">
+              🌟 تحميل + تحويل لـ «تم النشر»
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="cloudSafePurgeModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl my-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -9022,7 +9123,7 @@
 
   <script>
     // =========================================================================
-    // V.39-22122026: ACHIEVEMENTS PORTAL ADMIN + LIVE CLOUD STORAGE + SAFE PURGE
+    // V.40-22122026: ACHIEVEMENTS PORTAL ADMIN + LIVE CLOUD STORAGE + SAFE PURGE
     // =========================================================================
     (function () {
       let allAchievements = [];
@@ -9324,9 +9425,17 @@
         }
       };
 
-      // ================= 2. ACHIEVEMENTS ADMIN VIEW =================
-      window.loadAchievementsAdmin = async function () {
+      // ================= 2. ACHIEVEMENTS ADMIN VIEW (V.40) =================
+      const selectedAchIds = new Set();
+      let currentPosterTheme = 'royal';
+
+      window.loadAchievementsAdmin = async function (userTriggered = false) {
         if (typeof sb === 'undefined' || !sb) return;
+        const btn = document.getElementById('achRefreshBtn');
+        if (userTriggered && btn) {
+          btn.disabled = true;
+          btn.textContent = '⏳ جارٍ التحديث...';
+        }
         try {
           const { data, error } = await sb
             .from('student_achievements')
@@ -9334,16 +9443,144 @@
             .order('created_at', { ascending: false });
           if (error) {
             document.getElementById('achTableBody').innerHTML =
-              `<tr><td colspan="7" class="p-6 text-center text-rose-600">تأكد من تشغيل القسم 23 في Supabase SQL Editor لتفعيل جدول البطولات.</td></tr>`;
+              `<tr><td colspan="8" class="p-6 text-center text-rose-600">تأكد من تشغيل القسم 23 في Supabase SQL Editor لتفعيل جدول البطولات.</td></tr>`;
             return;
           }
           allAchievements = data || [];
+          // Prune stale selections
+          const validSet = new Set(allAchievements.map(x => x.id));
+          Array.from(selectedAchIds).forEach(id => { if (!validSet.has(id)) selectedAchIds.delete(id); });
           populateAchFilterOptions();
           updateAchKpis();
           renderAchievementsTable();
+          updateAchBulkBar();
+          if (userTriggered) {
+            if (typeof refreshLiveCloudStorage === 'function') refreshLiveCloudStorage(false);
+            if (typeof showToast === 'function') showToast(`تم تحديث سجل الإنجازات (${allAchievements.length} سجل) ✓`);
+          }
         } catch (err) {
           console.warn('loadAchievementsAdmin error:', err);
+          if (userTriggered && typeof showToast === 'function') showToast('تعذر تحديث السجل، تحقق من الاتصال.');
+        } finally {
+          if (userTriggered && btn) {
+            btn.disabled = false;
+            btn.textContent = '🔄 تحديث';
+          }
         }
+      };
+
+      // Sync or remove student 4x6 portrait in public school-branding/honor-roll/<id>.jpg
+      async function syncHonorRollPublicPhoto(ach, shouldPublish) {
+        if (!ach || !sb) return '';
+        const pubPath = `honor-roll/${ach.id}.jpg`;
+        try {
+          if (!shouldPublish) {
+            if (ach.public_photo_url) {
+              await sb.storage.from('school-branding').remove([pubPath]).catch(() => {});
+              await sb.from('student_achievements').update({ public_photo_url: '' }).eq('id', ach.id);
+              ach.public_photo_url = '';
+            }
+            return '';
+          }
+          if (!ach.photo_4x6_url) return ach.public_photo_url || '';
+          const blob = await fetchStorageBlob('student-documents', ach.photo_4x6_url);
+          if (!blob) return ach.public_photo_url || '';
+          const { error: upErr } = await sb.storage.from('school-branding').upload(pubPath, blob, {
+            contentType: blob.type || 'image/jpeg',
+            upsert: true
+          });
+          if (upErr) return ach.public_photo_url || '';
+          const { data: pubData } = sb.storage.from('school-branding').getPublicUrl(pubPath);
+          const pubUrl = pubData?.publicUrl ? `${pubData.publicUrl}?v=${Date.now()}` : '';
+          if (pubUrl) {
+            await sb.from('student_achievements').update({ public_photo_url: pubUrl }).eq('id', ach.id);
+            ach.public_photo_url = pubUrl;
+          }
+          return pubUrl;
+        } catch (e) {
+          console.warn('syncHonorRollPublicPhoto:', e);
+          return '';
+        }
+      }
+
+      function updateAchBulkBar() {
+        const bar = document.getElementById('achBulkBar');
+        const cnt = document.getElementById('achBulkCount');
+        const selAll = document.getElementById('achSelectAll');
+        if (cnt) cnt.textContent = selectedAchIds.size;
+        if (bar) bar.classList.toggle('hidden', selectedAchIds.size === 0);
+        if (selAll) {
+          const visible = getFilteredAchievements();
+          selAll.checked = visible.length > 0 && visible.every(a => selectedAchIds.has(a.id));
+        }
+      }
+
+      window.toggleSelectAch = function (id, checked) {
+        if (checked) selectedAchIds.add(id);
+        else selectedAchIds.delete(id);
+        updateAchBulkBar();
+      };
+
+      window.toggleSelectAllAchievements = function (checked) {
+        const visible = getFilteredAchievements();
+        visible.forEach(a => {
+          if (checked) selectedAchIds.add(a.id);
+          else selectedAchIds.delete(a.id);
+        });
+        renderAchievementsTable();
+        updateAchBulkBar();
+      };
+
+      window.clearAchSelection = function () {
+        selectedAchIds.clear();
+        renderAchievementsTable();
+        updateAchBulkBar();
+      };
+
+      window.bulkUpdateAchStatus = async function (newStatus) {
+        const ids = Array.from(selectedAchIds);
+        if (!ids.length) return;
+        const { error } = await sb.from('student_achievements').update({ status: newStatus }).in('id', ids);
+        if (error) { alert('تعذر التحديث الجماعي: ' + error.message); return; }
+        const shouldPub = newStatus === 'تم النشر';
+        for (const id of ids) {
+          const a = allAchievements.find(x => x.id === id);
+          if (a) await syncHonorRollPublicPhoto(a, shouldPub);
+        }
+        if (typeof showToast === 'function') showToast(`تم تحديث حالة ${ids.length} سجل إلى «${newStatus}» ✓`);
+        selectedAchIds.clear();
+        await loadAchievementsAdmin(false);
+      };
+
+      window.downloadSelectedAchievementsZip = async function () {
+        const ids = Array.from(selectedAchIds);
+        if (!ids.length) return;
+        if (typeof JSZip === 'undefined') { alert('مكتبة ZIP غير متاحة.'); return; }
+        const list = allAchievements.filter(a => selectedAchIds.has(a.id));
+        if (typeof showToast === 'function') showToast(`⏳ جارٍ ضغط صور ${list.length} طالب محدد...`);
+        const zip = new JSZip();
+        let count = 0;
+        for (const a of list) {
+          const evs = Array.isArray(a.event_photos) ? a.event_photos : [];
+          const items = [
+            ['01_الصورة_الشخصية_4x6.jpg', a.photo_4x6_url],
+            ['02_شهادة_البطولة.jpg', a.certificate_url],
+            ...evs.map((p, i) => [`03_أثناء_البطولة_${i + 1}.jpg`, p])
+          ].filter(x => x[1]);
+          if (!items.length) continue;
+          const folder = zip.folder(`محدد/${sanitizeZipName(a.championship_name)}/${sanitizeZipName(a.student_name)}`);
+          for (const [fname, spath] of items) {
+            const blob = await fetchStorageBlob('student-documents', spath);
+            if (blob) { folder.file(fname, blob); count++; }
+          }
+        }
+        if (!count) { alert('لا توجد صور متاحة على السحابة للطلاب المحددين.'); return; }
+        const outBlob = await zip.generateAsync({ type: 'blob' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(outBlob);
+        link.download = `صور_الطلاب_المحددين_${new Date().toISOString().slice(0, 10)}.zip`;
+        link.click();
+        if (typeof showToast === 'function') showToast(`📦 تم تحميل ${count} صورة بنجاح ✓`);
       };
 
       function populateAchFilterOptions() {
@@ -9440,7 +9677,7 @@
         const tbody = document.getElementById('achTableBody');
         if (!tbody) return;
         if (!list.length) {
-          tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">لا توجد إنجازات مطابقة للفلاتر الحالية.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-slate-400">لا توجد إنجازات مطابقة للفلاتر الحالية.</td></tr>';
           return;
         }
         tbody.innerHTML = list.map(a => {
@@ -9448,7 +9685,10 @@
           const stBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold ${badge.cls}">${badge.text}</span>`;
           const archTag = a.photos_archived_at ? `<div class="text-[10px] text-amber-700 mt-0.5">📦 مؤرشفة ${escapeHtml(a.photos_archived_at)}</div>` : '';
           return `
-            <tr onclick="openAchDetailModal('${a.id}')" class="cursor-pointer hover:bg-teal-50/40 transition">
+            <tr onclick="openAchDetailModal('${a.id}')" class="cursor-pointer hover:bg-teal-50/40 transition ${selectedAchIds.has(a.id) ? 'bg-teal-50/50' : ''}">
+              <td class="p-3 text-center" onclick="event.stopPropagation()">
+                <input type="checkbox" ${selectedAchIds.has(a.id) ? 'checked' : ''} onchange="toggleSelectAch('${a.id}', this.checked)" class="w-4 h-4 accent-teal-600 cursor-pointer" />
+              </td>
               <td class="p-3">
                 <div class="font-black text-slate-900">${escapeHtml(a.student_name)}</div>
                 <div dir="ltr" class="text-[10px] font-mono text-slate-500 text-right">${escapeHtml(a.achievement_code)} • ${escapeHtml(a.national_id)}</div>
@@ -9473,6 +9713,7 @@
               <td class="p-3 text-center" onclick="event.stopPropagation()">
                 <div class="flex items-center justify-center gap-1.5 flex-wrap">
                   <button type="button" onclick="openAchDetailModal('${a.id}')" title="فتح كارت الطالب وتعديل البيانات والحالة" class="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-extrabold">📋 كارت الطالب</button>
+                  <button type="button" onclick="openAchPosterStudio('${a.id}')" title="تصميم بوستر تكريم جاهز للفيسبوك" class="px-2 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold">🎨</button>
                   <button type="button" onclick="openAchWhatsApp('${a.id}')" title="تواصل عبر واتساب" class="px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold">💬</button>
                   <button type="button" onclick="downloadSingleStudentAchZip('${a.id}')" title="تحميل كل صور الطالب ZIP" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 text-[11px] font-extrabold">📦</button>
                   <button type="button" onclick="deleteAchievementById('${a.id}')" title="حذف السجل نهائياً" class="px-2 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold">🗑️</button>
@@ -9584,6 +9825,26 @@ ${statusLine}`;
         document.getElementById('achEdit_details').value = a.details || '';
         document.getElementById('achEdit_notes').value = a.admin_notes || '';
 
+        // V.40: Populate Student Grouped Profile (all achievements with same national_id)
+        const sameStudent = allAchievements.filter(x => x.national_id && x.national_id === a.national_id);
+        const histBox = document.getElementById('achStudentHistoryBox');
+        const histTitle = document.getElementById('achStudentHistoryTitle');
+        const histList = document.getElementById('achStudentHistoryList');
+        if (histBox && histTitle && histList) {
+          if (sameStudent.length > 1) {
+            histTitle.textContent = `🏅 ملف الطالب المجمّع (${sameStudent.length} إنجازات وبطولات مسجلة لنفس الطالب):`;
+            histList.innerHTML = sameStudent.map(s => {
+              const activeCls = s.id === a.id
+                ? 'bg-indigo-700 text-white border-indigo-700 shadow-sm'
+                : 'bg-white hover:bg-indigo-100 text-indigo-900 border-indigo-200';
+              return `<button type="button" onclick="openAchDetailModal('${s.id}')" class="px-3 py-1.5 rounded-xl border text-[11px] font-extrabold transition">${escapeHtml(s.championship_name)} — ${escapeHtml(s.rank_title)} (${escapeHtml(normalizeAchStatus(s.status))})</button>`.replace('border text-[11px]', `border ${activeCls} text-[11px]`);
+            }).join('');
+            histBox.classList.remove('hidden');
+          } else {
+            histBox.classList.add('hidden');
+          }
+        }
+
         const archNotice = document.getElementById('achDetArchivedNotice');
         if (a.photos_archived_at) {
           archNotice.textContent = `📦 تم أرشفة صور هذا الطالب محلياً وتفريغها من السحابة بتاريخ ${a.photos_archived_at}`;
@@ -9676,8 +9937,11 @@ ${statusLine}`;
         if (error) { alert(error.message); return; }
         currentDetailAch.status = newStatus;
         highlightAchStatusButtons(newStatus);
-        if (typeof showToast === 'function') showToast(`تم تحديث الحالة إلى: ${newStatus} ✓`);
-        await loadAchievementsAdmin();
+        await syncHonorRollPublicPhoto(currentDetailAch, newStatus === 'تم النشر');
+        if (typeof showToast === 'function') {
+          showToast(newStatus === 'تم النشر' ? '🌟 تم النشر وإدراج الطالب في لوحة الشرف الإلكترونية ✓' : `تم تحديث الحالة إلى: ${newStatus} ✓`);
+        }
+        await loadAchievementsAdmin(false);
         currentDetailAch = allAchievements.find(x => x.id === currentDetailAch.id) || currentDetailAch;
       };
 
@@ -9689,6 +9953,7 @@ ${statusLine}`;
         if (paths.length) {
           try { await sb.storage.from('student-documents').remove(paths); } catch (_) {}
         }
+        try { await sb.storage.from('school-branding').remove([`honor-roll/${target.id}.jpg`]); } catch (_) {}
         const { error } = await sb.from('student_achievements').delete().eq('id', target.id);
         if (error) { alert('تعذر الحذف: ' + error.message); return; }
         if (typeof showToast === 'function') showToast('تم حذف سجل الطالب وصوره نهائياً ✓');
@@ -9700,6 +9965,376 @@ ${statusLine}`;
       window.deleteCurrentAchievement = async function () {
         if (!currentDetailAch) return;
         await deleteAchievementById(currentDetailAch.id);
+      };
+
+            // ================= V.40: AUTO FACEBOOK POSTER STUDIO (1080x1350) =================
+      let posterAchTarget = null;
+      let posterPortraitImg = null;
+      let posterLogoImg = null;
+
+      function blobToImage(blob) {
+        return new Promise((resolve) => {
+          if (!blob) return resolve(null);
+          const url = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+          img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+          img.src = url;
+        });
+      }
+
+      async function urlToImageSafe(url) {
+        if (!url) return null;
+        try {
+          const resp = await fetch(url, { mode: 'cors' });
+          if (!resp.ok) return null;
+          const blob = await resp.blob();
+          return await blobToImage(blob);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function drawWrappedArabicText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+        const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? `${cur} ${w}` : w;
+          if (ctx.measureText(test).width > maxWidth && cur) {
+            lines.push(cur);
+            cur = w;
+            if (lines.length >= maxLines - 1) break;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+        lines.forEach((ln, idx) => ctx.fillText(ln, x, y + idx * lineHeight));
+        return lines.length;
+      }
+
+      window.openAchPosterStudio = async function (idParam) {
+        const a = idParam ? allAchievements.find(x => x.id === idParam) : currentDetailAch;
+        if (!a) return;
+        posterAchTarget = a;
+        currentDetailAch = a;
+        document.getElementById('achPosterModal').classList.remove('hidden');
+        document.getElementById('achPosterStatus').textContent = '⏳ جارٍ تجهيز البوستر عالي الدقة...';
+
+        const schoolName = (typeof currentSettings !== 'undefined' && currentSettings?.school_name) ? currentSettings.school_name : 'مدارسنا';
+        const caption = `🏆✨ تهنئة وفخر من ${schoolName} ✨🏆
+
+تتقدم إدارة المدرسة بخالص التهنئة للطالب/ة البطل:
+🌟 ${a.student_name}
+📚 الصف: ${a.grade} (${a.section})
+
+لحصوله/ها على:
+🥇 ${a.rank_title}
+🏆 في: ${a.championship_name}${a.organizer ? ` (${a.organizer})` : ''}
+🌍 المستوى: ${a.level} — ${a.category}
+
+نتمنى لبطلنا/بطلتنا دوام التفوق والنجاح والتميّز دائماً! 🎉👏
+
+#أبطال_المدرسة #تفوق_وإنجاز #لوحة_الشرف`;
+        document.getElementById('achPosterCaption').value = caption;
+
+        // Load student portrait & school logo safely as Blobs (zero CORS taint)
+        posterPortraitImg = null;
+        if (a.photo_4x6_url) {
+          const pBlob = await fetchStorageBlob('student-documents', a.photo_4x6_url);
+          posterPortraitImg = await blobToImage(pBlob);
+        }
+        const logoUrl = (typeof currentSettings !== 'undefined' && currentSettings?.school_logo_url) ? currentSettings.school_logo_url : '';
+        posterLogoImg = logoUrl ? await urlToImageSafe(logoUrl) : null;
+
+        await renderAchPosterCanvas();
+      };
+
+      window.closeAchPosterStudio = function () {
+        document.getElementById('achPosterModal').classList.add('hidden');
+      };
+
+      window.setPosterTheme = function (theme) {
+        currentPosterTheme = theme;
+        ['royal', 'emerald', 'ivory'].forEach(t => {
+          const b = document.getElementById('pTheme_' + t);
+          if (!b) return;
+          b.classList.toggle('border-amber-500', t === theme);
+          b.classList.toggle('border-slate-200', t !== theme);
+        });
+        renderAchPosterCanvas();
+      };
+
+      window.renderAchPosterCanvas = async function () {
+        if (!posterAchTarget) return;
+        const a = posterAchTarget;
+        const canvas = document.getElementById('achPosterCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const W = 1080, H = 1350;
+
+        const themes = {
+          royal: { bg1: '#0a1628', bg2: '#122c4f', bg3: '#0e3b43', text: '#ffffff', sub: '#cbd5e1', accent: '#f59e0b', pillBg: '#f59e0b', pillTxt: '#0f172a', cardBg: 'rgba(255,255,255,0.08)', cardBorder: 'rgba(245,158,11,0.45)' },
+          emerald: { bg1: '#052e26', bg2: '#0b4a3e', bg3: '#092420', text: '#ffffff', sub: '#d1fae5', accent: '#fbbf24', pillBg: '#fbbf24', pillTxt: '#064e3b', cardBg: 'rgba(255,255,255,0.08)', cardBorder: 'rgba(251,191,36,0.45)' },
+          ivory: { bg1: '#fffdf7', bg2: '#fef3c7', bg3: '#fffbeb', text: '#0f172a', sub: '#334155', accent: '#b45309', pillBg: '#0f172a', pillTxt: '#fbbf24', cardBg: 'rgba(255,255,255,0.85)', cardBorder: 'rgba(180,83,9,0.4)' }
+        };
+        const th = themes[currentPosterTheme] || themes.royal;
+
+        // 1. Background gradient
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, th.bg1);
+        grad.addColorStop(0.55, th.bg2);
+        grad.addColorStop(1, th.bg3);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle radial glow behind portrait
+        const rg = ctx.createRadialGradient(W / 2, 470, 40, W / 2, 470, 380);
+        rg.addColorStop(0, 'rgba(245, 158, 11, 0.28)');
+        rg.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Luxury Double Gold Frame
+        ctx.strokeStyle = th.accent;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(34, 34, W - 68, H - 68);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(48, 48, W - 96, H - 96);
+
+        // 3. School Logo + School Name Header
+        const schoolName = (typeof currentSettings !== 'undefined' && currentSettings?.school_name) ? currentSettings.school_name : 'إدارة المدرسة';
+        const schoolSub = (typeof currentSettings !== 'undefined' && currentSettings?.school_subtitle) ? currentSettings.school_subtitle : '';
+        if (posterLogoImg) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(W - 135, 130, 56, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.clip();
+          ctx.drawImage(posterLogoImg, W - 187, 78, 104, 104);
+          ctx.restore();
+          ctx.strokeStyle = th.accent;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(W - 135, 130, 56, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = th.text;
+        ctx.font = '900 38px Cairo, sans-serif';
+        ctx.fillText(schoolName, W / 2, 122);
+        if (schoolSub) {
+          ctx.fillStyle = th.sub;
+          ctx.font = '700 22px Cairo, sans-serif';
+          ctx.fillText(schoolSub.slice(0, 58), W / 2, 160);
+        }
+
+        // 4. Headline Banner
+        const headline = (document.getElementById('achPosterHeadline')?.value || 'تهنئة وفخر بأبطالنا المتميزين').trim();
+        ctx.fillStyle = th.accent;
+        ctx.font = '900 44px Cairo, sans-serif';
+        ctx.fillText(`✨ ${headline} ✨`, W / 2, 240);
+
+        // 5. Student Framed Portrait (Centered Circle / 4x6 crop)
+        const cx = W / 2, cy = 470, r = 178;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.clip();
+        if (posterPortraitImg) {
+          const iw = posterPortraitImg.width, ih = posterPortraitImg.height;
+          const scale = Math.max((r * 2) / iw, (r * 2) / ih);
+          const dw = iw * scale, dh = ih * scale;
+          ctx.drawImage(posterPortraitImg, cx - dw / 2, cy - r, dw, dh);
+        } else {
+          ctx.fillStyle = '#f59e0b';
+          ctx.font = '900 120px Cairo, sans-serif';
+          ctx.fillText('🏆', cx, cy + 40);
+        }
+        ctx.restore();
+
+        // Outer Gold Ring around portrait
+        ctx.strokeStyle = th.accent;
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 6. Student Name & Grade
+        ctx.fillStyle = th.text;
+        ctx.font = '900 54px Cairo, sans-serif';
+        drawWrappedArabicText(ctx, a.student_name, W / 2, 725, 900, 64, 2);
+
+        ctx.fillStyle = th.sub;
+        ctx.font = '800 32px Cairo, sans-serif';
+        ctx.fillText(`${a.grade} — ${a.section}`, W / 2, 795);
+
+        // 7. Gold Rank Pill
+        const rankText = `🥇 ${a.rank_title}`;
+        ctx.font = '900 38px Cairo, sans-serif';
+        const pillW = Math.min(820, Math.max(400, ctx.measureText(rankText).width + 110));
+        const pillH = 78;
+        const pillX = (W - pillW) / 2, pillY = 835;
+        ctx.fillStyle = th.pillBg;
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY, pillW, pillH, 39);
+        ctx.fill();
+        ctx.fillStyle = th.pillTxt;
+        ctx.fillText(rankText, W / 2, pillY + 52);
+
+        // 8. Achievement Details Box
+        ctx.fillStyle = th.cardBg;
+        ctx.strokeStyle = th.cardBorder;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(90, 945, W - 180, 265, 28);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = th.accent;
+        ctx.font = '900 42px Cairo, sans-serif';
+        drawWrappedArabicText(ctx, a.championship_name, W / 2, 1020, 820, 52, 2);
+
+        ctx.fillStyle = th.text;
+        ctx.font = '700 28px Cairo, sans-serif';
+        const metaLine = `${a.category} • مستوى ${a.level}${a.organizer ? ' • ' + a.organizer : ''}`;
+        drawWrappedArabicText(ctx, metaLine, W / 2, 1120, 820, 40, 2);
+
+        ctx.fillStyle = th.sub;
+        ctx.font = '700 24px Cairo, sans-serif';
+        ctx.fillText(`تاريخ الإنجاز: ${a.achievement_date}`, W / 2, 1185);
+
+        // 9. Footer Signature
+        ctx.fillStyle = th.sub;
+        ctx.font = '700 24px Cairo, sans-serif';
+        ctx.fillText('لوحة الشرف الإلكترونية • مع أطيب التمنيات بدوام التفوق والنجاح', W / 2, 1278);
+
+        document.getElementById('achPosterStatus').textContent = 'جاهز للتحميل والنشر بجودة عالية (1080×1350) ✓';
+      };
+
+      window.copyAchPosterCaption = async function () {
+        const txt = document.getElementById('achPosterCaption')?.value || '';
+        try {
+          await navigator.clipboard.writeText(txt);
+          if (typeof showToast === 'function') showToast('تم نسخ نص المنشور جاهز للصق في فيسبوك ✓');
+        } catch (_) {
+          document.getElementById('achPosterCaption')?.select();
+          document.execCommand('copy');
+          if (typeof showToast === 'function') showToast('تم نسخ النص ✓');
+        }
+      };
+
+      window.downloadAchPosterPng = async function (alsoMarkPublished = false) {
+        if (!posterAchTarget) return;
+        const canvas = document.getElementById('achPosterCanvas');
+        if (!canvas) return;
+        const link = document.createElement('a');
+        link.download = `بوستر_تكريم_${sanitizeZipName(posterAchTarget.student_name)}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        if (alsoMarkPublished) {
+          currentDetailAch = posterAchTarget;
+          await updateAchStatus('تم النشر');
+        } else if (typeof showToast === 'function') {
+          showToast('🎨 تم تحميل صورة البوستر بنجاح ✓');
+        }
+      };
+
+      // ================= V.40: PRINTABLE A4 APPRECIATION CERTIFICATE =================
+      window.printStudentCertificateA4 = function () {
+        if (!currentDetailAch) return;
+        const a = currentDetailAch;
+        const schoolName = (typeof currentSettings !== 'undefined' && currentSettings?.school_name) ? currentSettings.school_name : 'إدارة المدرسة';
+        const schoolSub = (typeof currentSettings !== 'undefined' && currentSettings?.school_subtitle) ? currentSettings.school_subtitle : '';
+        const logoUrl = (typeof currentSettings !== 'undefined' && currentSettings?.school_logo_url) ? currentSettings.school_logo_url : '';
+
+        const w = window.open('', '_blank', 'width=1100,height=780');
+        if (!w) { alert('يرجى السماح بالنوافذ المنبثقة لطباعة شهادة التقدير.'); return; }
+        w.document.write(`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>شهادة تقدير — ${escapeHtml(a.student_name)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4 landscape; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Cairo', sans-serif; background: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .cert {
+      width: 277mm; height: 190mm; background: #fffdf7;
+      border: 8px double #b45309; padding: 14mm 18mm; position: relative;
+      display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+    }
+    .cert::before {
+      content: ''; position: absolute; inset: 6mm; border: 2px solid #d97706; pointer-events: none;
+    }
+    .top { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #fde68a; padding-bottom: 6mm; }
+    .logo { width: 24mm; height: 24mm; object-fit: contain; }
+    .school { text-align: right; }
+    .school h2 { margin: 0; font-size: 18pt; font-weight: 900; color: #0f172a; }
+    .school p { margin: 2px 0 0; font-size: 10.5pt; font-weight: 700; color: #475569; }
+    .code { font-size: 10pt; font-weight: 800; color: #92400e; background: #fef3c7; padding: 4px 12px; border-radius: 99px; border: 1px solid #f59e0b; }
+    .title { font-size: 32pt; font-weight: 900; color: #b45309; margin: 4mm 0 2mm; letter-spacing: 0.5px; }
+    .lead { font-size: 14pt; font-weight: 700; color: #334155; margin: 0; }
+    .student { font-size: 26pt; font-weight: 900; color: #0f172a; margin: 3mm 0 1mm; }
+    .grade { font-size: 13pt; font-weight: 800; color: #0f766e; margin: 0 0 4mm; }
+    .body-text { font-size: 14.5pt; font-weight: 700; color: #1e293b; line-height: 1.9; max-width: 225mm; margin: 0 auto; }
+    .highlight { color: #b45309; font-weight: 900; }
+    .sigs { display: flex; justify-content: space-around; margin-top: 8mm; padding-top: 4mm; }
+    .sig-box { width: 65mm; text-align: center; }
+    .sig-title { font-size: 12pt; font-weight: 900; color: #0f172a; margin-bottom: 10mm; }
+    .sig-line { border-top: 1.5px dashed #94a3b8; padding-top: 2mm; font-size: 10pt; font-weight: 700; color: #64748b; }
+    @media print { body { background: #fff; } .cert { box-shadow: none; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="cert">
+    <div class="top">
+      <div class="school">
+        <h2>${escapeHtml(schoolName)}</h2>
+        ${schoolSub ? `<p>${escapeHtml(schoolSub)}</p>` : ''}
+      </div>
+      ${logoUrl ? `<img src="${escapeHtml(logoUrl)}" class="logo" alt="شعار المدرسة" />` : '<div style="font-size:34pt">🏆</div>'}
+      <div class="code">كود التوثيق: ${escapeHtml(a.achievement_code)}</div>
+    </div>
+    <div>
+      <div class="title">شهادة تقدير وتفوق</div>
+      <p class="lead">تتشرف إدارة المدرسة بمنح هذه الشهادة للطالب / الطالبة</p>
+      <div class="student">${escapeHtml(a.student_name)}</div>
+      <div class="grade">الصف: ${escapeHtml(a.grade)} — قسم ${escapeHtml(a.section)}</div>
+      <p class="body-text">
+        تقديراً لتميّزه/ها المشرف وحصوله/ها على <span class="highlight">${escapeHtml(a.rank_title)}</span>
+        في <span class="highlight">${escapeHtml(a.championship_name)}</span>
+        (المجال: ${escapeHtml(a.category)} — مستوى ${escapeHtml(a.level)}${a.organizer ? ' — ' + escapeHtml(a.organizer) : ''})
+        بتاريخ <span dir="ltr">${escapeHtml(a.achievement_date)}</span>، متمنين له/ها دوام التوفيق والرفعة.
+      </p>
+    </div>
+    <div class="sigs">
+      <div class="sig-box">
+        <div class="sig-title">مسؤول الأنشطة والتوثيق</div>
+        <div class="sig-line">التوقيع</div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-title">ختم المدرسة</div>
+        <div class="sig-line">التاريخ: ${new Date().toISOString().slice(0, 10)}</div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-title">يُعتمد — مدير المدرسة</div>
+        <div class="sig-line">التوقيع</div>
+      </div>
+    </div>
+  </div>
+  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 450); };<\/script>
+</body>
+</html>`);
+        w.document.close();
       };
 
       // Single-Student ZIP Download (Student Full Name Folder)

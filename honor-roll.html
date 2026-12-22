@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الشرف الإلكترونية — أبطال المدرسة</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    body { font-family: 'Cairo', system-ui, sans-serif; }
+    .hero-bg {
+      background: radial-gradient(circle at top left, rgba(245, 158, 11, 0.25), transparent 45%),
+                  linear-gradient(135deg, #0b1426 0%, #102a43 52%, #0f3d3e 100%);
+    }
+    .gold-ring {
+      box-shadow: 0 0 0 3px #f59e0b, 0 10px 25px -5px rgba(245, 158, 11, 0.35);
+    }
+    html.dark body { background-color: #090e1a; color: #f1f5f9; }
+    html.dark .surface-card { background-color: #111827 !important; border-color: #1f2937 !important; color: #f1f5f9 !important; }
+    html.dark .surface-soft { background-color: #1e293b !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+    html.dark .muted-text { color: #94a3b8 !important; }
+    html.dark input, html.dark select { background-color: #1e293b !important; border-color: #334155 !important; color: #f8fafc !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Celebratory Hero Header -->
+  <header class="hero-bg text-white shadow-xl border-b border-amber-400/20">
+    <div class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div id="hrLogoWrap" class="w-16 h-16 rounded-2xl bg-white/10 border border-amber-300/40 p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-lg">
+            <span class="text-3xl">🏆</span>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-black tracking-tight text-amber-300">🌟 لوحة الشرف الإلكترونية</h1>
+              <span class="px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-bold text-slate-200">V.40-22122026</span>
+            </div>
+            <p id="hrSchoolTitle" class="text-sm sm:text-base font-extrabold text-white mt-0.5">بوابة تكريم الطلاب المتميزين والأبطال</p>
+            <p id="hrSchoolSub" class="text-xs font-semibold text-slate-300 mt-0.5">نحتفي بإنجازات أبنائنا في البطولات الرياضية والعلمية والثقافية والتكنولوجية</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="portal.html" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold transition">🏠 البوابة الموحدة</a>
+          <a href="achievements.html" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black shadow transition">🏆 سجّل إنجازك</a>
+          <button type="button" onclick="toggleDarkMode()" id="darkBtn" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold transition">🌙 ليلي</button>
+        </div>
+      </div>
+
+      <!-- Live Stats Strip -->
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-3.5 text-center">
+          <div class="text-[11px] font-bold text-amber-200">إجمالي الأبطال المكرّمين</div>
+          <div id="hrStatTotal" class="text-2xl font-black text-white mt-0.5">0</div>
+        </div>
+        <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-3.5 text-center">
+          <div class="text-[11px] font-bold text-emerald-200">الإنجازات الرياضية</div>
+          <div id="hrStatSports" class="text-2xl font-black text-white mt-0.5">0</div>
+        </div>
+        <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-3.5 text-center">
+          <div class="text-[11px] font-bold text-sky-200">علمي وتكنولوجي</div>
+          <div id="hrStatStem" class="text-2xl font-black text-white mt-0.5">0</div>
+        </div>
+        <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-3.5 text-center">
+          <div class="text-[11px] font-bold text-purple-200">البطولات الموثّقة</div>
+          <div id="hrStatChamps" class="text-2xl font-black text-white mt-0.5">0</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-5">
+    <!-- Filter & Search Bar -->
+    <section class="surface-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-cat="" onclick="setCategoryFilter('')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-amber-300 transition">🌟 الكل</button>
+        <button type="button" data-cat="رياضي" onclick="setCategoryFilter('رياضي')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">⚽ رياضي</button>
+        <button type="button" data-cat="علمي" onclick="setCategoryFilter('علمي')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🔬 علمي</button>
+        <button type="button" data-cat="تكنولوجي" onclick="setCategoryFilter('تكنولوجي')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">💻 تكنولوجي</button>
+        <button type="button" data-cat="ثقافي" onclick="setCategoryFilter('ثقافي')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">📚 ثقافي</button>
+        <button type="button" data-cat="فني" onclick="setCategoryFilter('فني')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🎨 فني</button>
+        <button type="button" data-cat="ديني" onclick="setCategoryFilter('ديني')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🕌 ديني</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <input type="search" id="hrSearch" oninput="renderHonorRoll()" placeholder="🔎 ابحث باسم الطالب أو البطولة أو المركز..." class="sm:col-span-2 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-bold outline-none focus:border-amber-500" />
+        <select id="hrStageFilter" onchange="renderHonorRoll()" class="rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold outline-none focus:border-amber-500">
+          <option value="">كل المراحل الدراسية</option>
+          <option value="رياض أطفال">رياض أطفال</option>
+          <option value="ابتدائي">المرحلة الابتدائية</option>
+          <option value="إعدادي">المرحلة الإعدادية</option>
+          <option value="ثانوي">المرحلة الثانوية</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Champions Grid -->
+    <section id="hrGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="col-span-full surface-card bg-white rounded-3xl border border-slate-200 p-10 text-center text-sm font-bold text-slate-400">
+        ⏳ جارٍ تحميل لوحة الشرف...
+      </div>
+    </section>
+  </main>
+
+  <!-- Spotlight Share Modal -->
+  <div id="hrSpotlightModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="surface-card bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-amber-300/60 my-6">
+      <div class="hero-bg p-6 text-center relative">
+        <button type="button" onclick="closeSpotlight()" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-sm">✕</button>
+        <div class="text-xs font-extrabold text-amber-300 tracking-wide mb-3">✨ تهنئة وفخر ✨</div>
+        <div id="spAvatarWrap" class="w-28 h-28 mx-auto rounded-full overflow-hidden gold-ring bg-slate-800 flex items-center justify-center"></div>
+        <h2 id="spName" class="text-xl font-black text-white mt-4"></h2>
+        <p id="spGrade" class="text-xs font-bold text-slate-200 mt-1"></p>
+        <div id="spRankBadge" class="inline-block mt-3 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black shadow"></div>
+      </div>
+      <div class="p-5 space-y-3 text-center">
+        <div id="spChamp" class="text-base font-black text-teal-800 dark:text-amber-300"></div>
+        <div id="spMeta" class="text-xs font-bold text-slate-500 muted-text"></div>
+        <p id="spDetails" class="text-xs font-semibold text-slate-600 muted-text leading-relaxed"></p>
+        <div class="pt-3 flex flex-wrap items-center justify-center gap-2 border-t border-slate-200/70">
+          <button type="button" onclick="shareCurrentSpotlight()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+            🔗 مشاركة تهنئة الطالب
+          </button>
+          <button type="button" onclick="closeSpotlight()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+            إغلاق
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="hrToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-amber-300 px-5 py-2.5 rounded-full text-xs font-extrabold shadow-xl"></div>
+
+  <footer class="py-5 text-center text-xs font-bold text-slate-400">
+    لوحة الشرف الإلكترونية الرسمية • تُحدّث تلقائياً من إدارة المدرسة
+  </footer>
+
+  <script>
+    (function () {
+      const cfg = window.APP_CONFIG || {};
+      const sb = (window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY)
+        ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+        : null;
+
+      let honorItems = [];
+      let activeCategory = '';
+      let activeSpotlight = null;
+      let schoolName = 'المدرسة';
+
+      function escapeHtml(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('hrToast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      window.toggleDarkMode = function () {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('portal_dark_mode', isDark ? '1' : '0');
+        document.getElementById('darkBtn').textContent = isDark ? '☀️ نهاري' : '🌙 ليلي';
+      };
+
+      if (localStorage.getItem('portal_dark_mode') === '1') {
+        document.documentElement.classList.add('dark');
+        const btn = document.getElementById('darkBtn');
+        if (btn) btn.textContent = '☀️ نهاري';
+      }
+
+      async function loadBranding() {
+        if (!sb) return;
+        try {
+          const { data } = await sb.from('school_settings').select('school_name, school_subtitle, school_logo_url').eq('id', 1).maybeSingle();
+          if (data) {
+            if (data.school_name) {
+              schoolName = data.school_name;
+              document.getElementById('hrSchoolTitle').textContent = data.school_name;
+              document.title = `لوحة الشرف الإلكترونية — ${data.school_name}`;
+            }
+            if (data.school_subtitle) {
+              document.getElementById('hrSchoolSub').textContent = data.school_subtitle;
+            }
+            if (data.school_logo_url) {
+              document.getElementById('hrLogoWrap').innerHTML = `<img src="${escapeHtml(data.school_logo_url)}" alt="شعار المدرسة" class="w-full h-full object-contain rounded-xl bg-white/95 p-0.5" />`;
+            }
+          }
+        } catch (_) {}
+      }
+
+      async function loadHonorRoll() {
+        const grid = document.getElementById('hrGrid');
+        if (!sb) {
+          grid.innerHTML = '<div class="col-span-full surface-card bg-white rounded-3xl border border-rose-200 p-8 text-center text-xs font-extrabold text-rose-600">لم يتم الاتصال بقاعدة البيانات. تأكد من ملف config.js.</div>';
+          return;
+        }
+        try {
+          const { data, error } = await sb.rpc('get_public_honor_roll');
+          if (error) {
+            grid.innerHTML = '<div class="col-span-full surface-card bg-white rounded-3xl border border-amber-200 p-8 text-center text-xs font-extrabold text-amber-700">لوحة الشرف جاهزة للتفعيل — يرجى تشغيل ملف <code>supabase_v40_honor_roll.sql</code> في Supabase SQL Editor.</div>';
+            return;
+          }
+          honorItems = Array.isArray(data) ? data : [];
+          updateStats();
+          renderHonorRoll();
+
+          const params = new URLSearchParams(window.location.search);
+          const code = params.get('code');
+          if (code) {
+            const found = honorItems.find(x => x.achievement_code === code);
+            if (found) openSpotlight(found.id);
+          }
+        } catch (err) {
+          grid.innerHTML = `<div class="col-span-full surface-card bg-white rounded-3xl border border-rose-200 p-8 text-center text-xs font-extrabold text-rose-600">تعذر تحميل لوحة الشرف حالياً.</div>`;
+        }
+      }
+
+      function updateStats() {
+        document.getElementById('hrStatTotal').textContent = honorItems.length;
+        document.getElementById('hrStatSports').textContent = honorItems.filter(x => x.category === 'رياضي').length;
+        document.getElementById('hrStatStem').textContent = honorItems.filter(x => x.category === 'علمي' || x.category === 'تكنولوجي').length;
+        document.getElementById('hrStatChamps').textContent = new Set(honorItems.map(x => x.championship_name)).size;
+      }
+
+      window.setCategoryFilter = function (cat) {
+        activeCategory = cat;
+        document.querySelectorAll('.cat-pill').forEach(btn => {
+          const active = btn.getAttribute('data-cat') === cat;
+          btn.className = active
+            ? 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-amber-300 shadow-sm transition'
+            : 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        });
+        renderHonorRoll();
+      };
+
+      window.renderHonorRoll = function () {
+        const grid = document.getElementById('hrGrid');
+        const q = (document.getElementById('hrSearch')?.value || '').trim().toLowerCase();
+        const stg = document.getElementById('hrStageFilter')?.value || '';
+
+        const list = honorItems.filter(a => {
+          if (activeCategory && a.category !== activeCategory) return false;
+          if (stg && a.stage !== stg) return false;
+          if (q) {
+            const hay = `${a.student_name} ${a.championship_name} ${a.rank_title} ${a.grade} ${a.organizer || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (!list.length) {
+          grid.innerHTML = `
+            <div class="col-span-full surface-card bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-2">
+              <div class="text-4xl">🏆</div>
+              <div class="text-sm font-black text-slate-700">لا توجد إنجازات منشورة مطابقة للبحث حالياً</div>
+              <p class="text-xs font-bold text-slate-400">تظهر هنا تلقائياً صور وإنجازات الطلاب فور اعتمادها ونشرها من إدارة المدرسة.</p>
+            </div>`;
+          return;
+        }
+
+        grid.innerHTML = list.map(a => {
+          const avatarHtml = a.public_photo_url
+            ? `<img src="${escapeHtml(a.public_photo_url)}" alt="${escapeHtml(a.student_name)}" class="w-full h-full object-cover object-top" loading="lazy" />`
+            : `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-amber-100 to-amber-200 text-amber-800"><span class="text-4xl">🏆</span></div>`;
+
+          return `
+            <article onclick="openSpotlight('${a.id}')" class="surface-card cursor-pointer bg-white rounded-3xl border border-slate-200 hover:border-amber-400 shadow-sm hover:shadow-xl transition overflow-hidden flex flex-col">
+              <div class="hero-bg px-5 pt-5 pb-4 text-center relative">
+                <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold text-amber-200">${escapeHtml(a.category)} • ${escapeHtml(a.level)}</span>
+                <div class="w-24 h-24 mx-auto rounded-full overflow-hidden gold-ring bg-slate-800 mt-3">${avatarHtml}</div>
+                <h3 class="text-base font-black text-white mt-3 leading-snug">${escapeHtml(a.student_name)}</h3>
+                <p class="text-[11px] font-bold text-slate-300 mt-0.5">${escapeHtml(a.grade)} — ${escapeHtml(a.section)}</p>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between space-y-3 text-center">
+                <div class="space-y-1.5">
+                  <div class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black">🥇 ${escapeHtml(a.rank_title)}</div>
+                  <div class="text-sm font-black text-teal-800 dark:text-amber-300">${escapeHtml(a.championship_name)}</div>
+                  ${a.organizer ? `<div class="text-[11px] font-bold text-slate-500 muted-text">${escapeHtml(a.organizer)}</div>` : ''}
+                </div>
+                <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-400">
+                  <span dir="ltr">${escapeHtml(a.achievement_date)}</span>
+                  <button type="button" onclick="event.stopPropagation(); shareStudent('${a.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold transition">🔗 مشاركة</button>
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+      };
+
+      window.openSpotlight = function (id) {
+        const a = honorItems.find(x => x.id === id);
+        if (!a) return;
+        activeSpotlight = a;
+        document.getElementById('spAvatarWrap').innerHTML = a.public_photo_url
+          ? `<img src="${escapeHtml(a.public_photo_url)}" alt="${escapeHtml(a.student_name)}" class="w-full h-full object-cover object-top" />`
+          : `<span class="text-4xl">🏆</span>`;
+        document.getElementById('spName').textContent = a.student_name;
+        document.getElementById('spGrade').textContent = `${a.grade} (${a.section}) • ${a.stage || ''}`;
+        document.getElementById('spRankBadge').textContent = `🥇 ${a.rank_title}`;
+        document.getElementById('spChamp').textContent = a.championship_name;
+        document.getElementById('spMeta').textContent = `${a.category} • مستوى ${a.level}${a.organizer ? ' • ' + a.organizer : ''} • ${a.achievement_date}`;
+        document.getElementById('spDetails').textContent = a.details || '';
+        document.getElementById('hrSpotlightModal').classList.remove('hidden');
+      };
+
+      window.closeSpotlight = function () {
+        document.getElementById('hrSpotlightModal').classList.add('hidden');
+      };
+
+      window.shareStudent = async function (id) {
+        const a = honorItems.find(x => x.id === id);
+        if (!a) return;
+        const shareUrl = `${window.location.origin}${window.location.pathname}?code=${encodeURIComponent(a.achievement_code)}`;
+        const shareText = `🌟 تهنئة وفخر من ${schoolName}\nنبارك للطالب/ة البطل: ${a.student_name} (${a.grade})\n🏆 ${a.championship_name} — ${a.rank_title}\n`;
+        if (navigator.share) {
+          try { await navigator.share({ title: `لوحة الشرف — ${a.student_name}`, text: shareText, url: shareUrl }); return; } catch (_) {}
+        }
+        try {
+          await navigator.clipboard.writeText(`${shareText}${shareUrl}`);
+          showToast('تم نسخ رابط تهنئة الطالب للمشاركة ✓');
+        } catch (_) {
+          prompt('انسخ رابط التهنئة:', shareUrl);
+        }
+      };
+
+      window.shareCurrentSpotlight = function () {
+        if (activeSpotlight) window.shareStudent(activeSpotlight.id);
+      };
+
+      loadBranding();
+      loadHonorRoll();
+    })();
+  </script>
+</body>
+</html>
