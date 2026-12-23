@@ -9113,6 +9113,10 @@
             </div>
           </div>
 
+          <button type="button" onclick="loadBuiltinPresetIntoCustomStudio()" class="w-full py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-black shadow transition">
+            ✋ نقل نفس النصوص دي للتحريك + تغيير الخلفية
+          </button>
+
           <div class="space-y-1.5">
             <label class="block text-[11px] font-black text-slate-700">🎨 تصميم الاستوديو السريع:</label>
             <div class="grid grid-cols-3 gap-2">
@@ -9177,9 +9181,22 @@
             <div class="flex gap-2 items-center">
               <input type="text" id="cpNewTplName" placeholder="اسم القالب الجديد (مثلاً: قالب الكاراتيه الذهبي)" class="flex-1 rounded-xl border border-slate-300 px-2.5 py-1.5 font-bold" />
               <label class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold cursor-pointer shrink-0">
-                ⬆️ رفع قالب
+                ⬆️ رفع خلفية
                 <input type="file" id="cpTplFileInput" accept="image/png,image/jpeg,image/webp" onchange="uploadNewPosterTemplate(event)" class="hidden" />
               </label>
+            </div>
+            <div class="pt-1 border-t border-slate-200/80 dark:border-slate-700 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">🎨 تغيير الخلفية فوراً (بدون رفع صورة):</span>
+                <button type="button" onclick="setCpBgPreset('none')" class="text-[10px] font-extrabold text-rose-600 hover:underline">استعادة الصورة المرفوعة</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="setCpBgPreset('cream_gold')" class="px-2 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-950 text-[10px] font-extrabold">كريمي وذهبي</button>
+                <button type="button" onclick="setCpBgPreset('royal_navy')" class="px-2 py-1 rounded-lg border border-slate-600 bg-slate-900 text-amber-300 text-[10px] font-extrabold">ملكي كحلي</button>
+                <button type="button" onclick="setCpBgPreset('crimson_gold')" class="px-2 py-1 rounded-lg border border-rose-700 bg-rose-950 text-amber-300 text-[10px] font-extrabold">عنابي وذهبي</button>
+                <button type="button" onclick="setCpBgPreset('emerald_gold')" class="px-2 py-1 rounded-lg border border-emerald-700 bg-emerald-950 text-amber-200 text-[10px] font-extrabold">زمردي فاخر</button>
+                <button type="button" onclick="setCpBgPreset('white_gold')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 text-[10px] font-extrabold">أبيض وذهبي</button>
+              </div>
             </div>
           </div>
 
@@ -9188,6 +9205,7 @@
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="font-black text-slate-700">🎛️ الطبقات المضافة على القالب (<span id="cpActiveCount">8</span>/<span id="cpTotalCount">8</span>):</div>
               <div class="flex items-center gap-1.5">
+                <button type="button" onclick="loadBuiltinPresetIntoCustomStudio()" class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-black shadow-sm">📋 نصوص الجاهز</button>
                 <button type="button" onclick="addCpStaticTextLayer()" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 text-[10px] font-black shadow-sm">➕ نص ثابت</button>
                 <button type="button" onclick="setAllCpLayersVisible(true)" class="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10px] font-extrabold">➕ إضافة الكل</button>
                 <button type="button" onclick="setAllCpLayersVisible(false)" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-extrabold">🗑️ إزالة الكل</button>
@@ -10404,9 +10422,13 @@ ${statusLine}`;
 
       function guessStudentGender(name) {
         const first = String(name || '').trim().split(/\s+/)[0] || '';
-        if (/(ة|اء|ى|ين|ان|ار|ور|هد)$/.test(first)) return 'f';
+        const boys = new Set([
+          'ياسين','حسين','أمين','امين','معين','متين','مروان','رمضان','عثمان','سليمان','ريان','سلطان','عدنان','حسان','عمر','بشار','نزار','منصور','تيمور','فهد','مهند','علاء','بهاء','ضياء','مصطفى','موسى','عيسى','يحيى','مرتضى','مجتبى','رضا','أسامة','اسامة','حمزة','حمزه','طلحة','عبادة','قتيبة','حذيفة','عكرمة','معاوية','هاني','رامي','فادي','سامي','شادي','مازن','يوسف','احمد','أحمد','محمد','محمود','ابراهيم','إبراهيم','خالد','علي','حسن','طارق','كريم','زياد','أدم','آدم','أدهم','ادهم','أنس','انس','اياد','إياد','باسل','تامر','جلال','حاتم','خليل','داود','رامز','سالم','سعيد','شريف','صلاح','عادل','عامر','عبدالله','عبدالرحمن','عصام','عماد','فارس','ماجد','نبيل','ناصر','وائل','وليد','ياسر'
+        ]);
+        if (boys.has(first)) return 'm';
+        if (/ة$/.test(first)) return 'f';
         const girls = new Set([
-          'يارا','سما','مها','علا','دينا','رنا','هنا','تقى','منى','ندى','ليلى','سلمى','نجوى','دنيا','مريم','ملك','جنى','فرح','نور','ريتاج','مارينا','وعد','حبيبة','ياسمين','آية','ايه','ميار','سارة','ساره','لجين','كنزي','حنين','رودينا','جودي','فاطمة','فاطمه','زينب','خديجة','عائشة','إسراء','اسراء','أسماء','اسماء','آلاء','الاء','منار','مي','هبة','هبه','منة','منه','دعاء','شيماء','ولاء','صفاء','وفاء','ريم','ندين','نادين','سلمى','أروى','اروى','بسمة','تسنيم','تالا','جويرية','حور','حلا','خليدة','داليا','رانيا','رحمة','رغد','رقية','روان','رهف','زينة','سجدة','سهيلة','شذى','شهد','عبير','غادة','فريدة','كارما','كارين','كندة','لارا','لينا','مايا','مروة','مكة','مليكة','منةالله','ناهد','نرمين','نغم','نهى','نورهان','نيرة','هاجر','هدير','هالة','يمنى'
+          'يارا','سما','مها','علا','دينا','رنا','هنا','تقى','منى','ندى','ليلى','سلمى','نجوى','دنيا','مريم','ملك','جنى','فرح','مرح','نور','ريتاج','مارينا','وعد','عهد','حبيبة','ياسمين','آية','ايه','ميار','سارة','ساره','لجين','كنزي','حنين','رودينا','جودي','فاطمة','فاطمه','زينب','خديجة','عائشة','إسراء','اسراء','أسماء','اسماء','آلاء','الاء','منار','مي','هبة','هبه','منة','منه','دعاء','شيماء','ولاء','صفاء','وفاء','ريم','ندين','نادين','أروى','اروى','بسمة','تسنيم','تالا','جويرية','حور','حلا','خليدة','داليا','رانيا','رحمة','رغد','رقية','روان','رهف','زينة','سجدة','سهيلة','شذى','شهد','عبير','غادة','فريدة','كارما','كارين','كندة','لارا','لينا','مايا','مروة','مكة','مليكة','منةالله','ناهد','نرمين','نغم','نهى','نورهان','نيرة','هاجر','هدير','هالة','يمنى','إيمان','ايمان','بيان','أفنان','افنان','أريج','اريج','ابتسام','أحلام','احلام','أمل','امل','إنجي','انجي','سهام','إلهام','الهام','جيهان','شيرين','نسرين','سابين','نورين','تولين','إيلين','ايلين','دارين','سيلين','ميرام','مرام','سمر','قمر','شمس','بدور','غدير','سوزان','نيفين','شريهان','جومانة','جمانة'
         ]);
         return girls.has(first) ? 'f' : 'm';
       }
@@ -10999,7 +11021,15 @@ ${statusLine}`;
       let cpTemplates = [];
       let cpActiveTplId = '';
       let cpBgImg = null;
+      let cpBgPreset = 'none';
       let cpActiveLayer = 'photo';
+      const CP_BG_PRESETS = {
+        cream_gold:   { c1: '#fffdf7', c2: '#fef3c7', c3: '#0f172a', border: '#d97706', bottomDark: true },
+        royal_navy:   { c1: '#0b1930', c2: '#172554', c3: '#4c0519', border: '#f59e0b', bottomDark: false },
+        crimson_gold: { c1: '#450a0a', c2: '#1e1b4b', c3: '#0f172a', border: '#f59e0b', bottomDark: false },
+        emerald_gold: { c1: '#064e3b', c2: '#022c22', c3: '#0f172a', border: '#fbbf24', bottomDark: false },
+        white_gold:   { c1: '#ffffff', c2: '#f8fafc', c3: '#1e293b', border: '#ca8a04', bottomDark: true }
+      };
       let cpLayers = getDefaultPosterLayers();
       let cpDragging = false;
       let cpCustomTexts = { name: '', rank: '', champ: '', extra: '', patron: '' };
@@ -11084,6 +11114,7 @@ ${statusLine}`;
             }
           });
         }
+        cpBgPreset = tpl.bgPreset || 'none';
         cpBgImg = await urlToImageSafe(tpl.url);
         highlightCpLayerTabs();
         renderCpLayerControls();
@@ -11136,6 +11167,7 @@ ${statusLine}`;
           }
         });
         tpl.layers = cleanLayers;
+        tpl.bgPreset = cpBgPreset || 'none';
         if (await persistPosterTemplates() && typeof showToast === 'function') {
           showToast('💾 تم حفظ مواضع وإعدادات الـ 8 طبقات لهذا القالب ✓');
         }
@@ -11153,6 +11185,75 @@ ${statusLine}`;
         cpActiveTplId = '';
         populateCpTplSelect();
         renderCustomPosterCanvas();
+      };
+
+      window.setCpBgPreset = function (presetKey) {
+        cpBgPreset = presetKey || 'none';
+        renderCustomPosterCanvas();
+        if (typeof showToast === 'function') {
+          showToast(cpBgPreset === 'none' ? 'تم الرجوع لخلفية القالب المرفوعة ✓' : 'تم تغيير لون الخلفية بنجاح ✓');
+        }
+      };
+
+      window.loadBuiltinPresetIntoCustomStudio = function () {
+        const a = posterAchTarget || {};
+        const isF = (document.getElementById('achPosterGender')?.value || guessStudentGender(a.student_name)) === 'f';
+        // Switch to custom mode without wiping existing image
+        document.getElementById('posterCustomPane')?.classList.remove('hidden');
+        document.getElementById('posterBuiltinPane')?.classList.add('hidden');
+        const bc = document.getElementById('posterModeBtn_custom');
+        const bb = document.getElementById('posterModeBtn_builtin');
+        if (bc) bc.className = 'px-3.5 py-2 rounded-xl bg-teal-700 text-white text-xs font-black shadow transition';
+        if (bb) bb.className = 'px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition';
+
+        if (!cpBgImg && cpBgPreset === 'none') cpBgPreset = 'royal_navy';
+        const isLightBg = (cpBgPreset === 'cream_gold' || cpBgPreset === 'white_gold');
+        const mainTextCol = isLightBg ? '#0f172a' : '#ffffff';
+        const subTextCol  = isLightBg ? '#334155' : '#cbd5e1';
+        const goldCol     = isLightBg ? '#b45309' : '#fde047';
+
+        cpLayers = {
+          photo:  { visible: true, order: 'front', shape: 'rect', x: 25, y: 40, w: 38, h: 52, zoom: 100, offsetY: 0, borderWidth: 6, borderColor: '#f59e0b' },
+          cert:   { visible: true, x: 25, y: 69, size: 30, rotate: -3, borderWidth: 5, borderColor: '#ffffff' },
+          logo:   { visible: true, x: 10, y: 10, size: 15, shape: 'circle', borderWidth: 4, borderColor: '#f59e0b' },
+          name:   { visible: true, x: 70, y: 40, maxW: 48, fontSize: 40, color: mainTextCol, strokeColor: '#0f172a', strokeWidth: 0, nameMode: 'autofit', text: '{{student_name}}' },
+          rank:   { visible: true, x: 70, y: 52, maxW: 46, fontSize: 36, color: isLightBg ? '#881337' : '#fde047', strokeColor: '#ffffff', strokeWidth: 0, text: '{{rank_title}}' },
+          champ:  { visible: true, x: 70, y: 60, maxW: 48, fontSize: 30, color: goldCol, strokeColor: '#0f172a', strokeWidth: 0, text: 'في {{championship_name}}' },
+          extra:  { visible: true, x: 70, y: 69, maxW: 46, fontSize: 22, color: mainTextCol, strokeColor: '#0f172a', strokeWidth: 0, text: 'الصف: {{grade}} — {{section}} • {{achievement_date}}' },
+          patron: { visible: true, x: 50, y: 89, maxW: 86, fontSize: 28, color: '#ffffff', strokeColor: '#0f172a', strokeWidth: 0, text: '{{patron}}' },
+          static_top_school:   { visible: true, label: 'اسم المدرسة أعلى', x: 70, y: 9,  maxW: 48, fontSize: 24, color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, text: '{{school_name}}' },
+          static_congrats:     { visible: true, label: 'عنوان تهنئة',     x: 70, y: 16, maxW: 44, fontSize: 50, color: goldCol,     strokeColor: '#0f172a', strokeWidth: 0, text: '🌿 تهنئة 🌿' },
+          static_present:      { visible: true, label: 'كلمة تتقدم',       x: 70, y: 23, maxW: 30, fontSize: 24, color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, text: 'تتقدم' },
+          static_school_pill:  { visible: true, label: 'شريط المدرسة',     x: 70, y: 28, maxW: 48, fontSize: 28, color: goldCol,     strokeColor: '#0f172a', strokeWidth: 0, text: '{{school_name}}' },
+          static_hero_line:    { visible: true, label: 'سطر الصفة',        x: 70, y: 34, maxW: 46, fontSize: 25, color: mainTextCol, strokeColor: '#0f172a', strokeWidth: 0, text: isF ? 'بخالص التهنئة للبطلة' : 'بخالص التهنئة للبطل' },
+          static_reason_line:  { visible: true, label: 'سطر المناسبة',     x: 70, y: 46, maxW: 46, fontSize: 24, color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, text: isF ? 'بمناسبة حصولها على' : 'بمناسبة حصوله على' },
+          static_org:          { visible: true, label: 'الجهة المنظمة',    x: 70, y: 64, maxW: 48, fontSize: 21, color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, text: '{{organizer}}' },
+          static_under_patron: { visible: true, label: 'تحت رعاية',        x: 50, y: 83, maxW: 40, fontSize: 24, color: '#fde047',   strokeColor: '#0f172a', strokeWidth: 0, text: 'تحت رعاية' }
+        };
+
+        cpCustomTexts = {
+          name: '{{student_name}}',
+          rank: '{{rank_title}}',
+          champ: 'في {{championship_name}}',
+          extra: 'الصف: {{grade}} — {{section}} • {{achievement_date}}',
+          patron: '{{patron}}',
+          static_top_school: '{{school_name}}',
+          static_congrats: '🌿 تهنئة 🌿',
+          static_present: 'تتقدم',
+          static_school_pill: '{{school_name}}',
+          static_hero_line: isF ? 'بخالص التهنئة للبطلة' : 'بخالص التهنئة للبطل',
+          static_reason_line: isF ? 'بمناسبة حصولها على' : 'بمناسبة حصوله على',
+          static_org: '{{organizer}}',
+          static_under_patron: 'تحت رعاية'
+        };
+
+        cpActiveLayer = 'name';
+        highlightCpLayerTabs();
+        renderCpLayerControls();
+        renderCustomPosterCanvas();
+        if (typeof showToast === 'function') {
+          showToast('تم تحميل نصوص البوستر الجاهز ✓ اسحب أي نص لتحريكه أو غيّر الخلفية من الأعلى');
+        }
       };
 
       const CP_LAYER_ORDER = ['photo', 'cert', 'logo', 'name', 'rank', 'champ', 'extra', 'patron'];
@@ -11550,24 +11651,42 @@ ${statusLine}`;
         const W = 1080, H = 1080;
         ctx.clearRect(0, 0, W, H);
 
-        // Clean light cream backdrop when no template is uploaded
-        if (!cpBgImg) {
+        const bp = CP_BG_PRESETS[cpBgPreset];
+        // Clean preset or cream backdrop
+        if (!cpBgImg || bp) {
           const g = ctx.createLinearGradient(0, 0, W, H);
-          g.addColorStop(0, '#fffdf7'); g.addColorStop(1, '#fef3c7');
+          if (bp) {
+            g.addColorStop(0, bp.c1);
+            g.addColorStop(1, bp.c2);
+          } else {
+            g.addColorStop(0, '#fffdf7');
+            g.addColorStop(1, '#fef3c7');
+          }
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, W, H);
+          if (bp && bp.bottomDark) {
+            ctx.fillStyle = bp.c3;
+            ctx.fillRect(28, 818, W - 56, 232);
+          }
+          if (bp) {
+            ctx.strokeStyle = bp.border;
+            ctx.lineWidth = 10;
+            ctx.strokeRect(18, 18, W - 36, H - 36);
+            ctx.lineWidth = 3;
+            ctx.strokeRect(32, 32, W - 64, H - 64);
+          }
         }
 
         // Layer order: Student photo behind PNG template if configured
         if (cpLayers.photo.order === 'behind') drawCpStudentPhoto(ctx, W, H, cpLayers.photo);
 
-        if (cpBgImg) {
+        if (cpBgImg && !bp) {
           ctx.drawImage(cpBgImg, 0, 0, W, H);
-        } else {
+        } else if (!cpBgImg && !bp) {
           ctx.fillStyle = 'rgba(15,23,42,0.18)';
           ctx.textAlign = 'center';
           ctx.font = '800 28px Cairo, sans-serif';
-          ctx.fillText('ارفع قالب بوستر فارغ (PNG/JPG) أو جرّب تحريك الطبقات', W / 2, H - 30);
+          ctx.fillText('ارفع خلفية أو اختر لون خلفية من الأعلى', W / 2, H - 30);
         }
 
         // Student photo in front of JPG template if configured
