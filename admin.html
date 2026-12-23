@@ -322,7 +322,7 @@
           <button type="button" onclick="openWallboardMode()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-800 transition">📺 شاشة حية</button>
           <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت التطبيق</button>
           <a href="./index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800 transition">بوابة الطالب ↗</a>
-          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.41-23122026</span>
+          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.41.2-23122026</span>
         </div>
       </div>
       <!-- Internal Team Notice Banner (Visible to Staff & Admins only, never to Students) -->
@@ -338,7 +338,7 @@
 
 
       <!-- VIEW 1: DASHBOARD -->
-            <!-- V.41-23122026 Live Cloud Storage Monitor Bar (Color-Shifting Progress + Safe Purge Trigger) -->
+            <!-- V.41.2-23122026 Live Cloud Storage Monitor Bar (Color-Shifting Progress + Safe Purge Trigger) -->
       <div id="liveCloudStorageBar" class="mb-4 bg-white rounded-2xl border border-slate-200/90 px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 flex-1 min-w-[240px]">
           <div id="cloudStorageStatusDot" class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center text-lg shrink-0">☁️</div>
@@ -1020,7 +1020,7 @@
       </section>
 
       <!-- VIEW 5: SCHOOL BRANDING & SETTINGS + ACADEMIC YEAR RESET -->
-            <!-- V.41-23122026: Student Championships & Achievements Management View -->
+            <!-- V.41.2-23122026: Student Championships & Achievements Management View -->
       <section id="view-achievements" class="hidden space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -8860,7 +8860,7 @@
   </div>
 
 
-  <!-- V.41-23122026: Student Achievement Detail & Single-Student ZIP Modal -->
+  <!-- V.41.2-23122026: Student Achievement Detail & Single-Student ZIP Modal -->
   <div id="achDetailModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[92vh] overflow-y-auto space-y-5">
       <!-- Card Header -->
@@ -9055,9 +9055,9 @@
     </div>
   </div>
 
-  <!-- V.41-23122026: Safe Cloud Backup & Purge Wizard Modal (75% / Monthly) -->
-    <!-- V.41-23122026: Auto Facebook Congratulatory Poster Studio Modal (1080x1350 4:5) -->
-  <!-- V.41-23122026: Square 1:1 Poster Studio + Gemini (Nano Banana) Semi-Auto Launcher -->
+  <!-- V.41.2-23122026: Safe Cloud Backup & Purge Wizard Modal (75% / Monthly) -->
+    <!-- V.41.2-23122026: Auto Facebook Congratulatory Poster Studio Modal (1080x1350 4:5) -->
+  <!-- V.41.2-23122026: Square 1:1 Poster Studio + Gemini (Nano Banana) Semi-Auto Launcher -->
   <div id="achPosterModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-5xl w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[94vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 gap-2">
@@ -9142,7 +9142,7 @@
     </div>
   </div>
 
-  <!-- V.41-23122026: Custom Certificate Templates Designer & Batch Print Studio Modal -->
+  <!-- V.41.2-23122026: Custom Certificate Templates Designer & Batch Print Studio Modal -->
   <div id="achCertModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-5xl w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[94vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 gap-2">
@@ -9360,7 +9360,7 @@
 
   <script>
     // =========================================================================
-    // V.41-23122026: ACHIEVEMENTS PORTAL ADMIN + LIVE CLOUD STORAGE + SAFE PURGE
+    // V.41.2-23122026: ACHIEVEMENTS PORTAL ADMIN + LIVE CLOUD STORAGE + SAFE PURGE
     // =========================================================================
     (function () {
       let allAchievements = [];
@@ -10259,36 +10259,91 @@ ${statusLine}`;
         return { num: '★', label: 'Golden Excellence Star Trophy', color: '#eab308', ring: '#fef08a', text: '#713f12' };
       }
 
+      function getCleanSchoolNameOnly() {
+        const raw = (typeof currentSettings !== 'undefined' && currentSettings?.school_name) ? currentSettings.school_name : 'مدارس فضل الحديثة';
+        return String(raw).replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim() || 'مدارس فضل الحديثة';
+      }
+
       function detectDisciplineVisuals(ach) {
         const hay = `${ach.championship_name || ''} ${ach.category || ''} ${ach.details || ''}`.toLowerCase();
         if (/كاراتيه|كارا|تايكوندو|جودو|كونغ|مصارع|ملاكم|قتال/.test(hay)) {
-          return { silhouette: 'dynamic golden martial arts karate kick silhouette with gold dust splash', prop: 'neatly folded white martial arts karate gi uniform with black belt in bottom-right corner' };
+          return {
+            palette: 'ألوان قتالية فخمة ومتباينة (أحمر قرمزي عميق مع لمسات ذهبية لامعة ورمادي فحمي أو خلفية بيضاء عاجية فاخرة مع شرارات ذهبية)',
+            layoutStyle: 'تصميم بطولات فنون قتالية عصري بلمسة حركية جريئة وإضاءة استوديو درامية',
+            silhouette: 'ظل ذهبي لحركة ركلة فنون قتالية مع غبار ذهبي ديناميكي',
+            prop: 'بدلة كاراتيه بيضاء مطوية بحزام أسود أو رموز فنون قتالية أنيقة'
+          };
         }
         if (/سباح|غطس|مائي/.test(hay)) {
-          return { silhouette: 'dynamic golden swimmer silhouette with shimmering water splash', prop: 'sleek golden-accented swimming goggles and water crest emblem in bottom-right corner' };
+          return {
+            palette: 'ألوان مائية مشرقة وفخمة (أزرق تركواز وياقوتي عميق مع رذاذ ماء بلوري ولمسات فضية وذهبية)',
+            layoutStyle: 'تصميم بطولات سباحة منعش وديناميكي بتموجات مائية مضيئة وانعكاسات ضوئية جذابة',
+            silhouette: 'رمز ذهبي انسيابي لسبّاح وسط أمواج مضيئة',
+            prop: 'نظارة سباحة رياضية أنيقة مع رذاذ ماء لامع وخطوط حارات المسبح'
+          };
         }
         if (/جمباز/.test(hay)) {
-          return { silhouette: 'graceful golden gymnast leap silhouette with flowing ribbon', prop: 'flowing golden rhythmic gymnastics ribbon swirl in bottom-right corner' };
+          return {
+            palette: 'ألوان أنيقة ومشرقة (بنفسجي ملكي أو أزرق ياقوتي ناعم مع شرائط ذهبية حريرية متطايرة وإضاءة ناعمة)',
+            layoutStyle: 'تصميم احتفالي رشيق ومبتكر بخطوط انسيابية وشرائط مضيئة تبرز جمال الحركة',
+            silhouette: 'ظل ذهبي رشيق للاعب/ة جمباز في قفزة احترافية',
+            prop: 'شريط جمباز إيقاعي حريري متموج بلمعان ذهبي'
+          };
         }
         if (/شطرنج/.test(hay)) {
-          return { silhouette: 'majestic golden chess king and knight silhouette', prop: 'luxury 3D golden chess king piece on dark board accent in bottom-right corner' };
+          return {
+            palette: 'ألوان كلاسيكية راقية (خشب جوزي داكن أو كحلي ملكي مع عاجي كريمي وذهبي مطفي فاخر)',
+            layoutStyle: 'تصميم نخبوي هادئ وفخم مستوحى من بطولات الشطرنج العالمية',
+            silhouette: 'رمز ذهبي أنيق لملك وحصان الشطرنج',
+            prop: 'قطع شطرنج ثلاثية الأبعاد فاخرة بلمسة ذهبية على رقعة مضيئة'
+          };
         }
         if (/قدم|سلة|يد|طائر|تنس|اسكواش|كورة|كرة/.test(hay)) {
-          return { silhouette: 'dynamic golden athlete action silhouette with speed trails', prop: 'metallic gold-trimmed championship sports ball in bottom-right corner' };
+          return {
+            palette: 'ألوان ملاعب حماسية نابضة بالحياة (أخضر زمردي عشبي أو أزرق رياضي مع أضواء كاشفة للاستاد ولمسات ذهبية)',
+            layoutStyle: 'تصميم رياضي حماسي عصري بأسلوب بوسترات الأندية العالمية وأضواء الملاعب',
+            silhouette: 'ظل رياضي ديناميكي سريع مع خطوط طاقة مضيئة',
+            prop: 'كرة بطولة احترافية بتفاصيل ذهبية لامعة'
+          };
         }
         if (/تكنولوج|رقم|برمج|روبوت|حاسب|ذكاء|digital|coding|stem|robot/.test(hay) || ach.category === 'تكنولوجي') {
-          return { silhouette: 'sleek golden glowing AI circuit and laptop innovation emblem', prop: 'modern futuristic glowing laptop and golden microchip crest in bottom-right corner' };
+          return {
+            palette: 'ألوان تقنية عصرية مستقبلية (أزرق سيان مضيء وتيل نيون مع كحلي عميق ولمسات ذهبية تقنية)',
+            layoutStyle: 'تصميم تكنولوجي حديث ومبتكر بشبكات ضوئية هندسية ناعمة وإضاءة رقمية راقية',
+            silhouette: 'أيقونات ذهبية مضيئة للبرمجة والذكاء الاصطناعي والدوائر الإلكترونية',
+            prop: 'لابتوب عصري مضيء أو روبوت تعليمي أنيق مع شرائح رقمية ذهبية'
+          };
         }
         if (ach.category === 'علمي' || /علم|رياضيات|فيزياء|كيمياء|توفاس|أولمبياد/.test(hay)) {
-          return { silhouette: 'golden atom orbit and microscope scientific excellence icon', prop: 'golden academic laurel globe and open science book in bottom-right corner' };
+          return {
+            palette: 'ألوان أكاديمية مشرقة وملهمة (أزرق سماوي عميق مع أبيض لؤلؤي ولمسات ذهبية وزمردية)',
+            layoutStyle: 'تصميم تفوق علمي راقٍ وعصري بخلفية هندسية ناعمة وإضاءة نظيفة',
+            silhouette: 'رموز علمية ذهبية أنيقة (مدار ذرة، أشكال هندسية، معادلات ناعمة)',
+            prop: 'كرة أرضية أكاديمية وكتاب مفتوح بإشعاع ذهبي راقٍ'
+          };
         }
         if (ach.category === 'ديني' || /قرآن|قران|أزهر|ديني/.test(hay)) {
-          return { silhouette: 'ornate golden Islamic geometric crescent and open Mushaf silhouette', prop: 'luxury golden lantern and ornate Quran stand motif in bottom-right corner' };
+          return {
+            palette: 'ألوان إسلامية هادئة وفخمة (أخضر زمردي ملكي أو كريمي عاجي مع ذهبي دافئ ونقوش هندسية ناعمة)',
+            layoutStyle: 'تصميم تكريمي وقور ومضيء بزخارف إسلامية هندسية عصرية راقية',
+            silhouette: 'زخرفة هندسية إسلامية ذهبية ناعمة مع هلال مضيء',
+            prop: 'فانوس أو مصحف شريف بإطار ذهبي أنيق وإضاءة دافئة'
+          };
         }
         if (ach.category === 'فني' || /رسم|موسيق|مسرح|غناء|فن/.test(hay)) {
-          return { silhouette: 'golden artist palette and brush flourish silhouette', prop: 'golden art palette and creative ribbon in bottom-right corner' };
+          return {
+            palette: 'ألوان إبداعية دافئة ومتناغمة (فيروزي وكهرماني مع لمسات ألوان مائية فنية وذهبي لامع)',
+            layoutStyle: 'تصميم فني إبداعي مميز بلمسات فرشاة ناعمة وتكوين عصري مبهج',
+            silhouette: 'رمز ذهبي أنيق لباليتة ألوان وريشة رسم أو نوتة موسيقية',
+            prop: 'عناصر فنية وإبداعية متناغمة بلمسات ذهبية'
+          };
         }
-        return { silhouette: 'golden rising star and laurel wreath excellence silhouette', prop: 'golden academic scroll and laurel emblem in bottom-right corner' };
+        return {
+          palette: 'ألوان احتفالية عصرية فخمة ومتنوعة (تدرجات ياقوتية أو زمردية أو عاجية مع لمسات ذهبية لامعة)',
+          layoutStyle: 'تصميم تهنئة مدرسي حديث ومبتكر بتكوين متوازن وجذاب بعيد عن القوالب الجامدة',
+          silhouette: 'نجوم وأغصان غار ذهبية مضيئة تعبّر عن التفوق والتميّز',
+          prop: 'درع تفوق أكاديمي أو شهادة ملفوفة بشريط ذهبي'
+        };
       }
 
       function getPatronInfo() {
@@ -10414,8 +10469,7 @@ ${statusLine}`;
       }
 
       function buildGeminiNanoBananaPrompt(a) {
-        const schoolName = (typeof currentSettings !== 'undefined' && currentSettings?.school_name) ? currentSettings.school_name : 'مدارس فضل الحديثة';
-        const eduAdmin = (typeof currentSettings !== 'undefined' && currentSettings?.education_admin) ? currentSettings.education_admin : 'محافظة الجيزة - إدارة الهرم التعليمية';
+        const schoolName = getCleanSchoolNameOnly();
         const patron = getPatronInfo();
         const isF = (document.getElementById('achPosterGender')?.value || 'm') === 'f';
         const heroWord = isF ? 'للبطلة' : 'للبطل';
@@ -10425,33 +10479,32 @@ ${statusLine}`;
         const medal = detectMedalSpec(a.rank_title);
         const vis = detectDisciplineVisuals(a);
 
-        return `صمّم بوستر تهنئة مدرسي فاخر جداً لوسائل التواصل الاجتماعي بمقاس مربع تماماً (1:1)، بنفس أسلوب التصميم المصري الاحترافي الفاخر (انقسام قطري منحني بأشرطة ذهبية ونبيتي لامعة، مع الحفاظ التام والدقيق بنسبة 100% على ملامح وجه الطالب/ة الحقيقية من الصورة المرفقة دون أي تعديل أو تحريف):
+        return `صمّم بوستر تهنئة مدرسي احترافي وفخم لوسائل التواصل الاجتماعي بمقاس مربع تماماً (1:1)، بأسلوب إبداعي متجدد وغير مكرر يتماشى مع طبيعة الحدث والبطولة:
 
-1) الجانب الأيسر (عرض الصورة والشهادة):
-- تضع صورة الطالب/ة المرفقة بشكل واضح ومضيء وممتلئ في الجانب الأيسر.
-- أعلى الزاوية اليسرى: شعار المدرسة الدائري المرفق داخل إطار ذهبي لامع.
-- أسفل اليسار (متداخل بزاوية ميل خفيفة وبإطار أبيض أنيق): صورة شهادة البطولة المرفقة بوضوح.
+1) الهوية البصرية والألوان والرموز (مخصّصة لهذا الحدث):
+- الألوان المقترحة: ${vis.palette}.
+- أسلوب التصميم: ${vis.layoutStyle} (ابتكر تكويناً عصرياً متوازناً وجذاباً يبرز فخامة الإنجاز دون الالتزام بقالب جامد ثابت).
+- رموز ورسومات داعمة متناغمة مع البطولة: ${vis.silhouette}، مع عنصر بصري متناسق في الزاوية (${vis.prop}).
 
-2) الجانب الأيمن (لوحة النصوص الفاخرة على خلفية كحلية داكنة منقوشة):
-- في الأعلى بخط عربي أبيض واضح: «جمهورية مصر العربية» وتحتها «${eduAdmin}».
-- لافتة نبيتي فخمة بإطار ذهبي وأغصان غار ذهبية من الجانبين مكتوب بداخلها بخط 3D ذهبي بارز: «تهنئة».
-- تحتها مباشرة بالترتيب الواضح وبخط عربي سليم 100% خالٍ من أي أخطاء إملائية:
-  • «تتقدم»
-  • شريط نبيتي بإطار ذهبي: «${schoolName}»
-  • «بخالص التهنئة ${heroWord}»
-  • لوحة نبيتي عريضة بإطار ذهبي تحتوي على اسم الطالب في سطر واحد فقط دون تقسيمه على سطرين: «${dispName}»
-  • «${gotWord}»
-  • شريط معدني لامع بأغصان غار وبجانبه أيقونة 3D (${medal.label}) مكتوب فيه: «${a.rank_title}»
-  • «في ${a.championship_name}»${a.organizer ? ` (${a.organizer})` : ''}
-  • صندوق داكن بإطار ذهبي: «الصف: ${a.grade} (${a.section})»
-- بجانب اسم البطولة: لمسة فنية ذهبية (${vis.silhouette}).
+2) الصور المرفقة (أولوية قصوى):
+- ضع صورة الطالب/ة المرفقة بشكل واضح ومضيء وبارز، مع الحفاظ التام والدقيق بنسبة 100% على ملامح الوجه الحقيقية دون أي تعديل أو تحريف.
+- ضع شعار المدرسة الدائري المرفق بشكل واضح وأنيق في الأعلى.
+- أدرج صورة الشهادة المرفقة داخل إطار أنيق واضح ومتناسق مع التصميم (دون أن تغطي وجه الطالب).
 
-3) الشريط السفلي المنحني (نبيتي وذهبي فاخر):
-- أقصى اليسار: كأس ذهبي ثلاثي الأبعاد بشرائط حمراء.
-- في المنتصف: لافتة ذهبية «تحت رعاية» وتحتها بالخط الأبيض العريض «${patron.name}» وتحتها بالذهبي «${patron.title}» وتحتها شريط ذهبي بأغصان غار «${schoolName}».
-- أقصى اليمين: عنصر بصري متناسق مع نوع البطولة (${vis.prop}).
+3) النصوص العربية المطلوبة فقط (بخط عربي واضح وسليم 100% بدون أي أخطاء إملائية):
+- العنوان الرئيسي البارز: «تهنئة»
+- اسم المدرسة فقط: «${schoolName}»
+- عبارة التهنئة: «تتقدم ${schoolName} بخالص التهنئة ${heroWord}»
+- اسم الطالب في سطر واحد فقط (ممنوع تقسيم الاسم على سطرين): «${dispName}»
+- الإنجاز: «${gotWord} ${a.rank_title}» مع أيقونة 3D بارزة مناسبة للمركز (${medal.label})
+- البطولة: «في ${a.championship_name}»${a.organizer ? ` — ${a.organizer}` : ''}
+- الصف الدراسي: «الصف: ${a.grade} (${a.section})»
+- في الشريط السفلي (تذييل الرعاية): «تحت رعاية ${patron.name} — ${patron.title}» واسم المدرسة «${schoolName}».
 
-ملاحظة حاسمة: اجعل جميع الكلمات العربية مقروءة وصحيحة تماماً، واجعل اسم الطالب «${dispName}» في سطر واحد فقط، وحافظ على ملامح الطالب وشعار المدرسة وشهادته من الصور المرفقة بدقة تامة.`;
+4) ممنوعات صارمة في النصوص:
+- ممنوع تماماً كتابة جملة «جمهورية مصر العربية».
+- ممنوع تماماً كتابة «العلاقات العامة والإعلام» أو اسم أي إدارة تعليمية.
+- اكتفِ باسم المدرسة فقط «${schoolName}» والنصوص المذكورة أعلاه دون إضافة أي عبارات زائدة.`;
       }
 
       window.openAchPosterStudio = async function (idParam) {
@@ -10662,7 +10715,7 @@ ${statusLine}`;
         const eduAdmin = (typeof currentSettings !== 'undefined' && currentSettings?.education_admin) ? currentSettings.education_admin : '';
 
         ctx.fillStyle = '#e2e8f0';
-        drawSingleLineAutoFit(ctx, eduAdmin || 'جمهورية مصر العربية — وزارة التربية والتعليم', RX, 95, RMAX, 23, 16, '800');
+        drawSingleLineAutoFit(ctx, getCleanSchoolNameOnly(), RX, 95, RMAX, 26, 18, '900');
 
         // "تهنئة" Luxury Plaque
         ctx.fillStyle = th.plaque;
