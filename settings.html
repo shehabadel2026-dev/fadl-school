@@ -6,7 +6,7 @@
   <link rel="manifest" href="./manifest-admin.json" />
   <link rel="apple-touch-icon" href="./icon-admin-192.png" />
   <meta name="theme-color" content="#0f3d75" />
-  <title>مركز التحكم والإعدادات الشامل — V.41.1-23122026</title>
+  <title>مركز التحكم والإعدادات الشامل — V.42.5-24122026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -150,7 +150,7 @@
     [data-device-switcher-wrap], .device-mode-switcher-wrap { display: none !important; }
 
   
-    /* === V.41.1-23122026 Standalone Control Center (settings.html) === */
+    /* === V.42.5-24122026 Standalone Control Center (settings.html) === */
     body.standalone-settings-mode #adminSidebar,
     body.standalone-settings-mode aside:not(#proSettingsSidebar),
     body.standalone-settings-mode #desktopUtilityBar,
@@ -218,6 +218,264 @@
     }
     html.dark input::placeholder, html.dark textarea::placeholder { color: #94a3b8 !important; }
     html.dark label, html.dark h1, html.dark h2, html.dark h3, html.dark h4 { color: #f8fafc !important; }
+  
+    /* ================= V.42.4: 3-MODE INVERSE CONTRAST SYSTEM (LIGHT / CALM BLUE / DARK) ================= */
+    :root {
+      color-scheme: light;
+    }
+
+    /* ---------- 🌊 MODE 2: CALM BLUE (EYE-FRIENDLY MID TONE) ---------- */
+    html.theme-calm { color-scheme: light; }
+    html.theme-calm body {
+      background-color: #d8e5f3 !important;
+      color: #0e243e !important;
+    }
+    html.theme-calm .bg-white,
+    html.theme-calm .bg-white\/90,
+    html.theme-calm .bg-white\/95,
+    html.theme-calm #desktopUtilityBar,
+    html.theme-calm #achPosterModal > div {
+      background-color: #edf4fb !important;
+      color: #0e243e !important;
+      border-color: #9cb9d6 !important;
+    }
+    html.theme-calm .bg-slate-50,
+    html.theme-calm .bg-slate-50\/70,
+    html.theme-calm .bg-slate-50\/80,
+    html.theme-calm .bg-slate-50\/90 {
+      background-color: #dfeaf6 !important;
+      color: #0e243e !important;
+      border-color: #a6c1dc !important;
+    }
+    html.theme-calm .bg-slate-100,
+    html.theme-calm .bg-slate-100\/90,
+    html.theme-calm .bg-slate-200,
+    html.theme-calm .bg-slate-200\/80 {
+      background-color: #cddff2 !important;
+      color: #0e243e !important;
+      border-color: #94b2d0 !important;
+    }
+    html.theme-calm .text-slate-950,
+    html.theme-calm .text-slate-900,
+    html.theme-calm .text-slate-800,
+    html.theme-calm .text-black,
+    html.theme-calm h1, html.theme-calm h2, html.theme-calm h3, html.theme-calm h4,
+    html.theme-calm label {
+      color: #0e243e !important;
+    }
+    html.theme-calm .text-slate-700,
+    html.theme-calm .text-slate-600,
+    html.theme-calm .text-slate-500 {
+      color: #244365 !important;
+    }
+    html.theme-calm .border-slate-100,
+    html.theme-calm .border-slate-200,
+    html.theme-calm .border-slate-300 {
+      border-color: #9cb9d6 !important;
+    }
+    html.theme-calm thead,
+    html.theme-calm thead.bg-slate-50 {
+      background-color: #c5d9ee !important;
+      color: #0e243e !important;
+    }
+    html.theme-calm tbody tr:hover {
+      background-color: #d6e6f6 !important;
+    }
+    html.theme-calm input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+    html.theme-calm select,
+    html.theme-calm textarea {
+      background-color: #f7fbff !important;
+      color: #0e243e !important;
+      border-color: #8fb0d1 !important;
+    }
+    html.theme-calm input::placeholder,
+    html.theme-calm textarea::placeholder {
+      color: #4f6d8c !important;
+    }
+    html.theme-calm .bg-slate-900,
+    html.theme-calm .bg-slate-950,
+    html.theme-calm .bg-slate-800,
+    html.theme-calm .bg-teal-700,
+    html.theme-calm .bg-teal-800,
+    html.theme-calm .bg-indigo-700,
+    html.theme-calm .bg-purple-700,
+    html.theme-calm .bg-rose-600,
+    html.theme-calm .bg-rose-950,
+    html.theme-calm .bg-emerald-900 {
+      color: #f8fafc !important;
+    }
+    html.theme-calm .bg-slate-900 *,
+    html.theme-calm .bg-slate-950 *,
+    html.theme-calm .bg-slate-800 * {
+      color: inherit;
+    }
+    html.theme-calm .bg-amber-400,
+    html.theme-calm .bg-amber-500 {
+      color: #0f172a !important;
+    }
+    html.theme-calm .bg-slate-900 h1, html.theme-calm .bg-slate-900 h2, html.theme-calm .bg-slate-900 h3,
+    html.theme-calm .bg-slate-900 label, html.theme-calm .bg-slate-900 p,
+    html.theme-calm .bg-slate-950 label, html.theme-calm .bg-slate-950 p,
+    html.theme-calm .bg-gradient-to-l.text-white *,
+    html.theme-calm .bg-gradient-to-r.text-white * {
+      color: #f8fafc !important;
+    }
+    html.theme-calm .text-amber-300, html.theme-calm .text-amber-200 {
+      color: #fde68a !important;
+    }
+    html.theme-calm #v21HeroBanner {
+      background-image: linear-gradient(to left, #173a5e, #245785, #0f766e) !important;
+      color: #ffffff !important;
+    }
+    html.theme-calm #v21HeroBanner * {
+      color: #f0f9ff !important;
+    }
+
+    /* ---------- 🌙 MODE 3: DARK MODE (GLOBAL INVERSE CONTRAST FIX) ---------- */
+    html.dark-mode { color-scheme: dark; }
+    html.dark-mode body {
+      background-color: #0b1220 !important;
+      color: #f1f5f9 !important;
+    }
+    html.dark-mode .bg-white,
+    html.dark-mode .bg-white\/90,
+    html.dark-mode .bg-white\/95,
+    html.dark-mode #desktopUtilityBar,
+    html.dark-mode #achPosterModal > div {
+      background-color: #162033 !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    html.dark-mode .bg-slate-50,
+    html.dark-mode .bg-slate-50\/70,
+    html.dark-mode .bg-slate-50\/80,
+    html.dark-mode .bg-slate-50\/90 {
+      background-color: #0f172a !important;
+      color: #e2e8f0 !important;
+      border-color: #334155 !important;
+    }
+    html.dark-mode .bg-slate-100,
+    html.dark-mode .bg-slate-100\/90,
+    html.dark-mode .bg-slate-200,
+    html.dark-mode .bg-slate-200\/80 {
+      background-color: #263449 !important;
+      color: #f8fafc !important;
+      border-color: #475569 !important;
+    }
+    /* Global inverse text across modals, headers, cards & forms (fixes black-on-dark!) */
+    html.dark-mode .text-slate-950,
+    html.dark-mode .text-slate-900,
+    html.dark-mode .text-slate-800,
+    html.dark-mode .text-black,
+    html.dark-mode h1, html.dark-mode h2, html.dark-mode h3, html.dark-mode h4,
+    html.dark-mode label {
+      color: #f8fafc !important;
+    }
+    html.dark-mode .text-slate-700,
+    html.dark-mode .text-slate-600,
+    html.dark-mode .text-slate-500 {
+      color: #cbd5e1 !important;
+    }
+    html.dark-mode .border-slate-100,
+    html.dark-mode .border-slate-200,
+    html.dark-mode .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    /* CRITICAL FIX: Never allow white-on-white inputs, selects, options, or textareas! */
+    html.dark-mode input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+    html.dark-mode select,
+    html.dark-mode option,
+    html.dark-mode textarea {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #475569 !important;
+    }
+    html.dark-mode input::placeholder,
+    html.dark-mode textarea::placeholder {
+      color: #94a3b8 !important;
+    }
+    /* Keep dark ink on bright yellow/amber/emerald/white action buttons */
+    html.dark-mode .bg-amber-400,
+    html.dark-mode .bg-amber-500,
+    html.dark-mode .bg-amber-300,
+    html.dark-mode .bg-yellow-400 {
+      color: #0f172a !important;
+    }
+    html.dark-mode .bg-amber-400 *,
+    html.dark-mode .bg-amber-500 * {
+      color: #0f172a !important;
+    }
+    /* Keep bright readable text on dark accent buttons inside modal */
+    html.dark-mode .bg-slate-900,
+    html.dark-mode .bg-slate-950,
+    html.dark-mode .bg-teal-700,
+    html.dark-mode .bg-purple-700,
+    html.dark-mode .bg-rose-600,
+    html.dark-mode .bg-rose-950,
+    html.dark-mode .bg-emerald-900 {
+      color: #f8fafc !important;
+    }
+    html.dark-mode .bg-rose-950 .text-amber-300,
+    html.dark-mode .bg-slate-900 .text-amber-300,
+    html.dark-mode .bg-slate-950 .text-amber-300 {
+      color: #fde047 !important;
+    }
+    html.dark-mode .bg-emerald-900 .text-amber-200 {
+      color: #fde68a !important;
+    }
+    html.dark-mode .bg-amber-50 .text-slate-900,
+    html.dark-mode .bg-amber-50 .text-amber-950 {
+      color: #fde68a !important;
+    }
+    /* Modal header & button polish */
+    #achPosterModal .poster-modal-title {
+      letter-spacing: 0;
+      line-height: 1.4;
+    }
+    #achPosterModal select,
+    #achPosterModal textarea,
+    #achPosterModal input[type="text"] {
+      transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+
+    /* === V.42.5: Explicit #proSettingsTopbar & header button contrast fixes === */
+    html.dark-mode #proSettingsTopbar {
+      background-color: #162033 !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    html.dark-mode #proSettingsTopbar h1,
+    html.dark-mode #proSettingsTopbar .text-slate-900 {
+      color: #f8fafc !important;
+    }
+    html.dark-mode #proSettingsTopbar #proSettingsSchoolLabel,
+    html.dark-mode #proSettingsTopbar .text-slate-500 {
+      color: #cbd5e1 !important;
+    }
+    html.dark-mode #proSettingsTopbar a.bg-amber-50 {
+      background-color: #3b2a08 !important;
+      color: #fde68a !important;
+      border-color: #b45309 !important;
+    }
+    html.dark-mode #proSettingsTopbar a.bg-teal-50 {
+      background-color: #0d2e33 !important;
+      color: #99f6e4 !important;
+      border-color: #0f766e !important;
+    }
+    html.theme-calm #proSettingsTopbar {
+      background-color: #edf4fb !important;
+      color: #0e243e !important;
+      border-color: #9cb9d6 !important;
+    }
+    html.theme-calm #proSettingsTopbar h1,
+    html.theme-calm #proSettingsTopbar .text-slate-900 {
+      color: #0e243e !important;
+    }
+    html.theme-calm #proSettingsTopbar #proSettingsSchoolLabel {
+      color: #244365 !important;
+    }
+
   </style>
 </head>
 <body class="standalone-settings-mode min-h-screen">
@@ -344,7 +602,7 @@
           <button type="button" onclick="openWallboardMode()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-800 transition">📺 شاشة حية</button>
           <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت التطبيق</button>
           <a href="./index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800 transition">بوابة الطالب ↗</a>
-          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.41.1-23122026</span>
+          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.42.5-24122026</span>
         </div>
       </div>
       <!-- Internal Team Notice Banner (Visible to Staff & Admins only, never to Students) -->
@@ -1019,7 +1277,7 @@
 
       <!-- VIEW 5: SCHOOL BRANDING & SETTINGS + ACADEMIC YEAR RESET -->
             <section id="view-settings" class="w-full">
-        <!-- V.41.1-23122026 Standalone Control Center Header -->
+        <!-- V.42.5-24122026 Standalone Control Center Header -->
         <div id="proSettingsTopbar" class="sticky top-0 z-30 mb-5 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-700 to-sky-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">⚙️</div>
@@ -1027,7 +1285,7 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">مركز التحكم والإعدادات الشامل</h1>
                 <span dir="ltr" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-900 text-teal-300 border border-teal-500/40 font-mono text-[11px] font-extrabold">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>V.41.1-23122026
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>V.42.5-24122026
                 </span>
               </div>
               <p id="proSettingsSchoolLabel" class="text-[11px] text-slate-500 font-semibold truncate">إدارة متكاملة ومفصولة لبوابة الطلاب وبوابة الإدارة والنظام</p>
@@ -1046,7 +1304,7 @@
           </div>
         </div>
 
-        <!-- V.41.1-23122026 Control Center 2-Column Layout -->
+        <!-- V.42.5-24122026 Control Center 2-Column Layout -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <!-- Portal-Separated Navigation Sidebar -->
           <aside id="proSettingsSidebar" class="lg:col-span-3 lg:sticky lg:top-24 bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-sm space-y-1">
@@ -1105,7 +1363,7 @@
           <!-- Main Settings Workspace -->
           <div id="proSettingsMainCol" class="lg:col-span-9 space-y-5 min-w-0">
             <!-- Hardcoded Developer About Tab (Code-Locked, Not Editable from App) -->
-            <!-- V.41.1-23122026: Unified Portal Full CMS & Dynamic Cards Manager -->
+            <!-- V.42.5-24122026: Unified Portal Full CMS & Dynamic Cards Manager -->
             <div id="proUnifiedPortalCard" data-pro-section="unified_portal" class="pro-hidden bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-5">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                 <div>
@@ -1166,7 +1424,7 @@
               </div>
             </div>
 
-            <!-- V.41.1-23122026: Achievements Portal + Cloud Auto-Backup Policy Card -->
+            <!-- V.42.5-24122026: Achievements Portal + Cloud Auto-Backup Policy Card -->
             <div id="proAchievementsPortalCard" data-pro-section="achievements_portal" class="pro-hidden bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-5">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                 <div>
@@ -1229,7 +1487,7 @@
                   </div>
                 </div>
                 <div dir="ltr" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-950/80 border border-teal-400/40 text-teal-300 font-mono text-xs font-extrabold">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>V.41.1-23122026
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>V.42.5-24122026
                 </div>
               </div>
 
@@ -1275,7 +1533,7 @@
                 </div>
 
                 <div class="rounded-xl bg-teal-50/70 border border-teal-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div class="font-bold text-teal-900">رقم الإصدار الحالي: <span dir="ltr" class="font-mono font-extrabold">V.41.1-23122026</span></div>
+                  <div class="font-bold text-teal-900">رقم الإصدار الحالي: <span dir="ltr" class="font-mono font-extrabold">V.42.5-24122026</span></div>
                   <div class="font-bold text-slate-600">تاريخ الإصدار: 22 / 12 / 2026</div>
                 </div>
               </div>
@@ -2007,7 +2265,7 @@
                 </div>
         </div>
 
-        <!-- V.41.1-23122026 Floating Sticky Save Bar -->
+        <!-- V.42.5-24122026 Floating Sticky Save Bar -->
         <div id="proStickySaveBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-xl bg-slate-900 text-white border border-teal-500/50 rounded-2xl px-4 py-3 shadow-2xl flex items-center justify-between gap-3">
           <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-teal-200">
             <span>⚠️</span><span>لديك تعديلات غير محفوظة في الإعدادات</span>
@@ -6211,18 +6469,50 @@
     }
 
     // #5 Dark Mode Toggle
+
+    // V.42.4: 3-Mode Theme Switcher (light -> calm -> dark)
+    function applyAdminThemeMode(mode) {
+      const m = (mode === 'calm' || mode === 'dark') ? mode : 'light';
+      document.documentElement.classList.toggle('dark-mode', m === 'dark');
+      document.documentElement.classList.toggle('theme-calm', m === 'calm');
+      const labels = {
+        light: '☀️ نهاري',
+        calm:  '🌊 أزرق هادئ',
+        dark:  '🌙 ليلي'
+      };
+      const cls = {
+        light: 'px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[11px] font-extrabold text-amber-900 transition',
+        calm:  'px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border border-sky-400 text-[11px] font-extrabold text-sky-950 transition',
+        dark:  'px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-500 text-[11px] font-extrabold text-amber-300 transition'
+      };
+      ['adminDarkToggleBtn', 'proDarkToggleBtn'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.textContent = labels[m];
+          btn.className = cls[m];
+          btn.title = 'اضغط للتبديل: نهاري ← أزرق هادئ ← ليلي';
+        }
+      });
+      if (typeof syncChartsDarkTheme === 'function') syncChartsDarkTheme(m === 'dark');
+    }
     function applyAdminDarkMode(isDark) {
-      document.documentElement.classList.toggle('dark-mode', isDark);
-      const btn = document.getElementById('adminDarkToggleBtn');
-      if (btn) btn.textContent = isDark ? '☀️ نهاري' : '🌙 ليلي';
-      if (typeof syncChartsDarkTheme === 'function') syncChartsDarkTheme(isDark);
+      applyAdminThemeMode(isDark ? 'dark' : 'light');
     }
     function toggleAdminDarkMode() {
-      const next = !document.documentElement.classList.contains('dark-mode');
-      localStorage.setItem('fadl_dark_mode', next ? '1' : '0');
-      applyAdminDarkMode(next);
+      const cur = localStorage.getItem('fadl_ui_theme')
+        || (document.documentElement.classList.contains('dark-mode') ? 'dark' : (document.documentElement.classList.contains('theme-calm') ? 'calm' : 'light'));
+      const order = ['light', 'calm', 'dark'];
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      localStorage.setItem('fadl_ui_theme', next);
+      localStorage.setItem('fadl_dark_mode', next === 'dark' ? '1' : '0');
+      applyAdminThemeMode(next);
     }
-    applyAdminDarkMode(localStorage.getItem('fadl_dark_mode') === '1');
+    (function initAdminThemeV424() {
+      const saved = localStorage.getItem('fadl_ui_theme')
+        || (localStorage.getItem('fadl_dark_mode') === '1' ? 'dark' : 'light');
+      applyAdminThemeMode(saved);
+    })();
+
 
     // #13 Desktop Notification API enhancement
     function fireDesktopNotification(title, body) {
@@ -9114,7 +9404,7 @@
 
   <script>
     // =========================================================================
-    // V.41.1-23122026 PROFESSIONAL SEPARATED SETTINGS CONTROL CENTER ENGINE
+    // V.42.5-24122026 PROFESSIONAL SEPARATED SETTINGS CONTROL CENTER ENGINE
     // =========================================================================
     (function () {
       let currentProTab = 'branding';
@@ -9309,7 +9599,7 @@
 
   <script>
     // =========================================================================
-    // V.41.1-23122026: UNIFIED PORTAL CMS + ACHIEVEMENTS & STORAGE POLICY MANAGER
+    // V.42.5-24122026: UNIFIED PORTAL CMS + ACHIEVEMENTS & STORAGE POLICY MANAGER
     // =========================================================================
     (function () {
       const DEFAULT_UP_CARDS = [
