@@ -322,7 +322,7 @@
           <button type="button" onclick="openWallboardMode()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-800 transition">📺 شاشة حية</button>
           <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت التطبيق</button>
           <a href="./index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800 transition">بوابة الطالب ↗</a>
-          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.41.2-23122026</span>
+          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.41.4-23122026</span>
         </div>
       </div>
       <!-- Internal Team Notice Banner (Visible to Staff & Admins only, never to Students) -->
@@ -338,7 +338,7 @@
 
 
       <!-- VIEW 1: DASHBOARD -->
-            <!-- V.41.2-23122026 Live Cloud Storage Monitor Bar (Color-Shifting Progress + Safe Purge Trigger) -->
+            <!-- V.41.4-23122026 Live Cloud Storage Monitor Bar (Color-Shifting Progress + Safe Purge Trigger) -->
       <div id="liveCloudStorageBar" class="mb-4 bg-white rounded-2xl border border-slate-200/90 px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 flex-1 min-w-[240px]">
           <div id="cloudStorageStatusDot" class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center text-lg shrink-0">☁️</div>
@@ -1020,7 +1020,7 @@
       </section>
 
       <!-- VIEW 5: SCHOOL BRANDING & SETTINGS + ACADEMIC YEAR RESET -->
-            <!-- V.41.2-23122026: Student Championships & Achievements Management View -->
+            <!-- V.41.4-23122026: Student Championships & Achievements Management View -->
       <section id="view-achievements" class="hidden space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -8860,7 +8860,7 @@
   </div>
 
 
-  <!-- V.41.2-23122026: Student Achievement Detail & Single-Student ZIP Modal -->
+  <!-- V.41.4-23122026: Student Achievement Detail & Single-Student ZIP Modal -->
   <div id="achDetailModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[92vh] overflow-y-auto space-y-5">
       <!-- Card Header -->
@@ -9055,9 +9055,9 @@
     </div>
   </div>
 
-  <!-- V.41.2-23122026: Safe Cloud Backup & Purge Wizard Modal (75% / Monthly) -->
-    <!-- V.41.2-23122026: Auto Facebook Congratulatory Poster Studio Modal (1080x1350 4:5) -->
-  <!-- V.41.2-23122026: Square 1:1 Poster Studio + Gemini (Nano Banana) Semi-Auto Launcher -->
+  <!-- V.41.4-23122026: Safe Cloud Backup & Purge Wizard Modal (75% / Monthly) -->
+    <!-- V.41.4-23122026: Auto Facebook Congratulatory Poster Studio Modal (1080x1350 4:5) -->
+  <!-- V.41.4-23122026: Square 1:1 Poster Studio + Gemini (Nano Banana) Semi-Auto Launcher -->
   <div id="achPosterModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-5xl w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[94vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 gap-2">
@@ -9142,7 +9142,7 @@
     </div>
   </div>
 
-  <!-- V.41.2-23122026: Custom Certificate Templates Designer & Batch Print Studio Modal -->
+  <!-- V.41.4-23122026: Custom Certificate Templates Designer & Batch Print Studio Modal -->
   <div id="achCertModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-5xl w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[94vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 gap-2">
@@ -9360,7 +9360,7 @@
 
   <script>
     // =========================================================================
-    // V.41.2-23122026: ACHIEVEMENTS PORTAL ADMIN + LIVE CLOUD STORAGE + SAFE PURGE
+    // V.41.4-23122026: ACHIEVEMENTS PORTAL ADMIN + LIVE CLOUD STORAGE + SAFE PURGE
     // =========================================================================
     (function () {
       let allAchievements = [];
@@ -10468,43 +10468,70 @@ ${statusLine}`;
         return `🏆✨ تهنئة وفخر من ${schoolName} ✨🏆\n\nتتقدم إدارة المدرسة بخالص التهنئة ${heroWord}:\n🌟 ${dispName}\n📚 الصف: ${a.grade} (${a.section})\n\nبمناسبة ${gotWord} على:\n🥇 ${a.rank_title}\n🏆 في: ${a.championship_name}${a.organizer ? ` (${a.organizer})` : ''}\n🌍 المستوى: ${a.level} — ${a.category}\n\nنتمنى ${wishWord} دوام التفوق والنجاح والتميّز دائماً! 🎉👏\n\n🎖️ تحت رعاية:\n${patron.name}\n${patron.title}\n\n#أبطال_المدرسة #تفوق_وإنجاز #لوحة_الشرف`;
       }
 
+      function getCategoryFieldPhrase(category) {
+        const map = {
+          'تكنولوجي': 'في مجال التكنولوجيا والابتكار الرقمي',
+          'علمي': 'في مجال التفوق العلمي والبحثي',
+          'رياضي': 'في المجال الرياضي والبطولات',
+          'ثقافي': 'في المجال الثقافي والأدبي',
+          'فني': 'في المجال الفني والإبداعي',
+          'ديني': 'في مجال القرآن الكريم والعلوم الدينية'
+        };
+        return map[category] || 'في مجال التفوق والتميّز الطلابي';
+      }
+
       function buildGeminiNanoBananaPrompt(a) {
         const schoolName = getCleanSchoolNameOnly();
         const patron = getPatronInfo();
         const isF = (document.getElementById('achPosterGender')?.value || 'm') === 'f';
-        const heroWord = isF ? 'للبطلة' : 'للبطل';
-        const gotWord = isF ? 'بمناسبة حصولها على' : 'بمناسبة حصوله على';
         const nameMode = document.getElementById('achPosterNameMode')?.value || 'autofit';
         const dispName = formatDisplayStudentName(a.student_name, nameMode);
         const medal = detectMedalSpec(a.rank_title);
         const vis = detectDisciplineVisuals(a);
+        const fieldPhrase = getCategoryFieldPhrase(a.category);
 
-        return `صمّم بوستر تهنئة مدرسي احترافي وفخم لوسائل التواصل الاجتماعي بمقاس مربع تماماً (1:1)، بأسلوب إبداعي متجدد وغير مكرر يتماشى مع طبيعة الحدث والبطولة:
+        const genderRef = isF ? 'طالبة (مؤنث: للبطلة / للطالبة المتفوقة — حصولها / إتمامها / تميّزها)' : 'طالب (مذكر: للبطل / للطالب المتفوق — حصوله / إتمامه / تميّزه)';
 
-1) الهوية البصرية والألوان والرموز (مخصّصة لهذا الحدث):
-- الألوان المقترحة: ${vis.palette}.
-- أسلوب التصميم: ${vis.layoutStyle} (ابتكر تكويناً عصرياً متوازناً وجذاباً يبرز فخامة الإنجاز دون الالتزام بقالب جامد ثابت).
-- رموز ورسومات داعمة متناغمة مع البطولة: ${vis.silhouette}، مع عنصر بصري متناسق في الزاوية (${vis.prop}).
+        return `صمّم بوستر تهنئة مدرسي فاخر واحترافي بمقاس مربع (1:1)، بألوان وتكوين متجدد يتماشى مع طبيعة الحدث، وبنفس أسلوب الكتابة العربية المنظّم والواضح داخل لافتات وأشرطة ذهبية فخمة:
 
-2) الصور المرفقة (أولوية قصوى):
-- ضع صورة الطالب/ة المرفقة بشكل واضح ومضيء وبارز، مع الحفاظ التام والدقيق بنسبة 100% على ملامح الوجه الحقيقية دون أي تعديل أو تحريف.
-- ضع شعار المدرسة الدائري المرفق بشكل واضح وأنيق في الأعلى.
-- أدرج صورة الشهادة المرفقة داخل إطار أنيق واضح ومتناسق مع التصميم (دون أن تغطي وجه الطالب).
+1) القراءة المرنة لسبب التكريم من الشهادة المرفقة (خطوة أساسية قبل التصميم):
+- اقرأ الشهادة المرفقة بدقة واستخرج منها **سبب التكريم الحقيقي وتفاصيله الدقيقة** (هل هي شهادة إتمام مبادرة/برنامج تدريبي، أم بطولة رياضية بمركز محدد، أم شهادة تفوق/تميّز؟ مع استخراج المستوى أو الدفعة أو الفئة العمرية أو اسم المسابقة الكامل كما هو مكتوب على الشهادة).
+- صُغ عبارات التهنئة بمرونة كاملة لتطابق ما في الشهادة مع مراعاة جنس الطالب: (${genderRef}):
+  • إذا كانت الشهادة لإتمام مبادرة أو دورة: استخدم «بخالص التهنئة للطالب المتفوق / للطالبة المتفوقة» ← «بمناسبة إتمامه/إتمامها بنجاح» ثم اسم المبادرة والمستوى/الدفعة من الشهادة (ويمكن كتابة الاسم الإنجليزي أو المستوى أسفل الشريط الذهبي إذا كان بارزاً على الشهادة).
+  • إذا كانت الشهادة لبطولة بمركز محدد: استخدم «بخالص التهنئة للبطل / للبطلة» ← «بمناسبة حصوله/حصولها على [المركز من الشهادة]» مع أيقونة 3D مناسبة للمركز (${medal.label}) ثم اسم البطولة والفئة/التفاصيل من الشهادة.
+  • إذا كانت شهادة تقدير أو تميّز عام: استخدم صياغة مناسبة مثل «بمناسبة تميّزه/تميّزها المشرف في ...» بحسب نص الشهادة.
+- بيانات مساعدة من السجل للتأكيد (في حال عدم وضوح جزء في الشهادة):
+  • اسم البطولة/المبادرة المسجّل: «${a.championship_name}»
+  • المركز/التقدير المسجّل: «${a.rank_title}» (مستوى: ${a.level})${a.organizer ? ` — الجهة: ${a.organizer}` : ''}${a.details ? `\n  • تفاصيل إضافية: «${a.details}»` : ''}
 
-3) النصوص العربية المطلوبة فقط (بخط عربي واضح وسليم 100% بدون أي أخطاء إملائية):
-- العنوان الرئيسي البارز: «تهنئة»
-- اسم المدرسة فقط: «${schoolName}»
-- عبارة التهنئة: «تتقدم ${schoolName} بخالص التهنئة ${heroWord}»
-- اسم الطالب في سطر واحد فقط (ممنوع تقسيم الاسم على سطرين): «${dispName}»
-- الإنجاز: «${gotWord} ${a.rank_title}» مع أيقونة 3D بارزة مناسبة للمركز (${medal.label})
-- البطولة: «في ${a.championship_name}»${a.organizer ? ` — ${a.organizer}` : ''}
-- الصف الدراسي: «الصف: ${a.grade} (${a.section})»
-- في الشريط السفلي (تذييل الرعاية): «تحت رعاية ${patron.name} — ${patron.title}» واسم المدرسة «${schoolName}».
+2) أسلوب الكتابة والتسلسل النصي داخل التصميم (بخط عربي عريض وواضح جداً بدون أي أخطاء إملائية):
+- في قوس علوي أنيق أعلى التصميم: «${schoolName}» فقط.
+- لافتة رئيسية مزخرفة محاطة بغصنَي غار ذهبيين بخط 3D ذهبي بارز: «تهنئة»
+- سطر قصير تحتها: «تتقدم»
+- داخل لافتة داكنة بإطار ذهبي: «${schoolName}»
+- سطر الصفة المناسب للشهادة («بخالص التهنئة للبطل/للبطلة» أو «للطالب المتفوق/للطالبة المتفوقة»).
+- داخل لوحة نبيتي عريضة بإطار ذهبي (اسم الطالب في سطر واحد فقط دون تقسيمه على سطرين): «${dispName}»
+- سطر سبب التكريم المستخرج من الشهادة (مثل «بمناسبة إتمامه/ها بنجاح» أو «بمناسبة حصوله/ها على ...»).
+- داخل شريط ذهبي عريض (Golden Ribbon): اسم البطولة أو المبادرة كما في الشهادة، وأسفله تفاصيل المستوى/الدفعة/الفئة المستخرجة من الشهادة بوضوح.
+- داخل كبسولة داكنة بإطار ذهبي: «${fieldPhrase}» (الصف: ${a.grade} — ${a.section}).
+- في الشريط السفلي المنحني للرعاية:
+  لافتة ذهبية: «تحت رعاية»
+  تحتها بالأبيض العريض: «${patron.name}»
+  تحتها بالذهبي: «${patron.title}»
 
-4) ممنوعات صارمة في النصوص:
-- ممنوع تماماً كتابة جملة «جمهورية مصر العربية».
-- ممنوع تماماً كتابة «العلاقات العامة والإعلام» أو اسم أي إدارة تعليمية.
-- اكتفِ باسم المدرسة فقط «${schoolName}» والنصوص المذكورة أعلاه دون إضافة أي عبارات زائدة.`;
+3) الهوية البصرية والألوان والرموز (متنوعة حسب الحدث — غير ثابتة):
+- الألوان: ${vis.palette}.
+- أسلوب التكوين: ${vis.layoutStyle} (ابتكر خلفية وتوزيعاً مشرقاً وفخماً يبرز النص العربي بتباين عالٍ).
+- الرموز والعناصر الداعمة: ${vis.silhouette}، مع عنصر بصري ثلاثي الأبعاد أنيق في الزاوية (${vis.prop}).
+
+4) الصور المرفقة (أولوية قصوى):
+- أظهر الطالب/ة من الصورة المرفقة بوضوح وإضاءة احترافية مع الحفاظ التام بنسبة 100% على ملامح الوجه الحقيقية دون أي تغيير.
+- ضع شعار المدرسة الدائري المرفق بوضوح في الزاوية العلوية اليسرى داخل إطار ذهبي.
+- أظهر الشهادة المرفقة بوضوح وأناقة (بيد الطالب/ة أو داخل إطار واضح في الجانب الأيسر) مع الحفاظ على وضوح نصوصها كما هي.
+
+5) ممنوعات صارمة:
+- ممنوع تماماً كتابة «جمهورية مصر العربية» أو «العلاقات العامة والإعلام» أو اسم أي إدارة تعليمية.
+- اكتفِ فقط باسم المدرسة «${schoolName}» والنصوص المذكورة أعلاه دون إضافة أي عبارات زائدة.`;
       }
 
       window.openAchPosterStudio = async function (idParam) {
