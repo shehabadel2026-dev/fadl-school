@@ -1,0 +1,294 @@
+/* ============================================================================
+ * Unified 3-Mode Theme & Inverse Contrast System (V.43.0-24122026)
+ * Modes:
+ *   - Default (Light):    ☀️ نهاري
+ *   - html.theme-calm:    🌊 أزرق هادئ (Eye-friendly mid tone)
+ *   - html.dark-mode:     🌙 ليلي (High-contrast dark mode)
+ * Single source of truth for all 6 portals — zero duplicated overrides.
+ * ============================================================================ */
+
+:root {
+  color-scheme: light;
+  --ui-bg: #f1f5f9;
+  --ui-surface: #ffffff;
+  --ui-surface-alt: #f8fafc;
+  --ui-surface-chip: #e2e8f0;
+  --ui-text: #0f172a;
+  --ui-text-muted: #475569;
+  --ui-border: #cbd5e1;
+  --ui-input-bg: #ffffff;
+  --ui-input-text: #0f172a;
+  --ui-input-border: #cbd5e1;
+}
+
+/* ---------- 🌊 MODE 2: CALM BLUE (Eye-Friendly Mid Tone) ---------- */
+html.theme-calm {
+  color-scheme: light;
+  --ui-bg: #d8e5f3;
+  --ui-surface: #edf4fb;
+  --ui-surface-alt: #dfeaf6;
+  --ui-surface-chip: #cddff2;
+  --ui-text: #0e243e;
+  --ui-text-muted: #244365;
+  --ui-border: #9cb9d6;
+  --ui-input-bg: #f7fbff;
+  --ui-input-text: #0e243e;
+  --ui-input-border: #8fb0d1;
+}
+
+/* ---------- 🌙 MODE 3: DARK MODE (Full Inverse Contrast) ---------- */
+html.dark-mode {
+  color-scheme: dark;
+  --ui-bg: #0b1220;
+  --ui-surface: #162033;
+  --ui-surface-alt: #0f172a;
+  --ui-surface-chip: #263449;
+  --ui-text: #f8fafc;
+  --ui-text-muted: #cbd5e1;
+  --ui-border: #334155;
+  --ui-input-bg: #0f172a;
+  --ui-input-text: #f8fafc;
+  --ui-input-border: #475569;
+}
+
+/* ---------- Shared Adaptive Rules (Calm Blue & Dark Mode) ---------- */
+html.theme-calm body,
+html.dark-mode body {
+  background-color: var(--ui-bg) !important;
+  color: var(--ui-text) !important;
+}
+
+html.theme-calm .bg-white,
+html.theme-calm .bg-white\/90,
+html.theme-calm .bg-white\/95,
+html.theme-calm #desktopUtilityBar,
+html.theme-calm #proSettingsTopbar,
+html.theme-calm #achPosterModal > div,
+html.dark-mode .bg-white,
+html.dark-mode .bg-white\/90,
+html.dark-mode .bg-white\/95,
+html.dark-mode #desktopUtilityBar,
+html.dark-mode #proSettingsTopbar,
+html.dark-mode #achPosterModal > div {
+  background-color: var(--ui-surface) !important;
+  color: var(--ui-text) !important;
+  border-color: var(--ui-border) !important;
+}
+
+html.theme-calm .bg-slate-50,
+html.theme-calm .bg-slate-50\/70,
+html.theme-calm .bg-slate-50\/80,
+html.theme-calm .bg-slate-50\/90,
+html.dark-mode .bg-slate-50,
+html.dark-mode .bg-slate-50\/70,
+html.dark-mode .bg-slate-50\/80,
+html.dark-mode .bg-slate-50\/90 {
+  background-color: var(--ui-surface-alt) !important;
+  color: var(--ui-text) !important;
+  border-color: var(--ui-border) !important;
+}
+
+html.theme-calm .bg-slate-100,
+html.theme-calm .bg-slate-100\/90,
+html.theme-calm .bg-slate-200,
+html.theme-calm .bg-slate-200\/80,
+html.dark-mode .bg-slate-100,
+html.dark-mode .bg-slate-100\/90,
+html.dark-mode .bg-slate-200,
+html.dark-mode .bg-slate-200\/80 {
+  background-color: var(--ui-surface-chip) !important;
+  color: var(--ui-text) !important;
+  border-color: var(--ui-border) !important;
+}
+
+html.theme-calm .text-slate-950,
+html.theme-calm .text-slate-900,
+html.theme-calm .text-slate-800,
+html.theme-calm .text-black,
+html.theme-calm h1, html.theme-calm h2, html.theme-calm h3, html.theme-calm h4,
+html.theme-calm label,
+html.dark-mode .text-slate-950,
+html.dark-mode .text-slate-900,
+html.dark-mode .text-slate-800,
+html.dark-mode .text-black,
+html.dark-mode h1, html.dark-mode h2, html.dark-mode h3, html.dark-mode h4,
+html.dark-mode label {
+  color: var(--ui-text) !important;
+}
+
+html.theme-calm .text-slate-700,
+html.theme-calm .text-slate-600,
+html.theme-calm .text-slate-500,
+html.dark-mode .text-slate-700,
+html.dark-mode .text-slate-600,
+html.dark-mode .text-slate-500 {
+  color: var(--ui-text-muted) !important;
+}
+
+html.theme-calm .border-slate-100,
+html.theme-calm .border-slate-200,
+html.theme-calm .border-slate-300,
+html.dark-mode .border-slate-100,
+html.dark-mode .border-slate-200,
+html.dark-mode .border-slate-300 {
+  border-color: var(--ui-border) !important;
+}
+
+/* Global Form Control Inverse Contrast (Eliminates White-on-White Forever) */
+html.theme-calm input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+html.theme-calm select,
+html.theme-calm option,
+html.theme-calm textarea,
+html.dark-mode input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+html.dark-mode select,
+html.dark-mode option,
+html.dark-mode textarea {
+  background-color: var(--ui-input-bg) !important;
+  color: var(--ui-input-text) !important;
+  border-color: var(--ui-input-border) !important;
+}
+
+html.theme-calm input::placeholder,
+html.theme-calm textarea::placeholder {
+  color: #4f6d8c !important;
+}
+html.dark-mode input::placeholder,
+html.dark-mode textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Tables */
+html.theme-calm thead,
+html.theme-calm thead.bg-slate-50 {
+  background-color: #c5d9ee !important;
+  color: #0e243e !important;
+}
+html.theme-calm tbody tr:hover {
+  background-color: #d6e6f6 !important;
+}
+html.dark-mode thead,
+html.dark-mode thead.bg-slate-50 {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+html.dark-mode tbody tr:hover {
+  background-color: #273549 !important;
+}
+
+/* Semantic Tinted Badges & Links */
+html.dark-mode .bg-teal-50, html.dark-mode .bg-teal-100 {
+  background-color: #0d2e33 !important;
+  color: #99f6e4 !important;
+  border-color: #0f766e !important;
+}
+html.dark-mode .bg-amber-50, html.dark-mode .bg-amber-100 {
+  background-color: #3b2a08 !important;
+  color: #fde68a !important;
+  border-color: #b45309 !important;
+}
+html.dark-mode .bg-sky-50, html.dark-mode .bg-sky-100 {
+  background-color: #0c2a3e !important;
+  color: #bae6fd !important;
+  border-color: #0369a1 !important;
+}
+html.dark-mode .bg-emerald-50, html.dark-mode .bg-emerald-100 {
+  background-color: #0f291e !important;
+  color: #a7f3d0 !important;
+  border-color: #047857 !important;
+}
+html.dark-mode .bg-rose-50, html.dark-mode .bg-rose-100, html.dark-mode .bg-red-100 {
+  background-color: #3b1220 !important;
+  color: #fecdd3 !important;
+  border-color: #be123c !important;
+}
+html.dark-mode .bg-indigo-50, html.dark-mode .bg-indigo-100 {
+  background-color: #1e1b4b !important;
+  color: #c7d2fe !important;
+  border-color: #4338ca !important;
+}
+
+/* Action Buttons: Dark ink on bright yellow/amber, light ink on dark accents */
+html.theme-calm .bg-amber-400,
+html.theme-calm .bg-amber-500,
+html.dark-mode .bg-amber-400,
+html.dark-mode .bg-amber-500,
+html.dark-mode .bg-amber-300,
+html.dark-mode .bg-yellow-400 {
+  color: #0f172a !important;
+}
+html.dark-mode .bg-amber-400 *,
+html.dark-mode .bg-amber-500 * {
+  color: #0f172a !important;
+}
+
+html.theme-calm .bg-slate-900,
+html.theme-calm .bg-slate-950,
+html.theme-calm .bg-slate-800,
+html.theme-calm .bg-teal-700,
+html.theme-calm .bg-teal-800,
+html.theme-calm .bg-indigo-700,
+html.theme-calm .bg-purple-700,
+html.theme-calm .bg-rose-600,
+html.theme-calm .bg-rose-950,
+html.theme-calm .bg-emerald-900,
+html.dark-mode .bg-slate-900,
+html.dark-mode .bg-slate-950,
+html.dark-mode .bg-teal-700,
+html.dark-mode .bg-purple-700,
+html.dark-mode .bg-rose-600,
+html.dark-mode .bg-rose-950,
+html.dark-mode .bg-emerald-900 {
+  color: #f8fafc !important;
+}
+
+html.dark-mode .bg-rose-950 .text-amber-300,
+html.dark-mode .bg-slate-900 .text-amber-300,
+html.dark-mode .bg-slate-950 .text-amber-300 {
+  color: #fde047 !important;
+}
+html.dark-mode .bg-emerald-900 .text-amber-200 {
+  color: #fde68a !important;
+}
+
+/* Student Portal Yellow Urgent Announcement Ticker (Always Crisp Dark Ink) */
+html.dark-mode #urgentAnnouncementBanner,
+html.theme-calm #urgentAnnouncementBanner {
+  background-color: #facc15 !important;
+  color: #0f172a !important;
+}
+html.dark-mode #urgentAnnouncementBanner #urgentAnnouncementText,
+html.dark-mode #urgentAnnouncementBanner .text-slate-950,
+html.theme-calm #urgentAnnouncementBanner #urgentAnnouncementText,
+html.theme-calm #urgentAnnouncementBanner .text-slate-950 {
+  color: #0f172a !important;
+}
+html.dark-mode #urgentAnnouncementBanner span.bg-slate-950\/90 {
+  background-color: #020617 !important;
+  color: #fde047 !important;
+}
+
+/* Settings Topbar Explicit Contrast */
+html.dark-mode #proSettingsTopbar h1,
+html.dark-mode #proSettingsTopbar .text-slate-900 {
+  color: #f8fafc !important;
+}
+html.dark-mode #proSettingsTopbar #proSettingsSchoolLabel,
+html.dark-mode #proSettingsTopbar .text-slate-500 {
+  color: #cbd5e1 !important;
+}
+html.theme-calm #proSettingsTopbar h1,
+html.theme-calm #proSettingsTopbar .text-slate-900 {
+  color: #0e243e !important;
+}
+html.theme-calm #proSettingsTopbar #proSettingsSchoolLabel {
+  color: #244365 !important;
+}
+
+/* Hero Banner Calm Blue */
+html.theme-calm #v21HeroBanner {
+  background-image: linear-gradient(to left, #173a5e, #245785, #0f766e) !important;
+  color: #ffffff !important;
+}
+html.theme-calm #v21HeroBanner * {
+  color: #f0f9ff !important;
+}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بوابة توثيق البطولات والمسابقات والإنجازات — V.42.5-24122026</title>
+  <title>بوابة توثيق البطولات والمسابقات والإنجازات — V.43.0-24122026</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#b45309" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -68,6 +68,7 @@
     html.dark .text-slate-600, html.dark .text-slate-500 { color: #94a3b8 !important; }
     html.dark input, html.dark select, html.dark textarea { background-color: #1e293b !important; color: #f8fafc !important; border-color: #475569 !important; }
   </style>
+  <link rel="stylesheet" href="theme.css?v=43.0" />
 </head>
 <body class="flex flex-col min-h-screen">
   <!-- Header -->
@@ -79,7 +80,7 @@
           <div class="min-w-0">
             <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
               <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[11px] font-black text-amber-200">🏆 بوابة البطولات والإنجازات</span>
-              <span dir="ltr" class="px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-extrabold text-slate-200">V.42.5-24122026</span>
+              <span data-app-version dir="ltr" class="px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-extrabold text-slate-200">V.43.0-24122026</span>
             </div>
             <h1 id="aSchoolName" class="text-lg sm:text-xl font-black text-white mt-1 leading-snug">بوابة توثيق البطولات والمسابقات والإنجازات</h1>
             <p id="aHeaderSub" class="text-xs text-amber-200/90 font-bold mt-0.5">تسجيل شهادات وإنجازات الطلاب لحصر المراكز والتكريم</p>
@@ -400,7 +401,7 @@
   </div>
 
   <script>
-    const ACH_VERSION = 'V.42.5-24122026';
+    const ACH_VERSION = 'V.43.0-24122026';
     let sbClient = null;
     let achConfig = { open: true, closed_message: '', max_event_photos: 4 };
     let canonicalChampionships = []; // [{ championship_key, championship_name, usage_count }]
@@ -900,6 +901,16 @@
           }
           throw new Error(insErr.message || 'تعذر حفظ بيانات الإنجاز.');
         }
+
+        // V.43.2: Privacy-safe instant Telegram alert (fire-and-forget)
+        try {
+          sbClient.functions.invoke('telegram-notify', {
+            body: {
+              type: 'achievement',
+              record: { achievement_code, student_name, grade, section, rank_title, championship_name }
+            }
+          }).catch(() => {});
+        } catch (_) {}
 
         if (isStudentPersonalMobileDevice()) {
           lastMobileStudentBasic = { student_name, grade, section, national_id, whatsapp };

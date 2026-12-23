@@ -1,7 +1,8 @@
 /**
- * إعدادات الاتصال بـ Supabase لمنظومة متابعة الاستمارة والبريد الموحد
+ * إعدادات الاتصال بـ Supabase والإصدار المركزي لمنظومة الدعم المدرسي
  */
 window.APP_CONFIG = {
+  APP_VERSION: "V.43.2-24122026",
   SCHOOL_NAME: "منظومة متابعة الاستمارة الإلكترونية والبريد الموحد",
   SCHOOL_SUBTITLE: "إدارة الدعم الفني والتحول الرقمي",
   SUPABASE_URL: "https://hpetuxqewtmlhgvbvwre.supabase.co",
@@ -20,3 +21,21 @@ window.isSupabaseConfigured = function () {
     !cfg.SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY")
   );
 };
+
+// Centralized version badge sync (reads APP_VERSION from config.js on all pages)
+window.syncAppVersionBadges = function () {
+  const ver = (window.APP_CONFIG && window.APP_CONFIG.APP_VERSION) || "";
+  if (!ver) return;
+  document.querySelectorAll("[data-app-version], #adminVersionBadge, #appVersionBadge").forEach(function (el) {
+    el.textContent = ver;
+  });
+  if (document.title && /V\.\d+(?:\.\d+)?-\d{8}/.test(document.title)) {
+    document.title = document.title.replace(/V\.\d+(?:\.\d+)?-\d{8}/g, ver);
+  }
+};
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", window.syncAppVersionBadges);
+} else {
+  window.syncAppVersionBadges();
+}
