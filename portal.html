@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>البوابة الموحدة للخدمات الرقمية للطلاب — V.40-22122026</title>
+  <title>البوابة الموحدة للخدمات الرقمية للطلاب — V.41-23122026</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f766e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -40,26 +40,37 @@
     html.dark-mode .bg-emerald-50 { background-color: #0d2b20 !important; border-color: #047857 !important; color: #a7f3d0 !important; }
     html.dark-mode .bg-sky-50 { background-color: #0c2740 !important; border-color: #0369a1 !important; color: #bae6fd !important; }
     html.dark-mode .bg-rose-50 { background-color: #3a1220 !important; border-color: #9f1239 !important; color: #fecdd3 !important; }
+  
+    /* V.41 Dark Contrast */
+    html.dark body { background-color: #070d19 !important; color: #f1f5f9 !important; }
+    html.dark .bg-white { background-color: #0f172a !important; color: #f1f5f9 !important; }
+    html.dark .border-slate-200, html.dark .border-slate-200\/80 { border-color: #1e293b !important; }
+    html.dark .text-slate-900, html.dark .text-slate-800 { color: #f8fafc !important; }
+    html.dark .text-slate-600, html.dark .text-slate-500 { color: #94a3b8 !important; }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
   <!-- Header -->
-  <header class="bg-gradient-to-l from-slate-900 via-teal-900 to-teal-700 text-white shadow-lg">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3 flex-wrap">
-      <div class="flex items-center gap-3 min-w-0">
-        <img id="pRightLogo" class="hidden h-12 w-12 sm:h-14 sm:w-14 rounded-xl bg-white/95 p-1 object-contain shadow shrink-0" alt="شعار المدرسة" />
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 id="pHeaderTitle" class="text-lg sm:text-2xl font-black tracking-tight truncate">البوابة الموحدة للخدمات الرقمية للطلاب</h1>
-            <span id="pVersionBadge" dir="ltr" class="px-2 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[11px] font-mono font-extrabold text-teal-100">V.40-22122026</span>
+  <header class="text-white shadow-2xl border-b border-amber-400/25" style="background: radial-gradient(circle at 12% 18%, rgba(245,158,11,0.22), transparent 42%), radial-gradient(circle at 88% 82%, rgba(20,184,166,0.24), transparent 46%), linear-gradient(135deg, #091224 0%, #0f2942 52%, #0c3b3c 100%);">
+    <div class="max-w-6xl mx-auto px-4 py-5 sm:py-6">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 text-center md:text-right">
+          <img id="pRightLogo" class="hidden h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-white/95 border-2 border-amber-400/75 p-1 object-contain shadow-lg shrink-0" alt="شعار المدرسة" />
+          <div class="min-w-0">
+            <div class="flex items-center justify-center md:justify-start gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[11px] font-black text-amber-200">🏛️ البوابة الموحدة للخدمات الرقمية</span>
+              <span id="pVersionBadge" dir="ltr" class="px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-extrabold text-slate-200">V.41-23122026</span>
+            </div>
+            <h1 id="pHeaderTitle" class="text-xl sm:text-2xl font-black tracking-tight text-white mt-1 leading-snug">البوابة الموحدة للخدمات الرقمية للطلاب</h1>
+            <p id="pHeaderSubtitle" class="text-xs sm:text-sm text-amber-200/90 font-bold mt-0.5">منصة الخدمات الطلابية الإلكترونية الرسمية</p>
           </div>
-          <p id="pHeaderSubtitle" class="text-xs sm:text-sm text-teal-100/90 font-semibold mt-0.5 truncate">منصة الخدمات الطلابية الإلكترونية الرسمية</p>
         </div>
-      </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" id="pDarkBtn" onclick="togglePortalDarkMode()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-extrabold transition">🌙 ليلي</button>
-        <img id="pLeftLogo" class="hidden h-12 w-12 sm:h-14 sm:w-14 rounded-xl bg-white/95 p-1 object-contain shadow shrink-0" alt="شعار الإدارة" />
+        <div class="flex items-center justify-center gap-2 shrink-0 flex-wrap">
+          <a href="honor-roll.html" class="px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 text-xs font-extrabold transition">🌟 لوحة الشرف</a>
+          <button type="button" id="pDarkBtn" onclick="togglePortalDarkMode()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold transition">🌙 ليلي</button>
+          <img id="pLeftLogo" class="hidden h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-white/95 border-2 border-amber-400/75 p-1 object-contain shadow-lg shrink-0" alt="الشعار الثاني" />
+        </div>
       </div>
     </div>
   </header>
@@ -103,7 +114,7 @@
   </footer>
 
   <script>
-    const PORTAL_VERSION = 'V.40-22122026';
+    const PORTAL_VERSION = 'V.41-23122026';
     const DEFAULT_UNIFIED_PORTAL = {
       header_title: 'البوابة الموحدة للخدمات الرقمية للطلاب',
       header_subtitle: 'منصة الخدمات الطلابية الإلكترونية الرسمية',

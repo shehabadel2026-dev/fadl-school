@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لوحة الشرف الإلكترونية — أبطال المدرسة</title>
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b1426" />
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,61 +15,71 @@
   <style>
     body { font-family: 'Cairo', system-ui, sans-serif; }
     .hero-bg {
-      background: radial-gradient(circle at top left, rgba(245, 158, 11, 0.25), transparent 45%),
-                  linear-gradient(135deg, #0b1426 0%, #102a43 52%, #0f3d3e 100%);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(245, 158, 11, 0.24), transparent 42%),
+        radial-gradient(circle at 88% 80%, rgba(20, 184, 166, 0.22), transparent 45%),
+        linear-gradient(135deg, #091224 0%, #0f2942 52%, #0c3b3c 100%);
     }
     .gold-ring {
-      box-shadow: 0 0 0 3px #f59e0b, 0 10px 25px -5px rgba(245, 158, 11, 0.35);
+      box-shadow: 0 0 0 3px #f59e0b, 0 12px 28px -6px rgba(245, 158, 11, 0.42);
     }
-    html.dark body { background-color: #090e1a; color: #f1f5f9; }
-    html.dark .surface-card { background-color: #111827 !important; border-color: #1f2937 !important; color: #f1f5f9 !important; }
+    .glass-stat {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    html.dark body { background-color: #070d19; color: #f1f5f9; }
+    html.dark .surface-card { background-color: #0f172a !important; border-color: #1e293b !important; color: #f1f5f9 !important; }
     html.dark .surface-soft { background-color: #1e293b !important; border-color: #334155 !important; color: #e2e8f0 !important; }
     html.dark .muted-text { color: #94a3b8 !important; }
+    html.dark .cat-pill-off { background-color: #1e293b !important; color: #e2e8f0 !important; border-color: #334155 !important; }
     html.dark input, html.dark select { background-color: #1e293b !important; border-color: #334155 !important; color: #f8fafc !important; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-  <!-- Celebratory Hero Header -->
-  <header class="hero-bg text-white shadow-xl border-b border-amber-400/20">
+  <!-- Unified Luxury School Hero Header (Dual Logos + School Name + Admin) -->
+  <header class="hero-bg text-white shadow-2xl border-b border-amber-400/25">
     <div class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div id="hrLogoWrap" class="w-16 h-16 rounded-2xl bg-white/10 border border-amber-300/40 p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-lg">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 text-center md:text-right">
+          <div id="hrRightLogo" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/95 border-2 border-amber-400/70 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-lg">
             <span class="text-3xl">🏆</span>
           </div>
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-xl sm:text-2xl font-black tracking-tight text-amber-300">🌟 لوحة الشرف الإلكترونية</h1>
-              <span class="px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-bold text-slate-200">V.40-22122026</span>
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[11px] font-black text-amber-200">🌟 لوحة الشرف الإلكترونية</span>
+              <span class="px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-bold text-slate-200">V.41-23122026</span>
             </div>
-            <p id="hrSchoolTitle" class="text-sm sm:text-base font-extrabold text-white mt-0.5">بوابة تكريم الطلاب المتميزين والأبطال</p>
-            <p id="hrSchoolSub" class="text-xs font-semibold text-slate-300 mt-0.5">نحتفي بإنجازات أبنائنا في البطولات الرياضية والعلمية والثقافية والتكنولوجية</p>
+            <h1 id="hrSchoolTitle" class="text-xl sm:text-2xl font-black text-white mt-1 leading-snug">لوحة شرف أبطال المدرسة</h1>
+            <p id="hrSchoolAdmin" class="text-xs sm:text-sm font-bold text-amber-200/90 mt-0.5">بوابة تكريم الطلاب المتميزين في البطولات الرياضية والعلمية والثقافية</p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <div id="hrLeftLogo" class="hidden w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/95 border-2 border-amber-400/60 p-1 items-center justify-center shrink-0 overflow-hidden shadow-lg"></div>
+          <button type="button" onclick="openTvSlideshow()" class="px-3.5 py-2 rounded-xl bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 text-xs font-black shadow-lg transition">📺 وضع العرض الاحتفالي</button>
           <a href="portal.html" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold transition">🏠 البوابة الموحدة</a>
-          <a href="achievements.html" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black shadow transition">🏆 سجّل إنجازك</a>
+          <a href="achievements.html" class="px-3.5 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/40 text-emerald-100 text-xs font-extrabold transition">🏆 سجّل إنجازك</a>
           <button type="button" onclick="toggleDarkMode()" id="darkBtn" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold transition">🌙 ليلي</button>
         </div>
       </div>
 
       <!-- Live Stats Strip -->
       <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-3.5 text-center">
-          <div class="text-[11px] font-bold text-amber-200">إجمالي الأبطال المكرّمين</div>
+        <div class="glass-stat rounded-2xl p-3.5 text-center">
+          <div class="text-[11px] font-bold text-amber-200">إجمالي الإنجازات المكرّمة</div>
           <div id="hrStatTotal" class="text-2xl font-black text-white mt-0.5">0</div>
         </div>
-        <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-3.5 text-center">
+        <div class="glass-stat rounded-2xl p-3.5 text-center">
           <div class="text-[11px] font-bold text-emerald-200">الإنجازات الرياضية</div>
           <div id="hrStatSports" class="text-2xl font-black text-white mt-0.5">0</div>
         </div>
-        <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-3.5 text-center">
+        <div class="glass-stat rounded-2xl p-3.5 text-center">
           <div class="text-[11px] font-bold text-sky-200">علمي وتكنولوجي</div>
           <div id="hrStatStem" class="text-2xl font-black text-white mt-0.5">0</div>
         </div>
-        <div class="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-3.5 text-center">
+        <div class="glass-stat rounded-2xl p-3.5 text-center">
           <div class="text-[11px] font-bold text-purple-200">البطولات الموثّقة</div>
           <div id="hrStatChamps" class="text-2xl font-black text-white mt-0.5">0</div>
         </div>
@@ -78,17 +88,30 @@
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-5">
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+    <!-- ⭐ Star of the Month Featured Section -->
+    <section id="hrFeaturedSection" class="hidden rounded-3xl hero-bg p-5 sm:p-6 shadow-xl border-2 border-amber-400/50 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-amber-300">⭐ نجوم الشهر والأبطال المميزون</h2>
+          <p class="text-xs font-bold text-slate-200/90 mt-0.5">أبرز الإنجازات المختارة لتتصدر لوحة الشرف المدرسية</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">✨ تكريم خاص</span>
+      </div>
+      <div id="hrFeaturedGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
     <!-- Filter & Search Bar -->
     <section class="surface-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" data-cat="" onclick="setCategoryFilter('')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-amber-300 transition">🌟 الكل</button>
-        <button type="button" data-cat="رياضي" onclick="setCategoryFilter('رياضي')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">⚽ رياضي</button>
-        <button type="button" data-cat="علمي" onclick="setCategoryFilter('علمي')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🔬 علمي</button>
-        <button type="button" data-cat="تكنولوجي" onclick="setCategoryFilter('تكنولوجي')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">💻 تكنولوجي</button>
-        <button type="button" data-cat="ثقافي" onclick="setCategoryFilter('ثقافي')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">📚 ثقافي</button>
-        <button type="button" data-cat="فني" onclick="setCategoryFilter('فني')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🎨 فني</button>
-        <button type="button" data-cat="ديني" onclick="setCategoryFilter('ديني')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">🕌 ديني</button>
+        <button type="button" data-cat="رياضي" onclick="setCategoryFilter('رياضي')" class="cat-pill cat-pill-off px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">⚽ رياضي</button>
+        <button type="button" data-cat="علمي" onclick="setCategoryFilter('علمي')" class="cat-pill cat-pill-off px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">🔬 علمي</button>
+        <button type="button" data-cat="تكنولوجي" onclick="setCategoryFilter('تكنولوجي')" class="cat-pill cat-pill-off px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">💻 تكنولوجي</button>
+        <button type="button" data-cat="ثقافي" onclick="setCategoryFilter('ثقافي')" class="cat-pill cat-pill-off px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">📚 ثقافي</button>
+        <button type="button" data-cat="فني" onclick="setCategoryFilter('فني')" class="cat-pill cat-pill-off px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">🎨 فني</button>
+        <button type="button" data-cat="ديني" onclick="setCategoryFilter('ديني')" class="cat-pill cat-pill-off px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">🕌 ديني</button>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -111,26 +134,24 @@
     </section>
   </main>
 
-  <!-- Spotlight Share Modal -->
-  <div id="hrSpotlightModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="surface-card bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-amber-300/60 my-6">
+  <!-- Spotlight & Grouped Champion Profile Modal -->
+  <div id="hrSpotlightModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="surface-card bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border-2 border-amber-400/60 my-6">
       <div class="hero-bg p-6 text-center relative">
-        <button type="button" onclick="closeSpotlight()" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-sm">✕</button>
-        <div class="text-xs font-extrabold text-amber-300 tracking-wide mb-3">✨ تهنئة وفخر ✨</div>
+        <button type="button" onclick="closeSpotlight()" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-sm">✕</button>
+        <div id="spBadgeTop" class="text-xs font-extrabold text-amber-300 tracking-wide mb-3">✨ ملف البطل المكرّم ✨</div>
         <div id="spAvatarWrap" class="w-28 h-28 mx-auto rounded-full overflow-hidden gold-ring bg-slate-800 flex items-center justify-center"></div>
         <h2 id="spName" class="text-xl font-black text-white mt-4"></h2>
         <p id="spGrade" class="text-xs font-bold text-slate-200 mt-1"></p>
-        <div id="spRankBadge" class="inline-block mt-3 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black shadow"></div>
       </div>
-      <div class="p-5 space-y-3 text-center">
-        <div id="spChamp" class="text-base font-black text-teal-800 dark:text-amber-300"></div>
-        <div id="spMeta" class="text-xs font-bold text-slate-500 muted-text"></div>
-        <p id="spDetails" class="text-xs font-semibold text-slate-600 muted-text leading-relaxed"></p>
-        <div class="pt-3 flex flex-wrap items-center justify-center gap-2 border-t border-slate-200/70">
+      <div class="p-5 space-y-4">
+        <div id="spAchievementsList" class="space-y-3 max-h-[42vh] overflow-y-auto"></div>
+        <div id="spPatronFooter" class="rounded-xl bg-amber-50/80 dark:bg-slate-800 border border-amber-200/80 dark:border-slate-700 p-3 text-center text-xs font-extrabold text-amber-900 dark:text-amber-300"></div>
+        <div class="pt-2 flex flex-wrap items-center justify-center gap-2 border-t border-slate-200/70 dark:border-slate-700">
           <button type="button" onclick="shareCurrentSpotlight()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
-            🔗 مشاركة تهنئة الطالب
+            🔗 مشاركة رابط ملف البطل
           </button>
-          <button type="button" onclick="closeSpotlight()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+          <button type="button" onclick="closeSpotlight()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition">
             إغلاق
           </button>
         </div>
@@ -138,11 +159,48 @@
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="hrToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-amber-300 px-5 py-2.5 rounded-full text-xs font-extrabold shadow-xl"></div>
+  <!-- 📺 Fullscreen TV / Ceremony Slideshow Overlay -->
+  <div id="tvSlideshowModal" class="hidden fixed inset-0 z-[70] hero-bg text-white flex flex-col justify-between p-6 sm:p-10 select-none">
+    <div class="flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div id="tvRightLogo" class="w-16 h-16 rounded-2xl bg-white p-1 flex items-center justify-center overflow-hidden shadow-lg border-2 border-amber-400"></div>
+        <div>
+          <div id="tvSchoolName" class="text-lg sm:text-2xl font-black text-white"></div>
+          <div id="tvSchoolAdmin" class="text-xs sm:text-sm font-bold text-amber-300"></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div id="tvLeftLogo" class="hidden w-14 h-14 rounded-2xl bg-white p-1 items-center justify-center overflow-hidden shadow-lg border-2 border-amber-400"></div>
+        <button type="button" onclick="toggleTvAutoPlay()" id="tvPlayPauseBtn" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-extrabold">⏸ إيقاف مؤقت</button>
+        <button type="button" onclick="closeTvSlideshow()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-extrabold">✕ خروج</button>
+      </div>
+    </div>
 
-  <footer class="py-5 text-center text-xs font-bold text-slate-400">
-    لوحة الشرف الإلكترونية الرسمية • تُحدّث تلقائياً من إدارة المدرسة
+    <div class="flex-1 flex flex-col items-center justify-center text-center max-w-4xl mx-auto py-4 space-y-5">
+      <div class="text-sm sm:text-base font-black text-amber-300 tracking-wide">✨ تهنئة وفخر بأبطالنا المتميزين ✨</div>
+      <div id="tvAvatar" class="w-40 h-40 sm:w-52 sm:h-52 rounded-full overflow-hidden gold-ring bg-slate-800 flex items-center justify-center"></div>
+      <h2 id="tvStudentName" class="text-2xl sm:text-4xl font-black text-white leading-tight"></h2>
+      <div id="tvGrade" class="text-sm sm:text-lg font-bold text-slate-200"></div>
+      <div id="tvRank" class="px-6 py-2 rounded-full bg-amber-400 text-slate-950 text-base sm:text-xl font-black shadow-xl"></div>
+      <div id="tvChamp" class="text-lg sm:text-2xl font-black text-emerald-300"></div>
+      <div id="tvMeta" class="text-xs sm:text-sm font-bold text-slate-300"></div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4">
+      <div id="tvPatronText" class="text-xs sm:text-sm font-extrabold text-amber-200"></div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="stepTvSlide(-1)" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-extrabold">→ السابق</button>
+        <span id="tvCounter" class="text-xs font-mono font-bold text-slate-200 px-2">1 / 1</span>
+        <button type="button" onclick="stepTvSlide(1)" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-extrabold">التالي ←</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="hrToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-amber-300 px-5 py-2.5 rounded-full text-xs font-extrabold shadow-xl border border-amber-400/30"></div>
+
+  <footer class="py-5 text-center text-xs font-bold text-slate-400 border-t border-slate-200/70 dark:border-slate-800">
+    <div id="hrFooterPatron">لوحة الشرف الإلكترونية الرسمية • تُحدّث تلقائياً من إدارة المدرسة</div>
   </footer>
 
   <script>
@@ -154,8 +212,18 @@
 
       let honorItems = [];
       let activeCategory = '';
-      let activeSpotlight = null;
-      let schoolName = 'المدرسة';
+      let activeSpotlightGroup = null;
+      let schoolBranding = {
+        school_name: 'المدرسة',
+        education_admin: '',
+        right_logo_url: '',
+        left_logo_url: '',
+        patron_name: '',
+        patron_title: ''
+      };
+      let tvIndex = 0;
+      let tvTimer = null;
+      let tvPlaying = true;
 
       function escapeHtml(s) {
         return String(s == null ? '' : s)
@@ -187,18 +255,30 @@
       async function loadBranding() {
         if (!sb) return;
         try {
-          const { data } = await sb.from('school_settings').select('school_name, school_subtitle, school_logo_url').eq('id', 1).maybeSingle();
+          const { data } = await sb.from('school_settings')
+            .select('school_name, education_admin, right_logo_url, left_logo_url, patron_name, patron_title')
+            .eq('id', 1)
+            .maybeSingle();
           if (data) {
+            schoolBranding = Object.assign(schoolBranding, data);
             if (data.school_name) {
-              schoolName = data.school_name;
               document.getElementById('hrSchoolTitle').textContent = data.school_name;
               document.title = `لوحة الشرف الإلكترونية — ${data.school_name}`;
             }
-            if (data.school_subtitle) {
-              document.getElementById('hrSchoolSub').textContent = data.school_subtitle;
+            if (data.education_admin) {
+              document.getElementById('hrSchoolAdmin').textContent = data.education_admin;
             }
-            if (data.school_logo_url) {
-              document.getElementById('hrLogoWrap').innerHTML = `<img src="${escapeHtml(data.school_logo_url)}" alt="شعار المدرسة" class="w-full h-full object-contain rounded-xl bg-white/95 p-0.5" />`;
+            if (data.right_logo_url) {
+              document.getElementById('hrRightLogo').innerHTML = `<img src="${escapeHtml(data.right_logo_url)}" alt="شعار المدرسة" class="w-full h-full object-contain" />`;
+            }
+            if (data.left_logo_url) {
+              const lEl = document.getElementById('hrLeftLogo');
+              lEl.innerHTML = `<img src="${escapeHtml(data.left_logo_url)}" alt="الشعار الثاني" class="w-full h-full object-contain" />`;
+              lEl.classList.remove('hidden');
+              lEl.classList.add('flex');
+            }
+            if (data.patron_name) {
+              document.getElementById('hrFooterPatron').textContent = `تحت رعاية ${data.patron_name}${data.patron_title ? ' — ' + data.patron_title : ''} • ${data.school_name || ''}`;
             }
           }
         } catch (_) {}
@@ -213,21 +293,26 @@
         try {
           const { data, error } = await sb.rpc('get_public_honor_roll');
           if (error) {
-            grid.innerHTML = '<div class="col-span-full surface-card bg-white rounded-3xl border border-amber-200 p-8 text-center text-xs font-extrabold text-amber-700">لوحة الشرف جاهزة للتفعيل — يرجى تشغيل ملف <code>supabase_v40_honor_roll.sql</code> في Supabase SQL Editor.</div>';
+            grid.innerHTML = '<div class="col-span-full surface-card bg-white rounded-3xl border border-amber-200 p-8 text-center text-xs font-extrabold text-amber-700">لوحة الشرف جاهزة للتفعيل — يرجى تشغيل ملف <code>supabase_v41_upgrade.sql</code> في Supabase SQL Editor.</div>';
             return;
           }
           honorItems = Array.isArray(data) ? data : [];
           updateStats();
+          renderFeatured();
           renderHonorRoll();
 
           const params = new URLSearchParams(window.location.search);
+          const heroKey = params.get('hero');
           const code = params.get('code');
-          if (code) {
+          if (heroKey) {
+            const matched = honorItems.filter(x => (x.student_group_key || x.id) === heroKey);
+            if (matched.length) openHeroProfile(heroKey);
+          } else if (code) {
             const found = honorItems.find(x => x.achievement_code === code);
-            if (found) openSpotlight(found.id);
+            if (found) openHeroProfile(found.student_group_key || found.id);
           }
         } catch (err) {
-          grid.innerHTML = `<div class="col-span-full surface-card bg-white rounded-3xl border border-rose-200 p-8 text-center text-xs font-extrabold text-rose-600">تعذر تحميل لوحة الشرف حالياً.</div>`;
+          grid.innerHTML = '<div class="col-span-full surface-card bg-white rounded-3xl border border-rose-200 p-8 text-center text-xs font-extrabold text-rose-600">تعذر تحميل لوحة الشرف حالياً.</div>';
         }
       }
 
@@ -238,13 +323,40 @@
         document.getElementById('hrStatChamps').textContent = new Set(honorItems.map(x => x.championship_name)).size;
       }
 
+      function renderFeatured() {
+        const sec = document.getElementById('hrFeaturedSection');
+        const grid = document.getElementById('hrFeaturedGrid');
+        const featured = honorItems.filter(x => x.is_featured);
+        if (!featured.length) {
+          sec.classList.add('hidden');
+          return;
+        }
+        sec.classList.remove('hidden');
+        grid.innerHTML = featured.map(a => {
+          const gKey = a.student_group_key || a.id;
+          const avatarHtml = a.public_photo_url
+            ? `<img src="${escapeHtml(a.public_photo_url)}" alt="${escapeHtml(a.student_name)}" class="w-full h-full object-cover object-top" />`
+            : `<span class="text-3xl">⭐</span>`;
+          return `
+            <div onclick="openHeroProfile('${gKey}')" class="cursor-pointer rounded-2xl bg-white/10 hover:bg-white/15 border border-amber-300/40 p-4 flex items-center gap-3.5 transition">
+              <div class="w-16 h-16 rounded-full overflow-hidden gold-ring bg-slate-800 shrink-0 flex items-center justify-center">${avatarHtml}</div>
+              <div class="min-w-0 flex-1 text-right">
+                <div class="text-[10px] font-black text-amber-300">⭐ نجم الشهر</div>
+                <div class="text-sm font-black text-white truncate">${escapeHtml(a.student_name)}</div>
+                <div class="text-[11px] font-bold text-slate-200 truncate">${escapeHtml(a.championship_name)}</div>
+                <div class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">🥇 ${escapeHtml(a.rank_title)}</div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
       window.setCategoryFilter = function (cat) {
         activeCategory = cat;
         document.querySelectorAll('.cat-pill').forEach(btn => {
           const active = btn.getAttribute('data-cat') === cat;
           btn.className = active
             ? 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-amber-300 shadow-sm transition'
-            : 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            : 'cat-pill cat-pill-off px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition';
         });
         renderHonorRoll();
       };
@@ -253,6 +365,13 @@
         const grid = document.getElementById('hrGrid');
         const q = (document.getElementById('hrSearch')?.value || '').trim().toLowerCase();
         const stg = document.getElementById('hrStageFilter')?.value || '';
+
+        // Count achievements per student_group_key
+        const groupCounts = {};
+        honorItems.forEach(x => {
+          const k = x.student_group_key || x.id;
+          groupCounts[k] = (groupCounts[k] || 0) + 1;
+        });
 
         const list = honorItems.filter(a => {
           if (activeCategory && a.category !== activeCategory) return false;
@@ -268,22 +387,25 @@
           grid.innerHTML = `
             <div class="col-span-full surface-card bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-2">
               <div class="text-4xl">🏆</div>
-              <div class="text-sm font-black text-slate-700">لا توجد إنجازات منشورة مطابقة للبحث حالياً</div>
+              <div class="text-sm font-black text-slate-700 dark:text-slate-200">لا توجد إنجازات منشورة مطابقة للبحث حالياً</div>
               <p class="text-xs font-bold text-slate-400">تظهر هنا تلقائياً صور وإنجازات الطلاب فور اعتمادها ونشرها من إدارة المدرسة.</p>
             </div>`;
           return;
         }
 
         grid.innerHTML = list.map(a => {
+          const gKey = a.student_group_key || a.id;
+          const cnt = groupCounts[gKey] || 1;
           const avatarHtml = a.public_photo_url
             ? `<img src="${escapeHtml(a.public_photo_url)}" alt="${escapeHtml(a.student_name)}" class="w-full h-full object-cover object-top" loading="lazy" />`
             : `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-amber-100 to-amber-200 text-amber-800"><span class="text-4xl">🏆</span></div>`;
 
           return `
-            <article onclick="openSpotlight('${a.id}')" class="surface-card cursor-pointer bg-white rounded-3xl border border-slate-200 hover:border-amber-400 shadow-sm hover:shadow-xl transition overflow-hidden flex flex-col">
+            <article onclick="openHeroProfile('${gKey}')" class="surface-card cursor-pointer bg-white rounded-3xl border border-slate-200 hover:border-amber-400 shadow-sm hover:shadow-xl transition overflow-hidden flex flex-col">
               <div class="hero-bg px-5 pt-5 pb-4 text-center relative">
                 <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold text-amber-200">${escapeHtml(a.category)} • ${escapeHtml(a.level)}</span>
-                <div class="w-24 h-24 mx-auto rounded-full overflow-hidden gold-ring bg-slate-800 mt-3">${avatarHtml}</div>
+                ${a.is_featured ? '<span class="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">⭐ نجم</span>' : (cnt > 1 ? `<span class="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-emerald-500/80 text-white text-[10px] font-black">🏅 ${cnt} بطولات</span>` : '')}
+                <div class="w-24 h-24 mx-auto rounded-full overflow-hidden gold-ring bg-slate-800 mt-4">${avatarHtml}</div>
                 <h3 class="text-base font-black text-white mt-3 leading-snug">${escapeHtml(a.student_name)}</h3>
                 <p class="text-[11px] font-bold text-slate-300 mt-0.5">${escapeHtml(a.grade)} — ${escapeHtml(a.section)}</p>
               </div>
@@ -293,28 +415,48 @@
                   <div class="text-sm font-black text-teal-800 dark:text-amber-300">${escapeHtml(a.championship_name)}</div>
                   ${a.organizer ? `<div class="text-[11px] font-bold text-slate-500 muted-text">${escapeHtml(a.organizer)}</div>` : ''}
                 </div>
-                <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-400">
+                <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] font-bold text-slate-400">
                   <span dir="ltr">${escapeHtml(a.achievement_date)}</span>
-                  <button type="button" onclick="event.stopPropagation(); shareStudent('${a.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold transition">🔗 مشاركة</button>
+                  <button type="button" onclick="event.stopPropagation(); shareHero('${gKey}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-300 text-emerald-700 font-extrabold transition">🔗 مشاركة</button>
                 </div>
               </div>
             </article>`;
         }).join('');
       };
 
-      window.openSpotlight = function (id) {
-        const a = honorItems.find(x => x.id === id);
-        if (!a) return;
-        activeSpotlight = a;
-        document.getElementById('spAvatarWrap').innerHTML = a.public_photo_url
-          ? `<img src="${escapeHtml(a.public_photo_url)}" alt="${escapeHtml(a.student_name)}" class="w-full h-full object-cover object-top" />`
+      window.openHeroProfile = function (groupKey) {
+        const items = honorItems.filter(x => (x.student_group_key || x.id) === groupKey);
+        if (!items.length) return;
+        activeSpotlightGroup = { groupKey, items };
+        const lead = items.find(x => x.public_photo_url) || items[0];
+
+        document.getElementById('spBadgeTop').textContent = items.length > 1
+          ? `🏅 ملف البطل المجمّع (${items.length} بطولات وإنجازات)`
+          : (lead.is_featured ? '⭐ نجم الشهر — تهنئة وفخر' : '✨ تهنئة وفخر ✨');
+        document.getElementById('spAvatarWrap').innerHTML = lead.public_photo_url
+          ? `<img src="${escapeHtml(lead.public_photo_url)}" alt="${escapeHtml(lead.student_name)}" class="w-full h-full object-cover object-top" />`
           : `<span class="text-4xl">🏆</span>`;
-        document.getElementById('spName').textContent = a.student_name;
-        document.getElementById('spGrade').textContent = `${a.grade} (${a.section}) • ${a.stage || ''}`;
-        document.getElementById('spRankBadge').textContent = `🥇 ${a.rank_title}`;
-        document.getElementById('spChamp').textContent = a.championship_name;
-        document.getElementById('spMeta').textContent = `${a.category} • مستوى ${a.level}${a.organizer ? ' • ' + a.organizer : ''} • ${a.achievement_date}`;
-        document.getElementById('spDetails').textContent = a.details || '';
+        document.getElementById('spName').textContent = lead.student_name;
+        document.getElementById('spGrade').textContent = `${lead.grade} (${lead.section}) • ${lead.stage || ''}`;
+
+        document.getElementById('spAchievementsList').innerHTML = items.map(a => `
+          <div class="surface-soft rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-right space-y-1">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-sm font-black text-teal-800 dark:text-amber-300">🏆 ${escapeHtml(a.championship_name)}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-black">🥇 ${escapeHtml(a.rank_title)}</span>
+            </div>
+            <div class="text-[11px] font-bold text-slate-500 muted-text">${escapeHtml(a.category)} • مستوى ${escapeHtml(a.level)}${a.organizer ? ' • ' + escapeHtml(a.organizer) : ''} • <span dir="ltr">${escapeHtml(a.achievement_date)}</span></div>
+            ${a.details ? `<p class="text-xs font-semibold text-slate-600 muted-text pt-1">${escapeHtml(a.details)}</p>` : ''}
+          </div>
+        `).join('');
+
+        const patronEl = document.getElementById('spPatronFooter');
+        if (schoolBranding.patron_name) {
+          patronEl.textContent = `تحت رعاية ${schoolBranding.patron_name}${schoolBranding.patron_title ? ' — ' + schoolBranding.patron_title : ''}`;
+          patronEl.classList.remove('hidden');
+        } else {
+          patronEl.classList.add('hidden');
+        }
         document.getElementById('hrSpotlightModal').classList.remove('hidden');
       };
 
@@ -322,25 +464,100 @@
         document.getElementById('hrSpotlightModal').classList.add('hidden');
       };
 
-      window.shareStudent = async function (id) {
-        const a = honorItems.find(x => x.id === id);
-        if (!a) return;
-        const shareUrl = `${window.location.origin}${window.location.pathname}?code=${encodeURIComponent(a.achievement_code)}`;
-        const shareText = `🌟 تهنئة وفخر من ${schoolName}\nنبارك للطالب/ة البطل: ${a.student_name} (${a.grade})\n🏆 ${a.championship_name} — ${a.rank_title}\n`;
+      window.shareHero = async function (groupKey) {
+        const items = honorItems.filter(x => (x.student_group_key || x.id) === groupKey);
+        if (!items.length) return;
+        const lead = items[0];
+        const shareUrl = `${window.location.origin}${window.location.pathname}?hero=${encodeURIComponent(groupKey)}`;
+        const shareText = items.length > 1
+          ? `🌟 ملف البطل من ${schoolBranding.school_name}\nنبارك للطالب/ة: ${lead.student_name} (${lead.grade}) لتحقيقه ${items.length} بطولات وإنجازات مشرفة 🏆\n`
+          : `🌟 تهنئة وفخر من ${schoolBranding.school_name}\nنبارك للطالب/ة البطل: ${lead.student_name} (${lead.grade})\n🏆 ${lead.championship_name} — ${lead.rank_title}\n`;
         if (navigator.share) {
-          try { await navigator.share({ title: `لوحة الشرف — ${a.student_name}`, text: shareText, url: shareUrl }); return; } catch (_) {}
+          try { await navigator.share({ title: `لوحة الشرف — ${lead.student_name}`, text: shareText, url: shareUrl }); return; } catch (_) {}
         }
         try {
           await navigator.clipboard.writeText(`${shareText}${shareUrl}`);
-          showToast('تم نسخ رابط تهنئة الطالب للمشاركة ✓');
+          showToast('تم نسخ رابط ملف البطل للمشاركة ✓');
         } catch (_) {
-          prompt('انسخ رابط التهنئة:', shareUrl);
+          prompt('انسخ الرابط:', shareUrl);
         }
       };
 
       window.shareCurrentSpotlight = function () {
-        if (activeSpotlight) window.shareStudent(activeSpotlight.id);
+        if (activeSpotlightGroup) window.shareHero(activeSpotlightGroup.groupKey);
       };
+
+      // ================= 📺 TV / CEREMONY SLIDESHOW MODE =================
+      function renderTvSlide() {
+        if (!honorItems.length) return;
+        tvIndex = ((tvIndex % honorItems.length) + honorItems.length) % honorItems.length;
+        const a = honorItems[tvIndex];
+        document.getElementById('tvSchoolName').textContent = schoolBranding.school_name || 'لوحة الشرف';
+        document.getElementById('tvSchoolAdmin').textContent = schoolBranding.education_admin || '';
+        document.getElementById('tvRightLogo').innerHTML = schoolBranding.right_logo_url
+          ? `<img src="${escapeHtml(schoolBranding.right_logo_url)}" class="w-full h-full object-contain" />`
+          : `<span class="text-3xl">🏆</span>`;
+        if (schoolBranding.left_logo_url) {
+          const lEl = document.getElementById('tvLeftLogo');
+          lEl.innerHTML = `<img src="${escapeHtml(schoolBranding.left_logo_url)}" class="w-full h-full object-contain" />`;
+          lEl.classList.remove('hidden');
+          lEl.classList.add('flex');
+        }
+        document.getElementById('tvAvatar').innerHTML = a.public_photo_url
+          ? `<img src="${escapeHtml(a.public_photo_url)}" class="w-full h-full object-cover object-top" />`
+          : `<span class="text-6xl">🏆</span>`;
+        document.getElementById('tvStudentName').textContent = a.student_name;
+        document.getElementById('tvGrade').textContent = `${a.grade} — قسم ${a.section}`;
+        document.getElementById('tvRank').textContent = `🥇 ${a.rank_title}`;
+        document.getElementById('tvChamp').textContent = a.championship_name;
+        document.getElementById('tvMeta').textContent = `${a.category} • مستوى ${a.level}${a.organizer ? ' • ' + a.organizer : ''} • ${a.achievement_date}`;
+        document.getElementById('tvPatronText').textContent = schoolBranding.patron_name
+          ? `تحت رعاية ${schoolBranding.patron_name}${schoolBranding.patron_title ? ' — ' + schoolBranding.patron_title : ''}`
+          : '';
+        document.getElementById('tvCounter').textContent = `${tvIndex + 1} / ${honorItems.length}`;
+      }
+
+      window.openTvSlideshow = function () {
+        if (!honorItems.length) {
+          showToast('لا توجد إنجازات منشورة للعرض حالياً.');
+          return;
+        }
+        tvIndex = 0;
+        tvPlaying = true;
+        document.getElementById('tvPlayPauseBtn').textContent = '⏸ إيقاف مؤقت';
+        document.getElementById('tvSlideshowModal').classList.remove('hidden');
+        renderTvSlide();
+        clearInterval(tvTimer);
+        tvTimer = setInterval(() => { if (tvPlaying) { tvIndex++; renderTvSlide(); } }, 6500);
+        try { document.documentElement.requestFullscreen?.(); } catch (_) {}
+      };
+
+      window.closeTvSlideshow = function () {
+        clearInterval(tvTimer);
+        document.getElementById('tvSlideshowModal').classList.add('hidden');
+        if (document.fullscreenElement) {
+          try { document.exitFullscreen?.(); } catch (_) {}
+        }
+      };
+
+      window.stepTvSlide = function (delta) {
+        tvIndex += delta;
+        renderTvSlide();
+      };
+
+      window.toggleTvAutoPlay = function () {
+        tvPlaying = !tvPlaying;
+        document.getElementById('tvPlayPauseBtn').textContent = tvPlaying ? '⏸ إيقاف مؤقت' : '▶️ تشغيل تلقائي';
+      };
+
+      document.addEventListener('keydown', (e) => {
+        const open = !document.getElementById('tvSlideshowModal').classList.contains('hidden');
+        if (!open) return;
+        if (e.key === 'Escape') closeTvSlideshow();
+        else if (e.key === 'ArrowLeft') stepTvSlide(1);
+        else if (e.key === 'ArrowRight') stepTvSlide(-1);
+        else if (e.key === ' ') { e.preventDefault(); toggleTvAutoPlay(); }
+      });
 
       loadBranding();
       loadHonorRoll();
