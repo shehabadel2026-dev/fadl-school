@@ -322,7 +322,7 @@
           <button type="button" onclick="openWallboardMode()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-bold text-indigo-800 transition">📺 شاشة حية</button>
           <button type="button" onclick="triggerAdminPwaInstall()" class="admin-pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-extrabold text-white shadow-sm transition">📲 تثبيت التطبيق</button>
           <a href="./index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[11px] font-bold text-teal-800 transition">بوابة الطالب ↗</a>
-          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.42-23122026</span>
+          <span id="adminVersionBadge" dir="ltr" title="رقم إصدار المنظومة" class="px-2 py-1 rounded-xl bg-slate-900 text-teal-300 border border-slate-700 text-[11px] font-mono font-extrabold select-none">V.42.1-23122026</span>
         </div>
       </div>
       <!-- Internal Team Notice Banner (Visible to Staff & Admins only, never to Students) -->
@@ -338,7 +338,7 @@
 
 
       <!-- VIEW 1: DASHBOARD -->
-            <!-- V.42-23122026 Live Cloud Storage Monitor Bar (Color-Shifting Progress + Safe Purge Trigger) -->
+            <!-- V.42.1-23122026 Live Cloud Storage Monitor Bar (Color-Shifting Progress + Safe Purge Trigger) -->
       <div id="liveCloudStorageBar" class="mb-4 bg-white rounded-2xl border border-slate-200/90 px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 flex-1 min-w-[240px]">
           <div id="cloudStorageStatusDot" class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center text-lg shrink-0">☁️</div>
@@ -1020,7 +1020,7 @@
       </section>
 
       <!-- VIEW 5: SCHOOL BRANDING & SETTINGS + ACADEMIC YEAR RESET -->
-            <!-- V.42-23122026: Student Championships & Achievements Management View -->
+            <!-- V.42.1-23122026: Student Championships & Achievements Management View -->
       <section id="view-achievements" class="hidden space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -8860,7 +8860,7 @@
   </div>
 
 
-  <!-- V.42-23122026: Student Achievement Detail & Single-Student ZIP Modal -->
+  <!-- V.42.1-23122026: Student Achievement Detail & Single-Student ZIP Modal -->
   <div id="achDetailModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[92vh] overflow-y-auto space-y-5">
       <!-- Card Header -->
@@ -9055,9 +9055,9 @@
     </div>
   </div>
 
-  <!-- V.42-23122026: Safe Cloud Backup & Purge Wizard Modal (75% / Monthly) -->
-    <!-- V.42-23122026: Auto Facebook Congratulatory Poster Studio Modal (1080x1350 4:5) -->
-  <!-- V.42-23122026: Square 1:1 Poster Studio + Gemini (Nano Banana) Semi-Auto Launcher -->
+  <!-- V.42.1-23122026: Safe Cloud Backup & Purge Wizard Modal (75% / Monthly) -->
+    <!-- V.42.1-23122026: Auto Facebook Congratulatory Poster Studio Modal (1080x1350 4:5) -->
+  <!-- V.42.1-23122026: Square 1:1 Poster Studio + Gemini (Nano Banana) Semi-Auto Launcher -->
   <div id="achPosterModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-6xl w-full p-4 sm:p-6 shadow-2xl my-4 max-h-[95vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 gap-2 flex-wrap">
@@ -9183,18 +9183,21 @@
             </div>
           </div>
 
-          <!-- 8 Independent Layer Selector Tabs -->
+          <!-- Dynamic Active / Removed Layers Manager (Add or Remove Any of the 8 Layers!) -->
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
-            <div class="font-black text-slate-700">🎛️ اختر الطبقة للتحكم الكامل بها:</div>
-            <div id="cpLayerTabs" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-              <button type="button" data-layer="photo" onclick="selectCpLayer('photo')" class="cp-layer-tab px-2 py-2 rounded-xl text-[11px] font-black border transition">📸 صورة الطالب</button>
-              <button type="button" data-layer="cert" onclick="selectCpLayer('cert')" class="cp-layer-tab px-2 py-2 rounded-xl text-[11px] font-black border transition">📜 الشهادة</button>
-              <button type="button" data-layer="logo" onclick="selectCpLayer('logo')" class="cp-layer-tab px-2 py-2 rounded-xl text-[11px] font-black border transition">🏫 الشعار</button>
-              <button type="button" data-layer="name" onclick="selectCpLayer('name')" class="cp-layer-tab px-2 py-2 rounded-xl text-[11px] font-black border transition">👤 اسم الطالب</button>
-              <button type="button" data-layer="rank" onclick="selectCpLayer('rank')" class="cp-layer-tab px-2 py-2 rounded-xl text-[11px] font-black border transition">🥇 المركز/السبب</button>
-              <button type="button" data-layer="champ" onclick="selectCpLayer('champ')" class="cp-layer-tab px-2 py-2 rounded-xl text-[11px] font-black border transition">🏆 البطولة</button>
-              <button type="button" data-layer="extra" onclick="selectCpLayer('extra')" class="cp-layer-tab px-2 py-2 rounded-xl text-[11px] font-black border transition">🎓 الصف/إضافي</button>
-              <button type="button" data-layer="patron" onclick="selectCpLayer('patron')" class="cp-layer-tab px-2 py-2 rounded-xl text-[11px] font-black border transition">🎖️ الرعاية</button>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="font-black text-slate-700">🎛️ الطبقات المضافة على القالب (<span id="cpActiveCount">8</span>/8):</div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="setAllCpLayersVisible(true)" class="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10px] font-extrabold">➕ إضافة الكل</button>
+                <button type="button" onclick="setAllCpLayersVisible(false)" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-extrabold">🗑️ إزالة الكل</button>
+              </div>
+            </div>
+            <div id="cpLayerTabs" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- Removed Layers Tray (1-Click Re-Add) -->
+            <div id="cpRemovedLayersTray" class="hidden rounded-xl bg-amber-50/80 dark:bg-slate-800/80 border border-dashed border-amber-300 dark:border-slate-600 p-2.5 space-y-1.5">
+              <div class="text-[11px] font-extrabold text-amber-900 dark:text-amber-300">➕ طبقات مُزالة (اضغط لإضافتها على القالب):</div>
+              <div id="cpRemovedTabs" class="flex flex-wrap gap-1.5"></div>
             </div>
 
             <!-- Dynamic Controls for Active Layer -->
@@ -9431,7 +9434,7 @@
 
   <script>
     // =========================================================================
-    // V.42-23122026: ACHIEVEMENTS PORTAL ADMIN + LIVE CLOUD STORAGE + SAFE PURGE
+    // V.42.1-23122026: ACHIEVEMENTS PORTAL ADMIN + LIVE CLOUD STORAGE + SAFE PURGE
     // =========================================================================
     (function () {
       let allAchievements = [];
@@ -11071,6 +11074,7 @@ ${statusLine}`;
           cpLayers[k] = Object.assign({}, defs[k], (tpl.layers && tpl.layers[k]) ? tpl.layers[k] : {});
         });
         cpBgImg = await urlToImageSafe(tpl.url);
+        highlightCpLayerTabs();
         renderCpLayerControls();
         renderCustomPosterCanvas();
       };
@@ -11134,16 +11138,89 @@ ${statusLine}`;
         renderCustomPosterCanvas();
       };
 
+      const CP_LAYER_ORDER = ['photo', 'cert', 'logo', 'name', 'rank', 'champ', 'extra', 'patron'];
+      const CP_LAYER_ICONS = {
+        photo: '📸', cert: '📜', logo: '🏫', name: '👤',
+        rank: '🥇', champ: '🏆', extra: '🎓', patron: '🎖️'
+      };
+
       function highlightCpLayerTabs() {
-        document.querySelectorAll('#cpLayerTabs .cp-layer-tab').forEach(btn => {
-          const active = btn.getAttribute('data-layer') === cpActiveLayer;
-          btn.className = active
-            ? 'cp-layer-tab px-2 py-2 rounded-xl text-[11px] font-black border-2 border-amber-500 bg-slate-900 text-amber-300 shadow-sm transition'
-            : 'cp-layer-tab px-2 py-2 rounded-xl text-[11px] font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition';
-        });
+        const activeWrap = document.getElementById('cpLayerTabs');
+        const removedTray = document.getElementById('cpRemovedLayersTray');
+        const removedWrap = document.getElementById('cpRemovedTabs');
+        const cntEl = document.getElementById('cpActiveCount');
+
+        const activeKeys = CP_LAYER_ORDER.filter(k => cpLayers[k] && cpLayers[k].visible);
+        const removedKeys = CP_LAYER_ORDER.filter(k => !cpLayers[k] || !cpLayers[k].visible);
+
+        if (cntEl) cntEl.textContent = activeKeys.length;
+
+        if (!activeKeys.includes(cpActiveLayer) && activeKeys.length > 0) {
+          cpActiveLayer = activeKeys[0];
+        }
+
+        if (activeWrap) {
+          if (!activeKeys.length) {
+            activeWrap.innerHTML = '<div class="text-[11px] font-bold text-slate-400 py-1">لا توجد طبقات مضافة حالياً — أضف أي طبقة من الأسفل.</div>';
+          } else {
+            activeWrap.innerHTML = activeKeys.map(k => {
+              const selected = k === cpActiveLayer;
+              const cls = selected
+                ? 'bg-slate-900 text-amber-300 border-amber-500 border-2 shadow-sm'
+                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100';
+              return `<div class="inline-flex items-center rounded-xl overflow-hidden ${cls} transition">
+                <button type="button" onclick="selectCpLayer('${k}')" class="px-2.5 py-1.5 text-[11px] font-black">${CP_LAYER_ICONS[k]} ${CP_LAYER_NAMES[k]}</button>
+                <button type="button" onclick="removeCpLayer('${k}')" title="إزالة طبقة ${CP_LAYER_NAMES[k]} من القالب" class="px-1.5 py-1.5 text-[10px] font-black text-rose-400 hover:text-rose-200 hover:bg-rose-600/80 transition">✕</button>
+              </div>`;
+            }).join('');
+          }
+        }
+
+        if (removedTray && removedWrap) {
+          if (removedKeys.length) {
+            removedWrap.innerHTML = removedKeys.map(k =>
+              `<button type="button" onclick="addCpLayer('${k}')" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950 border border-amber-300 dark:border-slate-600 text-[11px] font-extrabold text-slate-800 dark:text-slate-100 transition">➕ ${CP_LAYER_ICONS[k]} ${CP_LAYER_NAMES[k]}</button>`
+            ).join('');
+            removedTray.classList.remove('hidden');
+          } else {
+            removedTray.classList.add('hidden');
+          }
+        }
+
         const hint = document.getElementById('cpActiveLayerHint');
-        if (hint) hint.textContent = `الطبقة: ${CP_LAYER_NAMES[cpActiveLayer] || cpActiveLayer}`;
+        if (hint) {
+          hint.textContent = (cpLayers[cpActiveLayer] && cpLayers[cpActiveLayer].visible)
+            ? `الطبقة: ${CP_LAYER_NAMES[cpActiveLayer] || cpActiveLayer}`
+            : 'لا توجد طبقة نشطة';
+        }
       }
+
+      window.removeCpLayer = function (key) {
+        if (!cpLayers[key]) return;
+        cpLayers[key].visible = false;
+        highlightCpLayerTabs();
+        renderCpLayerControls();
+        renderCustomPosterCanvas();
+      };
+
+      window.addCpLayer = function (key) {
+        if (!cpLayers[key]) return;
+        cpLayers[key].visible = true;
+        cpActiveLayer = key;
+        highlightCpLayerTabs();
+        renderCpLayerControls();
+        renderCustomPosterCanvas();
+      };
+
+      window.setAllCpLayersVisible = function (visible) {
+        CP_LAYER_ORDER.forEach(k => {
+          if (cpLayers[k]) cpLayers[k].visible = visible;
+        });
+        if (visible && !cpLayers[cpActiveLayer]?.visible) cpActiveLayer = 'photo';
+        highlightCpLayerTabs();
+        renderCpLayerControls();
+        renderCustomPosterCanvas();
+      };
 
       window.selectCpLayer = function (key) {
         cpActiveLayer = key;
@@ -11169,13 +11246,17 @@ ${statusLine}`;
         const L = cpLayers[cpActiveLayer];
         if (!L) return;
 
+        if (!L.visible) {
+          box.innerHTML = `<div class="text-center py-4 space-y-2">
+            <div class="text-xs font-bold text-slate-400">هذه الطبقة غير مضافة على القالب حالياً.</div>
+            <button type="button" onclick="addCpLayer('${cpActiveLayer}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black">➕ إضافة طبقة ${CP_LAYER_NAMES[cpActiveLayer]}</button>
+          </div>`;
+          return;
+        }
         const visToggle = `
           <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-2">
-            <span class="font-black text-slate-800 dark:text-slate-100">⚙️ إعدادات طبقة: ${CP_LAYER_NAMES[cpActiveLayer]}</span>
-            <label class="inline-flex items-center gap-1.5 font-extrabold cursor-pointer">
-              <input type="checkbox" ${L.visible ? 'checked' : ''} onchange="updateCpLayerProp('visible', this.checked)" class="w-4 h-4 accent-teal-600" />
-              <span>إظهار</span>
-            </label>
+            <span class="font-black text-slate-800 dark:text-slate-100">⚙️ إعدادات طبقة: ${CP_LAYER_ICONS[cpActiveLayer]} ${CP_LAYER_NAMES[cpActiveLayer]}</span>
+            <button type="button" onclick="removeCpLayer('${cpActiveLayer}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-800 hover:text-white text-[11px] font-extrabold transition">🗑️ إزالة الطبقة</button>
           </div>`;
 
         if (cpActiveLayer === 'photo') {
