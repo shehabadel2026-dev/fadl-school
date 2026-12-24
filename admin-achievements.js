@@ -1181,8 +1181,15 @@ ${statusLine}`;
 
         populateCpDefaultTexts(a);
         setPosterTheme('crimson_gold');
-        const hasCustom = Array.isArray(currentSettings?.poster_templates) && currentSettings.poster_templates.length > 0;
-        setPosterStudioMode(hasCustom ? 'custom' : 'builtin');
+        await initCustomPosterStudio(true);
+      };
+
+      window.onUnifiedGenderChange = function () {
+        if (posterAchTarget) {
+          const cap = document.getElementById('achPosterCaption');
+          if (cap) cap.value = buildFacebookCaption(posterAchTarget);
+        }
+        renderCustomPosterCanvas();
       };
 
       window.onPosterOptionChange = function () {
@@ -1255,11 +1262,56 @@ ${statusLine}`;
         window.open('https://gemini.google.com/app', '_blank', 'noopener');
       };
 
-        // V.43.3: Luxury vector plaques & ribbons behind text layers (matching user's royal style)
-        function drawCpTextPlaque(ctx, style, cx, cy, tw, size, maxPx, padY) {
-          if (!style || style === 'none') return;
-          const pw = Math.min(maxPx + 58, Math.max(tw + 66, 200));
-          const ph = Math.max(size + (padY || 22) * 1.45, 56);
+        // V.44.0: Luxury vector plaques, 3D ribbons & stepped Islamic gold-bordered cartouches (watermark-free)
+        const CP_CARTOUCHE_PALETTES = {
+          cartouche_purple:  ['#5b0a7a', '#3a0452', '#220233'],
+          cartouche_magenta: ['#c2186e', '#9c0d53', '#6b0737'],
+          cartouche_sky:     ['#38bdf8', '#0284c7', '#0369a1'],
+          cartouche_green:   ['#15803d', '#0f5e2c', '#063d1b'],
+          cartouche_crimson: ['#b91c1c', '#881337', '#4c0519'],
+          cartouche_navy:    ['#1d4ed8', '#0c3163', '#04142b'],
+          cartouche_black:   ['#334155', '#1e293b', '#020617']
+        };
+
+        function traceIslamicCartouchePath(ctx, x, y, w, h) {
+          const stepX = Math.min(28, h * 0.34);
+          const stepY = Math.min(16, h * 0.22);
+          const tip = Math.min(34, h * 0.42);
+          const cy = y + h / 2;
+          const rX = x + w;
+          const bY = y + h;
+
+          ctx.beginPath();
+          ctx.moveTo(x + stepX, y);
+          ctx.lineTo(rX - stepX, y);
+          // Top-right stair step + scalloped tip
+          ctx.lineTo(rX - stepX, y + stepY * 0.65);
+          ctx.lineTo(rX - stepX * 0.32, y + stepY * 0.65);
+          ctx.lineTo(rX - stepX * 0.32, y + stepY * 1.35);
+          ctx.quadraticCurveTo(rX + tip * 0.55, y + h * 0.32, rX + tip, cy);
+          ctx.quadraticCurveTo(rX + tip * 0.55, bY - h * 0.32, rX - stepX * 0.32, bY - stepY * 1.35);
+          ctx.lineTo(rX - stepX * 0.32, bY - stepY * 0.65);
+          ctx.lineTo(rX - stepX, bY - stepY * 0.65);
+          ctx.lineTo(rX - stepX, bY);
+          // Bottom edge
+          ctx.lineTo(x + stepX, bY);
+          // Bottom-left stair step + scalloped tip
+          ctx.lineTo(x + stepX, bY - stepY * 0.65);
+          ctx.lineTo(x + stepX * 0.32, bY - stepY * 0.65);
+          ctx.lineTo(x + stepX * 0.32, bY - stepY * 1.35);
+          ctx.quadraticCurveTo(x - tip * 0.55, bY - h * 0.32, x - tip, cy);
+          ctx.quadraticCurveTo(x - tip * 0.55, y + h * 0.32, x + stepX * 0.32, y + stepY * 1.35);
+          ctx.lineTo(x + stepX * 0.32, y + stepY * 0.65);
+          ctx.lineTo(x + stepX, y + stepY * 0.65);
+          ctx.closePath();
+        }
+
+        function drawCpTextPlaque(ctx, style, cx, cy, tw, size, maxPx, padY, customHeight, customFillColor) {
+          if (!style || style === 'none') return { w: tw, h: customHeight || size };
+          const isCartouche = style.startsWith('cartouche_');
+          const pw = Math.min(maxPx + (isCartouche ? 82 : 58), Math.max(tw + (isCartouche ? 96 : 66), 210));
+          const baseH = customHeight || size;
+          const ph = Math.max(baseH + (padY || 22) * 1.35, isCartouche ? 66 : 56);
           const x = cx - pw / 2;
           const y = cy - ph / 2;
 
@@ -1278,9 +1330,47 @@ ${statusLine}`;
             return g;
           };
 
-          if (style === 'gold_ribbon') {
+          if (isCartouche) {
+            const pal = CP_CARTOUCHE_PALETTES[style] || CP_CARTOUCHE_PALETTES.cartouche_purple;
+            const gold = makeGold(x - 20, y, x + pw + 20, y + ph);
+            // Outer filled body
+            traceIslamicCartouchePath(ctx, x, y, pw, ph);
+            if (customFillColor) {
+              ctx.fillStyle = customFillColor;
+            } else {
+              const rg = ctx.createRadialGradient(cx, cy, ph * 0.1, cx, cy, pw * 0.58);
+              rg.addColorStop(0, pal[0]);
+              rg.addColorStop(0.6, pal[1]);
+              rg.addColorStop(1, pal[2]);
+              ctx.fillStyle = rg;
+            }
+            ctx.fill();
+
+            // Subtle top glass sheen
+            ctx.shadowColor = 'transparent';
+            ctx.save();
+            traceIslamicCartouchePath(ctx, x, y, pw, ph);
+            ctx.clip();
+            const sheen = ctx.createLinearGradient(x, y, x, y + ph * 0.55);
+            sheen.addColorStop(0, 'rgba(255,255,255,0.22)');
+            sheen.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = sheen;
+            ctx.fillRect(x - 40, y, pw + 80, ph * 0.55);
+            ctx.restore();
+
+            // Outer gold metallic border
+            traceIslamicCartouchePath(ctx, x + 5, y + 5, pw - 10, ph - 10);
+            ctx.strokeStyle = gold;
+            ctx.lineWidth = 4.2;
+            ctx.stroke();
+
+            // Inner delicate highlight line
+            traceIslamicCartouchePath(ctx, x + 11, y + 10, pw - 22, ph - 20);
+            ctx.strokeStyle = 'rgba(255, 244, 191, 0.42)';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          } else if (style === 'gold_ribbon') {
             const tailW = 46, tailDrop = 14;
-            // Left & Right darker folded tails
             ctx.fillStyle = '#8b6214';
             ctx.beginPath();
             ctx.moveTo(x + 12, y + tailDrop);
@@ -1300,13 +1390,16 @@ ${statusLine}`;
             ctx.closePath();
             ctx.fill();
 
-            // Main metallic 3D ribbon face
-            const rg = ctx.createLinearGradient(x, y, x, y + ph);
-            rg.addColorStop(0, '#f3d473');
-            rg.addColorStop(0.28, '#fff2b2');
-            rg.addColorStop(0.58, '#dfb24a');
-            rg.addColorStop(1, '#9c7118');
-            ctx.fillStyle = rg;
+            if (customFillColor) {
+              ctx.fillStyle = customFillColor;
+            } else {
+              const rg = ctx.createLinearGradient(x, y, x, y + ph);
+              rg.addColorStop(0, '#f3d473');
+              rg.addColorStop(0.28, '#fff2b2');
+              rg.addColorStop(0.58, '#dfb24a');
+              rg.addColorStop(1, '#9c7118');
+              ctx.fillStyle = rg;
+            }
             ctx.strokeStyle = '#82580e';
             ctx.lineWidth = 2;
             ctx.beginPath();
@@ -1314,7 +1407,6 @@ ${statusLine}`;
             ctx.fill();
             ctx.stroke();
 
-            // Top specular highlight
             ctx.shadowColor = 'transparent';
             ctx.strokeStyle = 'rgba(255,255,255,0.65)';
             ctx.lineWidth = 2;
@@ -1323,13 +1415,7 @@ ${statusLine}`;
             ctx.lineTo(x + pw - 14, y + 6);
             ctx.stroke();
           } else if (style === 'crimson_royal') {
-            const bg = ctx.createLinearGradient(x, y, x, y + ph);
-            bg.addColorStop(0, '#6a061c');
-            bg.addColorStop(0.5, '#8f0a25');
-            bg.addColorStop(1, '#4c0211');
             const gold = makeGold(x, y, x + pw, y + ph);
-
-            // Outer ornate scalloped diamond tips
             const tip = 24;
             ctx.fillStyle = gold;
             ctx.beginPath();
@@ -1342,14 +1428,20 @@ ${statusLine}`;
             ctx.closePath();
             ctx.fill();
 
-            // Side ornamental circles
             ctx.shadowColor = 'transparent';
             ctx.fillStyle = gold;
             ctx.beginPath(); ctx.arc(x - 10, cy, 13, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.arc(x + pw + 10, cy, 13, 0, Math.PI * 2); ctx.fill();
 
-            // Inner crimson body
-            ctx.fillStyle = bg;
+            if (customFillColor) {
+              ctx.fillStyle = customFillColor;
+            } else {
+              const bg = ctx.createLinearGradient(x, y, x, y + ph);
+              bg.addColorStop(0, '#6a061c');
+              bg.addColorStop(0.5, '#8f0a25');
+              bg.addColorStop(1, '#4c0211');
+              ctx.fillStyle = bg;
+            }
             ctx.strokeStyle = gold;
             ctx.lineWidth = 4;
             ctx.beginPath();
@@ -1357,46 +1449,51 @@ ${statusLine}`;
             ctx.fill();
             ctx.stroke();
 
-            // Thin inner double border
             ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
             ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.roundRect(x + 12, y + 10, pw - 24, ph - 20, 12);
             ctx.stroke();
           } else if (style === 'navy_gold_pill' || style === 'emerald_gold_pill') {
-            const bg = ctx.createLinearGradient(x, y, x, y + ph);
-            if (style === 'emerald_gold_pill') {
-              bg.addColorStop(0, '#065f46'); bg.addColorStop(0.5, '#047857'); bg.addColorStop(1, '#022c22');
-            } else {
-              bg.addColorStop(0, '#072247'); bg.addColorStop(0.5, '#0c3163'); bg.addColorStop(1, '#04142b');
-            }
             const gold = makeGold(x, y, x + pw, y + ph);
-
-            // Ornamental side finials
             ctx.fillStyle = gold;
             ctx.beginPath(); ctx.arc(x, cy, 15, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.arc(x + pw, cy, 15, 0, Math.PI * 2); ctx.fill();
 
-            // Main pill
-            ctx.fillStyle = bg;
+            if (customFillColor) {
+              ctx.fillStyle = customFillColor;
+            } else {
+              const bg = ctx.createLinearGradient(x, y, x, y + ph);
+              if (style === 'emerald_gold_pill') {
+                bg.addColorStop(0, '#065f46'); bg.addColorStop(0.5, '#047857'); bg.addColorStop(1, '#022c22');
+              } else {
+                bg.addColorStop(0, '#072247'); bg.addColorStop(0.5, '#0c3163'); bg.addColorStop(1, '#04142b');
+              }
+              ctx.fillStyle = bg;
+            }
             ctx.strokeStyle = gold;
             ctx.lineWidth = 4.5;
             ctx.beginPath();
-            ctx.roundRect(x, y, pw, ph, ph / 2);
+            ctx.roundRect(x, y, pw, ph, Math.min(ph / 2, 48));
             ctx.fill();
             ctx.stroke();
           } else if (style === 'navy_sleek') {
-            const bg = ctx.createLinearGradient(x, y, x, y + ph);
-            bg.addColorStop(0, '#072145'); bg.addColorStop(1, '#031226');
-            ctx.fillStyle = bg;
+            if (customFillColor) {
+              ctx.fillStyle = customFillColor;
+            } else {
+              const bg = ctx.createLinearGradient(x, y, x, y + ph);
+              bg.addColorStop(0, '#072145'); bg.addColorStop(1, '#031226');
+              ctx.fillStyle = bg;
+            }
             ctx.strokeStyle = makeGold(x, y, x + pw, y);
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.roundRect(x, y, pw, ph, ph / 2);
+            ctx.roundRect(x, y, pw, ph, Math.min(ph / 2, 42));
             ctx.fill();
             ctx.stroke();
           }
           ctx.restore();
+          return { w: pw + (isCartouche ? 40 : 0), h: ph };
         }
 
       window.renderAchPosterCanvas = async function () {
@@ -1650,7 +1747,7 @@ ${statusLine}`;
         }
       };
 
-      // ================= V.42: CUSTOM POSTER TEMPLATES MINI-STUDIO (8 INDEPENDENT LAYERS) =================
+      // ================= V.44.0: UNIFIED POSTER STUDIO (12 SHAPES, CARTOUCHES, HIT-TEST, REORDER, TAGS, MULTI-LINE, GENDER) =================
       const CP_LAYER_NAMES = {
         photo: 'صورة الطالب',
         cert: 'صورة الشهادة',
@@ -1662,16 +1759,33 @@ ${statusLine}`;
         patron: 'شريط / نص الرعاية'
       };
 
+      const CP_DEFAULT_ORDER = ['photo', 'cert', 'logo', 'name', 'rank', 'champ', 'extra', 'patron'];
+      const CP_LAYER_ICONS = {
+        photo: '📸', cert: '📜', logo: '🏫', name: '👤',
+        rank: '🥇', champ: '🏆', extra: '🎓', patron: '🎖️'
+      };
+
+      const CP_DOMAIN_TAGS = [
+        ['sports',   'رياضي ⚽',            ['رياض', 'كاراتيه', 'كونغ', 'سباح', 'قدم', 'سلة', 'طائرة', 'تايكوندو', 'جودو', 'جمباز', 'بطولة', 'عدو', 'ألعاب قوى']],
+        ['science',  'علمي 🔬',             ['علم', 'ابتكار', 'فيزياء', 'كيمياء', 'أحياء', 'رياضيات', 'معرض', 'أولمبياد', 'بحث']],
+        ['tech',     'برمجة وتكنولوجيا 💻', ['برمج', 'تكنولوج', 'روبوت', 'ذكاء اصطناع', 'كود', 'حاسب', 'رقمي', 'تطبيق', 'أشبال مصر', 'مبادرة']],
+        ['cultural', 'ثقافي 📚',            ['ثقاف', 'أدب', 'شعر', 'قراءة', 'خطاب', 'إلقاء', 'إذاعة', 'قصة', 'تحدي القراءة']],
+        ['art',      'فني وإبداعي 🎨',      ['فني', 'رسم', 'موسيق', 'مسرح', 'إنشاد', 'خط عربي', 'تصميم']],
+        ['quran',    'قرآن وديني 🕌',       ['قرآن', 'حفظ', 'تجويد', 'تلاوة', 'ديني', 'أحاديث', 'سيرة', 'الأربعون']],
+        ['academic', 'تفوق دراسي 🎓',       ['تفوق', 'أوائل', 'تقدير', 'امتحان', 'دراس', 'نتيجة', 'مركز أول']],
+        ['general',  'عام / كل المجالات 🌟', []]
+      ];
+
       function getDefaultPosterLayers() {
         return {
-          photo:  { visible: true, order: 'front', shape: 'rect', x: 74, y: 40, w: 38, h: 52, zoom: 100, offsetY: 0, borderWidth: 6, borderColor: '#f59e0b' },
+          photo:  { visible: true, order: 'front', shape: 'rounded', x: 74, y: 40, w: 38, h: 52, zoom: 100, offsetX: 0, offsetY: 0, rotate: 0, radius: 26, shadowBlur: 18, borderWidth: 6, borderColor: '#f59e0b' },
           cert:   { visible: true, x: 74, y: 69, size: 32, rotate: -3, borderWidth: 5, borderColor: '#ffffff' },
           logo:   { visible: true, x: 11, y: 11, size: 15, shape: 'circle', borderWidth: 4, borderColor: '#f59e0b' },
-          name:   { visible: true, x: 29, y: 38, maxW: 48, fontSize: 44, color: '#7f1d1d', strokeColor: '#ffffff', strokeWidth: 0, nameMode: 'autofit', text: '' },
-          rank:   { visible: true, x: 29, y: 48, maxW: 46, fontSize: 34, color: '#0f172a', strokeColor: '#ffffff', strokeWidth: 0, text: '' },
-          champ:  { visible: true, x: 29, y: 57, maxW: 48, fontSize: 32, color: '#b45309', strokeColor: '#ffffff', strokeWidth: 0, text: '' },
-          extra:  { visible: true, x: 29, y: 66, maxW: 46, fontSize: 24, color: '#334155', strokeColor: '#ffffff', strokeWidth: 0, text: '' },
-          patron: { visible: true, x: 50, y: 90, maxW: 86, fontSize: 28, color: '#ffffff', strokeColor: '#0f172a', strokeWidth: 0, text: '' }
+          name:   { visible: true, x: 29, y: 38, maxW: 48, fontSize: 42, lineHeight: 1.25, color: '#ffffff', strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'cartouche_crimson', plaqueColor: '', plaquePadY: 20, nameMode: 'autofit', text: '{{student_name}}' },
+          rank:   { visible: true, x: 29, y: 50, maxW: 46, fontSize: 30, lineHeight: 1.3,  color: '#4c0211', strokeColor: '#ffffff', strokeWidth: 0, plaqueStyle: 'gold_ribbon', plaqueColor: '', plaquePadY: 18, text: '{{rank_title}}' },
+          champ:  { visible: true, x: 29, y: 61, maxW: 48, fontSize: 28, lineHeight: 1.3,  color: '#fde047', strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'none', plaqueColor: '', plaquePadY: 16, text: 'في {{championship_name}}' },
+          extra:  { visible: true, x: 29, y: 71, maxW: 46, fontSize: 21, lineHeight: 1.3,  color: '#ffffff', strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'navy_sleek', plaqueColor: '', plaquePadY: 14, text: 'الصف: {{grade}} — {{section}}' },
+          patron: { visible: true, x: 50, y: 90, maxW: 86, fontSize: 26, lineHeight: 1.3,  color: '#ffffff', strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'none', plaqueColor: '', plaquePadY: 14, text: '{{patron}}' }
         };
       }
 
@@ -1680,6 +1794,13 @@ ${statusLine}`;
       let cpBgImg = null;
       let cpBgPreset = 'none';
       let cpActiveLayer = 'photo';
+      let cpCustomOrder = [...CP_DEFAULT_ORDER];
+      let cpHitBoxes = [];
+      let cpSuppressSelection = false;
+      let cpDragging = false;
+      let cpDragOffsetX = 0;
+      let cpDragOffsetY = 0;
+      let cpDragTabKey = null;
       const CP_BG_PRESETS = {
         cream_gold:   { c1: '#fffdf7', c2: '#fef3c7', c3: '#0f172a', border: '#d97706', bottomDark: true },
         royal_navy:   { c1: '#0b1930', c2: '#172554', c3: '#4c0519', border: '#f59e0b', bottomDark: false },
@@ -1688,47 +1809,127 @@ ${statusLine}`;
         white_gold:   { c1: '#ffffff', c2: '#f8fafc', c3: '#1e293b', border: '#ca8a04', bottomDark: true }
       };
       let cpLayers = getDefaultPosterLayers();
-      let cpDragging = false;
       let cpCustomTexts = { name: '', rank: '', champ: '', extra: '', patron: '' };
 
       function populateCpDefaultTexts(a) {
         if (!a) return;
-        const patron = getPatronInfo();
-        const isF = (document.getElementById('achPosterGender')?.value || guessStudentGender(a.student_name)) === 'f';
         cpCustomTexts = {
-          name: a.student_name || '',
-          rank: a.rank_title || (isF ? 'تفوق وتميّز' : 'تفوق وتميّز'),
-          champ: a.championship_name || '',
-          extra: `${a.grade || ''} — ${a.section || ''}`.trim(),
-          patron: `تحت رعاية: ${patron.name} — ${patron.title}`
+          name: '{{student_name}}',
+          rank: '{{rank_title}}',
+          champ: 'في {{championship_name}}',
+          extra: 'الصف: {{grade}} — {{section}}',
+          patron: 'تحت رعاية: {{patron}}'
         };
       }
 
-      window.setPosterStudioMode = function (mode) {
-        const isCustom = mode === 'custom';
-        document.getElementById('posterCustomPane')?.classList.toggle('hidden', !isCustom);
-        document.getElementById('posterBuiltinPane')?.classList.toggle('hidden', isCustom);
-        const bc = document.getElementById('posterModeBtn_custom');
-        const bb = document.getElementById('posterModeBtn_builtin');
-        if (bc) bc.className = isCustom
-          ? 'px-3.5 py-2 rounded-xl bg-teal-700 text-white text-xs font-black shadow transition'
-          : 'px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition';
-        if (bb) bb.className = !isCustom
-          ? 'px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black shadow transition'
-          : 'px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition';
-        if (isCustom) {
-          initCustomPosterStudio();
-        } else {
-          renderAchPosterCanvas();
-        }
+      // Unified studio: keep compatibility with any old button calls
+      window.setPosterStudioMode = function () {
+        initCustomPosterStudio(false);
       };
 
-      async function initCustomPosterStudio() {
+      function getBestMatchingTemplate(ach) {
+        if (!cpTemplates.length || !ach) return { tpl: null, reason: '' };
+        const cat = String(ach.category || '').toLowerCase();
+        const text = `${ach.category || ''} ${ach.championship_name || ''} ${ach.rank_title || ''} ${ach.details || ''}`.toLowerCase();
+        let best = null;
+        let bestScore = 0;
+        let bestTagLbl = '';
+
+        cpTemplates.forEach(tpl => {
+          const tags = Array.isArray(tpl.tags) ? tpl.tags : [];
+          let score = 0;
+          let matchedLbl = '';
+          tags.forEach(tid => {
+            const def = CP_DOMAIN_TAGS.find(x => x[0] === tid);
+            if (!def) return;
+            const [key, lbl, kws] = def;
+            if (key === 'general') {
+              if (score < 1) { score = 1; matchedLbl = lbl; }
+              return;
+            }
+            if (cat && kws.some(kw => cat.includes(kw))) {
+              score += 10;
+              matchedLbl = lbl;
+            }
+            const kwHits = kws.filter(kw => text.includes(kw)).length;
+            if (kwHits > 0) {
+              score += 3 * kwHits;
+              if (!matchedLbl) matchedLbl = lbl;
+            }
+          });
+          if (score > bestScore) {
+            bestScore = score;
+            best = tpl;
+            bestTagLbl = matchedLbl;
+          }
+        });
+
+        if (best && bestScore >= 3) {
+          return { tpl: best, reason: `اختيار تلقائي: ${bestTagLbl}` };
+        }
+        if (best && bestScore >= 1) {
+          return { tpl: best, reason: `قالب عام: ${best.name}` };
+        }
+        return { tpl: cpTemplates[0], reason: '' };
+      }
+
+      function renderCpTplTags() {
+        const wrap = document.getElementById('cpTplTagsWrap');
+        if (!wrap) return;
+        const tpl = cpTemplates.find(t => t.id === cpActiveTplId);
+        const curTags = (tpl && Array.isArray(tpl.tags)) ? tpl.tags : [];
+        wrap.innerHTML = CP_DOMAIN_TAGS.map(([key, lbl]) => {
+          const active = curTags.includes(key);
+          const cls = active
+            ? 'bg-teal-700 text-white border-teal-800 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+          return `<button type="button" onclick="toggleCpTplTag('${key}')" ${!tpl ? 'disabled' : ''} class="px-2 py-1 rounded-lg border text-[10px] font-extrabold transition ${cls} ${!tpl ? 'opacity-50 cursor-not-allowed' : ''}">${active ? '✓ ' : ''}${lbl}</button>`;
+        }).join('');
+      }
+
+      window.toggleCpTplTag = function (tagKey) {
+        const tpl = cpTemplates.find(t => t.id === cpActiveTplId);
+        if (!tpl) {
+          if (typeof showToast === 'function') showToast('ارفع أو اختر قالباً أولاً لتحديد وسومه');
+          return;
+        }
+        if (!Array.isArray(tpl.tags)) tpl.tags = [];
+        if (tpl.tags.includes(tagKey)) tpl.tags = tpl.tags.filter(t => t !== tagKey);
+        else tpl.tags.push(tagKey);
+        renderCpTplTags();
+      };
+
+      async function initCustomPosterStudio(autoMatch = false) {
         cpTemplates = Array.isArray(currentSettings?.poster_templates)
           ? JSON.parse(JSON.stringify(currentSettings.poster_templates))
           : [];
         if (posterAchTarget) populateCpDefaultTexts(posterAchTarget);
+
+        const badge = document.getElementById('cpAutoMatchBadge');
+        if (badge) { badge.classList.add('hidden'); badge.textContent = ''; }
+
+        if (autoMatch && cpTemplates.length && posterAchTarget) {
+          const match = getBestMatchingTemplate(posterAchTarget);
+          if (match.tpl) {
+            cpActiveTplId = match.tpl.id;
+            if (match.reason && badge) {
+              badge.textContent = `✨ ${match.reason}`;
+              badge.classList.remove('hidden');
+            }
+          }
+        }
+
+        if (!cpTemplates.length) {
+          cpActiveTplId = '';
+          cpBgImg = null;
+          cpBgPreset = 'cream_gold';
+          cpLayers = getDefaultPosterLayers();
+          cpCustomOrder = [...CP_DEFAULT_ORDER];
+          loadBuiltinPresetIntoCustomStudio(true);
+        }
+
         populateCpTplSelect();
+        renderCpTplTags();
         highlightCpLayerTabs();
         renderCpLayerControls();
         renderCustomPosterCanvas();
@@ -1738,13 +1939,13 @@ ${statusLine}`;
         const sel = document.getElementById('cpTplSelect');
         if (!sel) return;
         if (!cpTemplates.length) {
-          sel.innerHTML = '<option value="">— لا توجد قوالب مرفوعة بعد (ارفع قالب PNG أو JPG) —</option>';
-          cpActiveTplId = '';
-          cpBgImg = null;
-          cpLayers = getDefaultPosterLayers();
+          sel.innerHTML = '<option value="">— قالب افتراضي فوري (أو ارفع خلفية جديدة) —</option>';
           return;
         }
-        sel.innerHTML = cpTemplates.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join('');
+        sel.innerHTML = cpTemplates.map(t => {
+          const tagsCnt = Array.isArray(t.tags) && t.tags.length ? ` (${t.tags.length} وسم)` : '';
+          return `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}${tagsCnt}</option>`;
+        }).join('');
         if (!cpActiveTplId || !cpTemplates.some(t => t.id === cpActiveTplId)) {
           cpActiveTplId = cpTemplates[0].id;
         }
@@ -1755,11 +1956,22 @@ ${statusLine}`;
       window.selectSavedPosterTemplate = async function (tplId) {
         cpActiveTplId = tplId;
         const tpl = cpTemplates.find(t => t.id === tplId);
-        if (!tpl) { cpBgImg = null; cpLayers = getDefaultPosterLayers(); renderCustomPosterCanvas(); return; }
+        if (!tpl) {
+          cpBgImg = null;
+          cpBgPreset = 'cream_gold';
+          cpLayers = getDefaultPosterLayers();
+          cpCustomOrder = [...CP_DEFAULT_ORDER];
+          renderCpTplTags();
+          highlightCpLayerTabs();
+          renderCpLayerControls();
+          renderCustomPosterCanvas();
+          return;
+        }
         const defs = getDefaultPosterLayers();
         cpLayers = {};
         Object.keys(defs).forEach(k => {
           cpLayers[k] = Object.assign({}, defs[k], (tpl.layers && tpl.layers[k]) ? tpl.layers[k] : {});
+          if (cpLayers[k].shape === 'rect' && cpLayers[k].radius == null) cpLayers[k].radius = 0;
         });
         if (tpl.layers) {
           Object.keys(tpl.layers).forEach(k => {
@@ -1771,8 +1983,17 @@ ${statusLine}`;
             }
           });
         }
+        // Restore custom tab order if saved
+        const allKeys = Object.keys(cpLayers);
+        if (Array.isArray(tpl.layerOrder) && tpl.layerOrder.length) {
+          cpCustomOrder = tpl.layerOrder.filter(k => allKeys.includes(k));
+          allKeys.forEach(k => { if (!cpCustomOrder.includes(k)) cpCustomOrder.push(k); });
+        } else {
+          cpCustomOrder = [...CP_DEFAULT_ORDER, ...allKeys.filter(k => !CP_DEFAULT_ORDER.includes(k))];
+        }
         cpBgPreset = tpl.bgPreset || 'none';
-        cpBgImg = await urlToImageSafe(tpl.url);
+        cpBgImg = tpl.url ? await urlToImageSafe(tpl.url) : null;
+        renderCpTplTags();
         highlightCpLayerTabs();
         renderCpLayerControls();
         renderCustomPosterCanvas();
@@ -1789,9 +2010,9 @@ ${statusLine}`;
         const { error } = await sb.storage.from('school-branding').upload(storagePath, file, { contentType: file.type, upsert: true });
         if (error) { alert('تعذر رفع القالب: ' + error.message); return; }
         const { data: pub } = sb.storage.from('school-branding').getPublicUrl(storagePath);
-        const layers = getDefaultPosterLayers();
+        const layers = JSON.parse(JSON.stringify(cpLayers));
         if (ext === 'png') layers.photo.order = 'behind';
-        const newTpl = { id, name, url: pub.publicUrl, storagePath, layers };
+        const newTpl = { id, name, url: pub.publicUrl, storagePath, layers, layerOrder: [...cpCustomOrder], tags: ['general'], bgPreset: 'none' };
         cpTemplates.push(newTpl);
         await persistPosterTemplates();
         document.getElementById('cpNewTplName').value = '';
@@ -1809,9 +2030,16 @@ ${statusLine}`;
       }
 
       window.saveCurrentPosterTemplateConfig = async function () {
-        const tpl = cpTemplates.find(t => t.id === cpActiveTplId);
-        if (!tpl) { alert('ارفع قالب بوستر أولاً.'); return; }
-        // Save layout properties only (not student-specific text!)
+        let tpl = cpTemplates.find(t => t.id === cpActiveTplId);
+        if (!tpl) {
+          // Allow saving a pure vector/color template without uploading an image!
+          const name = (document.getElementById('cpNewTplName')?.value || '').trim() || `قالب ملوّن ${cpTemplates.length + 1}`;
+          const id = 'ptpl_' + Date.now();
+          tpl = { id, name, url: '', storagePath: '', layers: {}, layerOrder: [...cpCustomOrder], tags: ['general'], bgPreset: cpBgPreset === 'none' ? 'cream_gold' : cpBgPreset };
+          cpTemplates.push(tpl);
+          cpActiveTplId = id;
+          if (document.getElementById('cpNewTplName')) document.getElementById('cpNewTplName').value = '';
+        }
         const cleanLayers = {};
         Object.keys(cpLayers).forEach(k => {
           cleanLayers[k] = Object.assign({}, cpLayers[k]);
@@ -1824,9 +2052,11 @@ ${statusLine}`;
           }
         });
         tpl.layers = cleanLayers;
+        tpl.layerOrder = getAllCpLayerKeys();
         tpl.bgPreset = cpBgPreset || 'none';
-        if (await persistPosterTemplates() && typeof showToast === 'function') {
-          showToast('💾 تم حفظ مواضع وإعدادات الـ 8 طبقات لهذا القالب ✓');
+        if (await persistPosterTemplates()) {
+          populateCpTplSelect();
+          if (typeof showToast === 'function') showToast('💾 تم حفظ مواضع وترتيب ووسوم القالب بنجاح ✓');
         }
       };
 
@@ -1841,6 +2071,7 @@ ${statusLine}`;
         await persistPosterTemplates();
         cpActiveTplId = '';
         populateCpTplSelect();
+        renderCpTplTags();
         renderCustomPosterCanvas();
       };
 
@@ -1852,76 +2083,52 @@ ${statusLine}`;
         }
       };
 
-      window.loadBuiltinPresetIntoCustomStudio = function () {
-        const a = posterAchTarget || {};
-        const isF = (document.getElementById('achPosterGender')?.value || guessStudentGender(a.student_name)) === 'f';
-        // Switch to custom mode without wiping existing image
-        document.getElementById('posterCustomPane')?.classList.remove('hidden');
-        document.getElementById('posterBuiltinPane')?.classList.add('hidden');
-        const bc = document.getElementById('posterModeBtn_custom');
-        const bb = document.getElementById('posterModeBtn_builtin');
-        if (bc) bc.className = 'px-3.5 py-2 rounded-xl bg-teal-700 text-white text-xs font-black shadow transition';
-        if (bb) bb.className = 'px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition';
-
-        if (!cpBgImg && cpBgPreset === 'none') cpBgPreset = 'royal_navy';
+      window.loadBuiltinPresetIntoCustomStudio = function (silent = false) {
+        if (!cpBgImg && cpBgPreset === 'none') cpBgPreset = 'cream_gold';
         const isLightBg = (cpBgPreset === 'cream_gold' || cpBgPreset === 'white_gold');
         const mainTextCol = isLightBg ? '#0f172a' : '#ffffff';
         const subTextCol  = isLightBg ? '#334155' : '#cbd5e1';
         const goldCol     = isLightBg ? '#b45309' : '#fde047';
 
         cpLayers = {
-          photo:  { visible: true, order: 'front', shape: 'rect', x: 25, y: 40, w: 38, h: 52, zoom: 100, offsetY: 0, borderWidth: 6, borderColor: '#f59e0b' },
-          cert:   { visible: true, x: 25, y: 69, size: 30, rotate: -3, borderWidth: 5, borderColor: '#ffffff' },
-          logo:   { visible: true, x: 10, y: 10, size: 15, shape: 'circle', borderWidth: 4, borderColor: '#f59e0b' },
-          name:   { visible: true, x: 70, y: 40, maxW: 48, fontSize: 40, color: '#ffffff',   strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'crimson_royal', plaquePadY: 22, nameMode: 'autofit', text: '{{student_name}}' },
-          rank:   { visible: true, x: 70, y: 52, maxW: 46, fontSize: 34, color: '#4c0211',   strokeColor: '#ffffff', strokeWidth: 0, plaqueStyle: 'gold_ribbon', plaquePadY: 20, text: '{{rank_title}}' },
-          champ:  { visible: true, x: 70, y: 60, maxW: 48, fontSize: 30, color: goldCol, strokeColor: '#0f172a', strokeWidth: 0, text: 'في {{championship_name}}' },
-          extra:  { visible: true, x: 70, y: 69, maxW: 46, fontSize: 21, color: '#ffffff',   strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'navy_sleek', plaquePadY: 16, text: 'الصف: {{grade}} — {{section}} • {{achievement_date}}' },
-          patron: { visible: true, x: 50, y: 89, maxW: 86, fontSize: 28, color: '#ffffff', strokeColor: '#0f172a', strokeWidth: 0, text: '{{patron}}' },
-          static_top_school:   { visible: true, label: 'اسم المدرسة أعلى', x: 70, y: 9,  maxW: 48, fontSize: 24, color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, text: '{{school_name}}' },
-          static_congrats:     { visible: true, label: 'عنوان تهنئة',     x: 70, y: 16, maxW: 44, fontSize: 50, color: goldCol,     strokeColor: '#0f172a', strokeWidth: 0, text: '🌿 تهنئة 🌿' },
-          static_present:      { visible: true, label: 'كلمة تتقدم',       x: 70, y: 23, maxW: 30, fontSize: 24, color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, text: 'تتقدم' },
-          static_school_pill:  { visible: true, label: 'شريط المدرسة',     x: 70, y: 28, maxW: 48, fontSize: 28, color: '#f6d87b',   strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'navy_gold_pill', plaquePadY: 18, text: '{{school_name}}' },
-          static_hero_line:    { visible: true, label: 'سطر الصفة',        x: 70, y: 34, maxW: 46, fontSize: 25, color: mainTextCol, strokeColor: '#0f172a', strokeWidth: 0, text: isF ? 'بخالص التهنئة للبطلة' : 'بخالص التهنئة للبطل' },
-          static_reason_line:  { visible: true, label: 'سطر المناسبة',     x: 70, y: 46, maxW: 46, fontSize: 24, color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, text: isF ? 'بمناسبة حصولها على' : 'بمناسبة حصوله على' },
-          static_org:          { visible: true, label: 'الجهة المنظمة',    x: 70, y: 64, maxW: 48, fontSize: 21, color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, text: '{{organizer}}' },
-          static_under_patron: { visible: true, label: 'تحت رعاية',        x: 50, y: 83, maxW: 40, fontSize: 24, color: '#fde047',   strokeColor: '#0f172a', strokeWidth: 0, text: 'تحت رعاية' }
+          photo:  { visible: true, order: 'front', shape: 'islamic_8star', x: 75, y: 40, w: 38, h: 48, zoom: 100, offsetX: 0, offsetY: 0, rotate: 0, radius: 26, shadowBlur: 18, borderWidth: 8, borderColor: '#d4a135' },
+          cert:   { visible: true, x: 75, y: 71, size: 28, rotate: -3, borderWidth: 5, borderColor: '#ffffff' },
+          logo:   { visible: true, x: 10, y: 10, size: 14, shape: 'circle', borderWidth: 4, borderColor: '#d4a135' },
+          name:   { visible: true, label: 'اسم الطالب', x: 29, y: 40, maxW: 48, fontSize: 38, lineHeight: 1.25, color: '#ffffff', strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'cartouche_crimson', plaqueColor: '', plaquePadY: 20, nameMode: 'autofit', text: '{{student_name}}' },
+          rank:   { visible: true, label: 'المركز / السبب', x: 29, y: 53, maxW: 46, fontSize: 28, lineHeight: 1.3, color: '#4c0211', strokeColor: '#ffffff', strokeWidth: 0, plaqueStyle: 'gold_ribbon', plaqueColor: '', plaquePadY: 18, text: '{{rank_title}}' },
+          champ:  { visible: true, label: 'البطولة / المبادرة', x: 29, y: 63, maxW: 46, fontSize: 26, lineHeight: 1.3, color: goldCol, strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'none', plaqueColor: '', plaquePadY: 14, text: 'في {{championship_name}}' },
+          extra:  { visible: true, label: 'الصف والقسم', x: 29, y: 72, maxW: 44, fontSize: 20, lineHeight: 1.25, color: '#ffffff', strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'navy_sleek', plaqueColor: '', plaquePadY: 14, text: 'الصف: {{grade}} — {{section}}' },
+          patron: { visible: true, label: 'شريط الرعاية', x: 50, y: 92, maxW: 88, fontSize: 25, lineHeight: 1.3, color: '#ffffff', strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'none', plaqueColor: '', plaquePadY: 14, text: '{{patron}}' },
+          static_top_school:   { visible: true, label: 'المدرسة أعلى',  x: 29, y: 8,  maxW: 46, fontSize: 22, lineHeight: 1.25, color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'none', plaqueColor: '', plaquePadY: 12, text: '{{school_name}}' },
+          static_congrats:     { visible: true, label: 'عنوان تهنئة',   x: 29, y: 15, maxW: 44, fontSize: 48, lineHeight: 1.2,  color: goldCol,     strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'none', plaqueColor: '', plaquePadY: 12, text: '🌿 تهنئة 🌿' },
+          static_present:      { visible: true, label: 'كلمة تتقدم',     x: 29, y: 22, maxW: 30, fontSize: 22, lineHeight: 1.2,  color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'none', plaqueColor: '', plaquePadY: 12, text: 'تتقدم' },
+          static_school_pill:  { visible: true, label: 'برواز المدرسة',   x: 29, y: 28, maxW: 46, fontSize: 24, lineHeight: 1.25, color: '#ffffff',   strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'cartouche_navy', plaqueColor: '', plaquePadY: 16, text: '{{school_name}}' },
+          static_hero_line:    { visible: true, label: 'سطر الصفة',      x: 29, y: 34, maxW: 46, fontSize: 23, lineHeight: 1.25, color: mainTextCol, strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'none', plaqueColor: '', plaquePadY: 12, text: 'بخالص التهنئة {{hero_word}}' },
+          static_reason_line:  { visible: true, label: 'سطر المناسبة',   x: 29, y: 47, maxW: 46, fontSize: 22, lineHeight: 1.25, color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'none', plaqueColor: '', plaquePadY: 12, text: 'بمناسبة {{got_word}} على' },
+          static_under_patron: { visible: true, label: 'تحت رعاية',      x: 50, y: 85, maxW: 40, fontSize: 23, lineHeight: 1.2,  color: '#fde047',   strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'none', plaqueColor: '', plaquePadY: 12, text: 'تحت رعاية' }
         };
 
-        cpCustomTexts = {
-          name: '{{student_name}}',
-          rank: '{{rank_title}}',
-          champ: 'في {{championship_name}}',
-          extra: 'الصف: {{grade}} — {{section}} • {{achievement_date}}',
-          patron: '{{patron}}',
-          static_top_school: '{{school_name}}',
-          static_congrats: '🌿 تهنئة 🌿',
-          static_present: 'تتقدم',
-          static_school_pill: '{{school_name}}',
-          static_hero_line: isF ? 'بخالص التهنئة للبطلة' : 'بخالص التهنئة للبطل',
-          static_reason_line: isF ? 'بمناسبة حصولها على' : 'بمناسبة حصوله على',
-          static_org: '{{organizer}}',
-          static_under_patron: 'تحت رعاية'
-        };
+        cpCustomOrder = Object.keys(cpLayers);
+        cpCustomTexts = {};
+        Object.keys(cpLayers).forEach(k => {
+          if (cpLayers[k].text != null) cpCustomTexts[k] = cpLayers[k].text;
+        });
 
         cpActiveLayer = 'name';
         highlightCpLayerTabs();
         renderCpLayerControls();
         renderCustomPosterCanvas();
-        if (typeof showToast === 'function') {
-          showToast('تم تحميل نصوص البوستر الجاهز ✓ اسحب أي نص لتحريكه أو غيّر الخلفية من الأعلى');
+        if (!silent && typeof showToast === 'function') {
+          showToast('تم تحميل نصوص البوستر الفاخر ✓ اضغط على أي عنصر في الصورة لتحريكه');
         }
       };
 
-      const CP_LAYER_ORDER = ['photo', 'cert', 'logo', 'name', 'rank', 'champ', 'extra', 'patron'];
-      const CP_LAYER_ICONS = {
-        photo: '📸', cert: '📜', logo: '🏫', name: '👤',
-        rank: '🥇', champ: '🏆', extra: '🎓', patron: '🎖️'
-      };
-
       function getAllCpLayerKeys() {
-        const extraKeys = Object.keys(cpLayers).filter(k => !CP_LAYER_ORDER.includes(k));
-        return [...CP_LAYER_ORDER, ...extraKeys];
+        const all = Object.keys(cpLayers);
+        const ordered = cpCustomOrder.filter(k => all.includes(k));
+        all.forEach(k => { if (!ordered.includes(k)) ordered.push(k); });
+        cpCustomOrder = ordered;
+        return ordered;
       }
 
       function isStaticCpLayer(k) {
@@ -1929,9 +2136,9 @@ ${statusLine}`;
       }
 
       function getCpLayerLabel(k) {
-        if (CP_LAYER_NAMES[k]) return CP_LAYER_NAMES[k];
         const L = cpLayers[k];
-        if (L && L.label) return L.label;
+        if (L && L.label && String(L.label).trim()) return L.label;
+        if (CP_LAYER_NAMES[k]) return CP_LAYER_NAMES[k];
         return 'نص ثابت';
       }
 
@@ -1942,6 +2149,7 @@ ${statusLine}`;
       function getStudentTokenMap(a) {
         const s = a || posterAchTarget || {};
         const patron = getPatronInfo();
+        const isF = (document.getElementById('achPosterGender')?.value || guessStudentGender(s.student_name)) === 'f';
         return {
           student_name: s.student_name || '',
           student_quad: formatDisplayStudentName(s.student_name || '', 'quad'),
@@ -1957,23 +2165,33 @@ ${statusLine}`;
           details: s.details || '',
           achievement_code: s.achievement_code || '',
           school_name: getCleanSchoolNameOnly(),
-          patron: `${patron.name} — ${patron.title}`
+          patron: `${patron.name} — ${patron.title}`,
+          hero_word: isF ? 'للبطلة' : 'للبطل',
+          student_word: isF ? 'للطالبة' : 'للطالب',
+          got_word: isF ? 'حصولها' : 'حصوله',
+          completed_word: isF ? 'إتمامها' : 'إتمامه',
+          his_her: isF ? 'لها' : 'له'
         };
       }
 
       const CP_STUDENT_TOKEN_BUTTONS = [
         ['student_name', 'الاسم الكامل'],
         ['student_quad', 'الاسم الرباعي'],
+        ['hero_word', 'للبطل/للبطلة'],
+        ['student_word', 'للطالب/للطالبة'],
+        ['got_word', 'حصوله/حصولها'],
+        ['completed_word', 'إتمامه/إتمامها'],
+        ['his_her', 'له/لها'],
+        ['rank_title', 'المركز/السبب'],
+        ['championship_name', 'البطولة/المبادرة'],
+        ['details', 'التفاصيل'],
         ['grade', 'الصف'],
         ['stage', 'المرحلة'],
         ['section', 'القسم'],
-        ['championship_name', 'البطولة'],
-        ['rank_title', 'المركز/السبب'],
         ['category', 'التصنيف'],
         ['level', 'المستوى'],
         ['organizer', 'الجهة المنظمة'],
         ['achievement_date', 'التاريخ'],
-        ['details', 'التفاصيل'],
         ['achievement_code', 'الكود'],
         ['school_name', 'المدرسة'],
         ['patron', 'الرعاية']
@@ -1983,6 +2201,54 @@ ${statusLine}`;
         const map = getStudentTokenMap(posterAchTarget);
         return String(rawText || '').replace(/\{\{(\w+)\}\}/g, (_, key) => (key in map ? map[key] : ''));
       }
+
+      // Layer tab reordering (drag & drop + arrow buttons)
+      window.moveCpLayerOrder = function (key, delta) {
+        const ordered = getAllCpLayerKeys();
+        const activeKeys = ordered.filter(k => cpLayers[k] && cpLayers[k].visible);
+        const aIdx = activeKeys.indexOf(key);
+        const targetIdx = aIdx + delta;
+        if (aIdx === -1 || targetIdx < 0 || targetIdx >= activeKeys.length) return;
+        const swapKey = activeKeys[targetIdx];
+        const i1 = cpCustomOrder.indexOf(key);
+        const i2 = cpCustomOrder.indexOf(swapKey);
+        if (i1 !== -1 && i2 !== -1) {
+          cpCustomOrder[i1] = swapKey;
+          cpCustomOrder[i2] = key;
+        }
+        highlightCpLayerTabs();
+        renderCustomPosterCanvas();
+      };
+
+      window.cpTabDragStart = function (ev, key) {
+        cpDragTabKey = key;
+        ev.dataTransfer.effectAllowed = 'move';
+      };
+      window.cpTabDragOver = function (ev) {
+        ev.preventDefault();
+        ev.dataTransfer.dropEffect = 'move';
+      };
+      window.cpTabDrop = function (ev, targetKey) {
+        ev.preventDefault();
+        if (!cpDragTabKey || cpDragTabKey === targetKey) return;
+        const ordered = getAllCpLayerKeys();
+        const fromIdx = ordered.indexOf(cpDragTabKey);
+        const toIdx = ordered.indexOf(targetKey);
+        if (fromIdx === -1 || toIdx === -1) return;
+        ordered.splice(fromIdx, 1);
+        ordered.splice(toIdx, 0, cpDragTabKey);
+        cpCustomOrder = ordered;
+        cpDragTabKey = null;
+        highlightCpLayerTabs();
+        renderCustomPosterCanvas();
+      };
+
+      window.updateCpLayerLabel = function (val) {
+        const L = cpLayers[cpActiveLayer];
+        if (!L) return;
+        L.label = val;
+        highlightCpLayerTabs();
+      };
 
       function highlightCpLayerTabs() {
         const activeWrap = document.getElementById('cpLayerTabs');
@@ -2006,13 +2272,18 @@ ${statusLine}`;
           if (!activeKeys.length) {
             activeWrap.innerHTML = '<div class="text-[11px] font-bold text-slate-400 py-1">لا توجد طبقات مضافة حالياً — أضف أي طبقة أو نص ثابت.</div>';
           } else {
-            activeWrap.innerHTML = activeKeys.map(k => {
+            activeWrap.innerHTML = activeKeys.map((k, idx) => {
               const selected = k === cpActiveLayer;
               const cls = selected
                 ? 'bg-slate-900 text-amber-300 border-amber-500 border-2 shadow-sm'
-                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100';
-              return `<div class="inline-flex items-center rounded-xl overflow-hidden ${cls} transition">
-                <button type="button" onclick="selectCpLayer('${k}')" class="px-2.5 py-1.5 text-[11px] font-black">${getCpLayerIcon(k)} ${escapeHtml(getCpLayerLabel(k))}</button>
+                : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100';
+              const arrows = selected
+                ? `<button type="button" onclick="moveCpLayerOrder('${k}', -1)" ${idx === 0 ? 'disabled' : ''} title="تحريك يميناً" class="px-1 py-1 text-[10px] hover:bg-white/15 disabled:opacity-30">▶</button>
+                   <button type="button" onclick="moveCpLayerOrder('${k}', 1)" ${idx === activeKeys.length - 1 ? 'disabled' : ''} title="تحريك يساراً" class="px-1 py-1 text-[10px] hover:bg-white/15 disabled:opacity-30">◀</button>`
+                : '';
+              return `<div draggable="true" ondragstart="cpTabDragStart(event,'${k}')" ondragover="cpTabDragOver(event)" ondrop="cpTabDrop(event,'${k}')" class="inline-flex items-center rounded-xl overflow-hidden cursor-grab active:cursor-grabbing ${cls} transition">
+                <button type="button" onclick="selectCpLayer('${k}')" class="px-2 py-1.5 text-[11px] font-black">${getCpLayerIcon(k)} ${escapeHtml(getCpLayerLabel(k))}</button>
+                ${arrows}
                 <button type="button" onclick="removeCpLayer('${k}')" title="إزالة طبقة ${escapeHtml(getCpLayerLabel(k))}" class="px-1.5 py-1.5 text-[10px] font-black text-rose-400 hover:text-rose-200 hover:bg-rose-600/80 transition">✕</button>
               </div>`;
             }).join('');
@@ -2022,24 +2293,17 @@ ${statusLine}`;
         if (removedTray && removedWrap) {
           if (removedKeys.length) {
             removedWrap.innerHTML = removedKeys.map(k =>
-              `<button type="button" onclick="addCpLayer('${k}')" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950 border border-amber-300 dark:border-slate-600 text-[11px] font-extrabold text-slate-800 dark:text-slate-100 transition">➕ ${getCpLayerIcon(k)} ${escapeHtml(getCpLayerLabel(k))}</button>`
+              `<button type="button" onclick="addCpLayer('${k}')" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-amber-300 text-[11px] font-extrabold text-slate-800 transition">➕ ${getCpLayerIcon(k)} ${escapeHtml(getCpLayerLabel(k))}</button>`
             ).join('');
             removedTray.classList.remove('hidden');
           } else {
             removedTray.classList.add('hidden');
           }
         }
-
-        const hint = document.getElementById('cpActiveLayerHint');
-        if (hint) {
-          hint.textContent = (cpLayers[cpActiveLayer] && cpLayers[cpActiveLayer].visible)
-            ? `الطبقة: ${getCpLayerLabel(cpActiveLayer)}`
-            : 'لا توجد طبقة نشطة';
-        }
       }
 
       window.addCpStaticTextLayer = function () {
-        const text = prompt('اكتب النص الثابت الذي تريد إضافته على القالب (مثال: تهنئة أو ألف مبروك):', 'تهنئة');
+        const text = prompt('اكتب النص الثابت الذي تريد إضافته على القالب (مثال: تهنئة أو سبب التكريم):', 'تهنئة');
         if (text === null || !text.trim()) return;
         const id = 'static_' + Date.now();
         const label = text.trim().slice(0, 14);
@@ -2051,12 +2315,17 @@ ${statusLine}`;
           x: 50,
           y: 20,
           maxW: 70,
-          fontSize: 40,
+          fontSize: 36,
+          lineHeight: 1.3,
           color: '#b45309',
           strokeColor: '#ffffff',
-          strokeWidth: 0
+          strokeWidth: 0,
+          plaqueStyle: 'none',
+          plaqueColor: '',
+          plaquePadY: 18
         };
         cpCustomTexts[id] = text.trim();
+        cpCustomOrder.push(id);
         cpActiveLayer = id;
         highlightCpLayerTabs();
         renderCpLayerControls();
@@ -2067,7 +2336,8 @@ ${statusLine}`;
         if (!isStaticCpLayer(key)) return;
         delete cpLayers[key];
         delete cpCustomTexts[key];
-        cpActiveLayer = 'photo';
+        cpCustomOrder = cpCustomOrder.filter(k => k !== key);
+        cpActiveLayer = cpCustomOrder[0] || 'photo';
         highlightCpLayerTabs();
         renderCpLayerControls();
         renderCustomPosterCanvas();
@@ -2104,6 +2374,7 @@ ${statusLine}`;
         cpActiveLayer = key;
         highlightCpLayerTabs();
         renderCpLayerControls();
+        renderCustomPosterCanvas();
       };
 
       window.updateCpLayerProp = function (prop, value) {
@@ -2115,17 +2386,23 @@ ${statusLine}`;
 
       window.updateCpLayerText = function (value) {
         cpCustomTexts[cpActiveLayer] = value;
-        if (isStaticCpLayer(cpActiveLayer) && cpLayers[cpActiveLayer]) {
-          cpLayers[cpActiveLayer].text = value;
-          cpLayers[cpActiveLayer].label = (value || 'نص ثابت').trim().slice(0, 14) || 'نص ثابت';
-        }
+        if (cpLayers[cpActiveLayer]) cpLayers[cpActiveLayer].text = value;
         renderCustomPosterCanvas();
       };
 
       window.insertStudentTokenIntoCpLayer = function (tokenKey, replaceMode = false) {
         const inp = document.getElementById('cpActiveTextInput');
         const token = `{{${tokenKey}}}`;
-        const nextVal = replaceMode ? token : ((cpCustomTexts[cpActiveLayer] || '') + (cpCustomTexts[cpActiveLayer] ? ' ' : '') + token);
+        let nextVal;
+        if (replaceMode) {
+          nextVal = token;
+        } else if (inp && typeof inp.selectionStart === 'number') {
+          const v = inp.value || '';
+          const s = inp.selectionStart, e = inp.selectionEnd;
+          nextVal = v.slice(0, s) + token + v.slice(e);
+        } else {
+          nextVal = (cpCustomTexts[cpActiveLayer] || '') + (cpCustomTexts[cpActiveLayer] ? ' ' : '') + token;
+        }
         if (inp) inp.value = nextVal;
         updateCpLayerText(nextVal);
       };
@@ -2147,8 +2424,11 @@ ${statusLine}`;
           ? `<button type="button" onclick="deleteCpStaticTextLayer('${cpActiveLayer}')" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-extrabold">حذف نهائي</button>`
           : '';
         const visToggle = `
-          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-2 gap-2 flex-wrap">
-            <span class="font-black text-slate-800 dark:text-slate-100">⚙️ إعدادات: ${getCpLayerIcon(cpActiveLayer)} ${escapeHtml(getCpLayerLabel(cpActiveLayer))}</span>
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2 gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-1 min-w-[180px]">
+              <span class="font-black text-slate-800">${getCpLayerIcon(cpActiveLayer)}</span>
+              <input type="text" value="${escapeHtml(getCpLayerLabel(cpActiveLayer))}" oninput="updateCpLayerLabel(this.value)" title="تعديل اسم الطبقة" class="px-2 py-1 rounded-lg border border-slate-300 text-xs font-black w-40" />
+            </div>
             <div class="flex items-center gap-1.5">
               ${delStaticBtn}
               <button type="button" onclick="removeCpLayer('${cpActiveLayer}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-800 hover:text-white text-[11px] font-extrabold transition">🗑️ إزالة</button>
@@ -2156,6 +2436,7 @@ ${statusLine}`;
           </div>`;
 
         if (cpActiveLayer === 'photo') {
+          const sh = L.shape || 'rounded';
           box.innerHTML = visToggle + `
             <div class="grid grid-cols-2 gap-2.5">
               <div>
@@ -2166,20 +2447,34 @@ ${statusLine}`;
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold mb-0.5">الشكل</label>
+                <label class="block text-[11px] font-bold mb-0.5">شكل الإطار (12 شكل فاخر)</label>
                 <select onchange="updateCpLayerProp('shape', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-bold">
-                  <option value="rect" ${L.shape === 'rect' ? 'selected' : ''}>مستطيل بحواف ناعمة</option>
-                  <option value="circle" ${L.shape === 'circle' ? 'selected' : ''}>دائري</option>
+                  <option value="islamic_8star" ${sh === 'islamic_8star' ? 'selected' : ''}>✦ نجمة إسلامية ثمانية مذهّبة</option>
+                  <option value="scallop_flower" ${sh === 'scallop_flower' ? 'selected' : ''}>✿ زهرة إسلامية متموجة مذهّبة</option>
+                  <option value="square_arch" ${sh === 'square_arch' ? 'selected' : ''}>❖ قوس مربع أندلسي مذهّب</option>
+                  <option value="quatrefoil" ${sh === 'quatrefoil' ? 'selected' : ''}>✧ رباعي الفصوص ملكي مذهّب</option>
+                  <option value="rounded" ${sh === 'rounded' ? 'selected' : ''}>▭ مستطيل بحواف ناعمة</option>
+                  <option value="rect" ${sh === 'rect' ? 'selected' : ''}>▬ مستطيل حاد</option>
+                  <option value="circle" ${sh === 'circle' ? 'selected' : ''}>● دائرة</option>
+                  <option value="oval" ${sh === 'oval' ? 'selected' : ''}>⬭ بيضاوي</option>
+                  <option value="arch" ${sh === 'arch' ? 'selected' : ''}>∩ قوس محراب / بوابة</option>
+                  <option value="diamond" ${sh === 'diamond' ? 'selected' : ''}>◆ معيّن / ماسي</option>
+                  <option value="hexagon" ${sh === 'hexagon' ? 'selected' : ''}>⬢ سداسي هندسي</option>
+                  <option value="shield" ${sh === 'shield' ? 'selected' : ''}>🛡 درع التفوق</option>
                 </select>
               </div>
               <div><label class="block text-[11px] font-bold">أفقي X (${L.x}%)</label><input type="range" min="0" max="100" value="${L.x}" oninput="updateCpLayerProp('x', Number(this.value))" class="w-full accent-teal-600" /></div>
               <div><label class="block text-[11px] font-bold">رأسي Y (${L.y}%)</label><input type="range" min="0" max="100" value="${L.y}" oninput="updateCpLayerProp('y', Number(this.value))" class="w-full accent-teal-600" /></div>
               <div><label class="block text-[11px] font-bold">العرض (${L.w}%)</label><input type="range" min="15" max="100" value="${L.w}" oninput="updateCpLayerProp('w', Number(this.value))" class="w-full accent-teal-600" /></div>
               <div><label class="block text-[11px] font-bold">الارتفاع (${L.h}%)</label><input type="range" min="15" max="100" value="${L.h}" oninput="updateCpLayerProp('h', Number(this.value))" class="w-full accent-teal-600" /></div>
-              <div><label class="block text-[11px] font-bold">تكبير الوجه (${L.zoom}%)</label><input type="range" min="70" max="180" value="${L.zoom}" oninput="updateCpLayerProp('zoom', Number(this.value))" class="w-full accent-amber-500" /></div>
-              <div><label class="block text-[11px] font-bold">إزاحة الوجه رأسياً (${L.offsetY})</label><input type="range" min="-150" max="150" value="${L.offsetY}" oninput="updateCpLayerProp('offsetY', Number(this.value))" class="w-full accent-amber-500" /></div>
-              <div><label class="block text-[11px] font-bold">سمك الإطار (${L.borderWidth}px)</label><input type="range" min="0" max="18" value="${L.borderWidth}" oninput="updateCpLayerProp('borderWidth', Number(this.value))" class="w-full accent-teal-600" /></div>
-              <div><label class="block text-[11px] font-bold">لون الإطار</label><input type="color" value="${L.borderColor}" oninput="updateCpLayerProp('borderColor', this.value)" class="w-full h-8 rounded cursor-pointer" /></div>
+              <div><label class="block text-[11px] font-bold">تكبير الوجه (${L.zoom || 100}%)</label><input type="range" min="70" max="200" value="${L.zoom || 100}" oninput="updateCpLayerProp('zoom', Number(this.value))" class="w-full accent-amber-500" /></div>
+              <div><label class="block text-[11px] font-bold">إزاحة الوجه أفقياً (${L.offsetX || 0})</label><input type="range" min="-150" max="150" value="${L.offsetX || 0}" oninput="updateCpLayerProp('offsetX', Number(this.value))" class="w-full accent-amber-500" /></div>
+              <div><label class="block text-[11px] font-bold">إزاحة الوجه رأسياً (${L.offsetY || 0})</label><input type="range" min="-150" max="150" value="${L.offsetY || 0}" oninput="updateCpLayerProp('offsetY', Number(this.value))" class="w-full accent-amber-500" /></div>
+              <div><label class="block text-[11px] font-bold">دوران الإطار (${L.rotate || 0}°)</label><input type="range" min="-30" max="30" value="${L.rotate || 0}" oninput="updateCpLayerProp('rotate', Number(this.value))" class="w-full accent-teal-600" /></div>
+              <div><label class="block text-[11px] font-bold">استدارة الحواف (${L.radius ?? 26}px)</label><input type="range" min="0" max="120" value="${L.radius ?? 26}" oninput="updateCpLayerProp('radius', Number(this.value))" class="w-full accent-teal-600" /></div>
+              <div><label class="block text-[11px] font-bold">الظل (${L.shadowBlur ?? 18}px)</label><input type="range" min="0" max="50" value="${L.shadowBlur ?? 18}" oninput="updateCpLayerProp('shadowBlur', Number(this.value))" class="w-full accent-teal-600" /></div>
+              <div><label class="block text-[11px] font-bold">سمك الإطار (${L.borderWidth}px)</label><input type="range" min="0" max="20" value="${L.borderWidth}" oninput="updateCpLayerProp('borderWidth', Number(this.value))" class="w-full accent-teal-600" /></div>
+              <div><label class="block text-[11px] font-bold">لون الإطار</label><input type="color" value="${L.borderColor || '#f59e0b'}" oninput="updateCpLayerProp('borderColor', this.value)" class="w-full h-8 rounded cursor-pointer" /></div>
             </div>`;
           return;
         }
@@ -2190,7 +2485,7 @@ ${statusLine}`;
               <div><label class="block text-[11px] font-bold">أفقي X (${L.x}%)</label><input type="range" min="0" max="100" value="${L.x}" oninput="updateCpLayerProp('x', Number(this.value))" class="w-full accent-teal-600" /></div>
               <div><label class="block text-[11px] font-bold">رأسي Y (${L.y}%)</label><input type="range" min="0" max="100" value="${L.y}" oninput="updateCpLayerProp('y', Number(this.value))" class="w-full accent-teal-600" /></div>
               <div><label class="block text-[11px] font-bold">الحجم (${L.size}%)</label><input type="range" min="12" max="60" value="${L.size}" oninput="updateCpLayerProp('size', Number(this.value))" class="w-full accent-amber-500" /></div>
-              <div><label class="block text-[11px] font-bold">زاوية الميل (${L.rotate}°)</label><input type="range" min="-20" max="20" value="${L.rotate}" oninput="updateCpLayerProp('rotate', Number(this.value))" class="w-full accent-amber-500" /></div>
+              <div><label class="block text-[11px] font-bold">زاوية الميل (${L.rotate}°)</label><input type="range" min="-25" max="25" value="${L.rotate}" oninput="updateCpLayerProp('rotate', Number(this.value))" class="w-full accent-amber-500" /></div>
               <div><label class="block text-[11px] font-bold">سمك الإطار (${L.borderWidth}px)</label><input type="range" min="0" max="14" value="${L.borderWidth}" oninput="updateCpLayerProp('borderWidth', Number(this.value))" class="w-full accent-teal-600" /></div>
               <div><label class="block text-[11px] font-bold">لون الإطار</label><input type="color" value="${L.borderColor}" oninput="updateCpLayerProp('borderColor', this.value)" class="w-full h-8 rounded cursor-pointer" /></div>
             </div>`;
@@ -2216,7 +2511,7 @@ ${statusLine}`;
           return;
         }
 
-        // Text layers: name, rank, champ, extra, patron, or any static_* text layer!
+        // Text layers: multi-line textarea + gender tokens + Islamic cartouches
         const curText = (cpCustomTexts[cpActiveLayer] != null ? cpCustomTexts[cpActiveLayer] : (L.text || ''));
         const nameModeRow = cpActiveLayer === 'name'
           ? `<div>
@@ -2228,39 +2523,59 @@ ${statusLine}`;
             </div>`
           : '';
         const tokenChips = CP_STUDENT_TOKEN_BUTTONS.map(([tk, lbl]) =>
-          `<button type="button" onclick="insertStudentTokenIntoCpLayer('${tk}', false)" title="إدراج ${lbl} داخل النص" class="px-2 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/60 text-teal-900 dark:text-teal-200 border border-teal-200 dark:border-teal-800 text-[10px] font-extrabold transition">+ ${lbl}</button>`
+          `<button type="button" onclick="insertStudentTokenIntoCpLayer('${tk}', false)" title="إدراج ${lbl}" class="px-2 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-[10px] font-extrabold transition">+ ${lbl}</button>`
         ).join('');
+        const ps = L.plaqueStyle || 'none';
 
         box.innerHTML = visToggle + `
           <div class="space-y-2.5">
             <div>
-              <label class="block text-[11px] font-bold mb-0.5">✏️ النص (ثابت أو يتضمن حقول تلقائية من بيانات الطالب):</label>
-              <input id="cpActiveTextInput" type="text" value="${escapeHtml(curText)}" oninput="updateCpLayerText(this.value)" placeholder="اكتب نصاً ثابتاً أو اضغط على أي حقل بالأسفل..." class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold" />
+              <label class="block text-[11px] font-bold mb-0.5">✏️ النص (يدعم الكتابة على سطرين أو أكثر بزر Enter والالتفاف التلقائي):</label>
+              <textarea id="cpActiveTextInput" rows="2" oninput="updateCpLayerText(this.value)" placeholder="اكتب النص هنا أو استخدم Enter لسطر جديد..." class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold leading-relaxed">${escapeHtml(curText)}</textarea>
             </div>
-            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-2 space-y-1.5">
-              <div class="text-[10px] font-black text-slate-600 dark:text-slate-300">📥 استدعاء وإدراج حقول تلقائياً من بيانات الطالب:</div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2 space-y-1.5">
+              <div class="text-[10px] font-black text-slate-600">📥 إدراج حقول الطالب والنوع الذكية (تتغيّر تلقائياً حسب مذكر/مؤنث):</div>
               <div class="flex flex-wrap gap-1">${tokenChips}</div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-xl bg-amber-50/70 dark:bg-slate-800/80 border border-amber-200 dark:border-slate-700 p-2.5">
-              <div>
-                <label class="block text-[11px] font-black mb-0.5">🎀 شكل الشريط / البرواز خلف النص:</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-xl bg-amber-50/70 border border-amber-200 p-2.5">
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-black mb-0.5">🎀 شكل الشريط / البرواز خلف النص (مكتبة مجانية بدون علامة مائية):</label>
                 <select onchange="updateCpLayerProp('plaqueStyle', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold">
-                  <option value="none" ${(!L.plaqueStyle || L.plaqueStyle === 'none') ? 'selected' : ''}>بدون برواز (نص حر)</option>
-                  <option value="navy_gold_pill" ${L.plaqueStyle === 'navy_gold_pill' ? 'selected' : ''}>كحلي ملكي بإطار ذهبي وزخرفة</option>
-                  <option value="crimson_royal" ${L.plaqueStyle === 'crimson_royal' ? 'selected' : ''}>عنابي فاخر مزخرف بالذهب</option>
-                  <option value="gold_ribbon" ${L.plaqueStyle === 'gold_ribbon' ? 'selected' : ''}>شريط ذهبي معدني 3D بطيات</option>
-                  <option value="emerald_gold_pill" ${L.plaqueStyle === 'emerald_gold_pill' ? 'selected' : ''}>زمردي ملكي بإطار ذهبي</option>
-                  <option value="navy_sleek" ${L.plaqueStyle === 'navy_sleek' ? 'selected' : ''}>كبسولة كحلية انسيابية بحد ذهبي</option>
+                  <option value="none" ${ps === 'none' ? 'selected' : ''}>بدون برواز (نص حر)</option>
+                  <optgroup label="براويز إسلامية متدرجة مذهّبة">
+                    <option value="cartouche_purple" ${ps === 'cartouche_purple' ? 'selected' : ''}>إسلامي بنفسجي ملكي مذهّب</option>
+                    <option value="cartouche_magenta" ${ps === 'cartouche_magenta' ? 'selected' : ''}>إسلامي فوشيا / وردي مذهّب</option>
+                    <option value="cartouche_sky" ${ps === 'cartouche_sky' ? 'selected' : ''}>إسلامي سماوي أزرق مذهّب</option>
+                    <option value="cartouche_green" ${ps === 'cartouche_green' ? 'selected' : ''}>إسلامي أخضر زمردي مذهّب</option>
+                    <option value="cartouche_crimson" ${ps === 'cartouche_crimson' ? 'selected' : ''}>إسلامي عنابي مذهّب</option>
+                    <option value="cartouche_navy" ${ps === 'cartouche_navy' ? 'selected' : ''}>إسلامي كحلي ملكي مذهّب</option>
+                    <option value="cartouche_black" ${ps === 'cartouche_black' ? 'selected' : ''}>إسلامي أسود ملكي مذهّب</option>
+                  </optgroup>
+                  <optgroup label="أشرطة وكبسولات ملكية">
+                    <option value="gold_ribbon" ${ps === 'gold_ribbon' ? 'selected' : ''}>شريط ذهبي معدني 3D بطيات</option>
+                    <option value="crimson_royal" ${ps === 'crimson_royal' ? 'selected' : ''}>عنابي فاخر مزخرف بالذهب</option>
+                    <option value="navy_gold_pill" ${ps === 'navy_gold_pill' ? 'selected' : ''}>كبسولة كحلية بإطار ذهبي وزخرفة</option>
+                    <option value="emerald_gold_pill" ${ps === 'emerald_gold_pill' ? 'selected' : ''}>كبسولة زمردية بإطار ذهبي</option>
+                    <option value="navy_sleek" ${ps === 'navy_sleek' ? 'selected' : ''}>كبسولة كحلية انسيابية</option>
+                  </optgroup>
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-black mb-0.5">↕️ ارتفاع/سمك البرواز (${L.plaquePadY || 22}px)</label>
-                <input type="range" min="10" max="54" value="${L.plaquePadY || 22}" oninput="updateCpLayerProp('plaquePadY', Number(this.value))" class="w-full accent-amber-500 mt-1.5" />
+                <div class="flex items-center justify-between">
+                  <label class="text-[10px] font-black">لون مخصّص</label>
+                  <button type="button" onclick="updateCpLayerProp('plaqueColor','')" class="text-[9px] font-extrabold text-rose-600 hover:underline">افتراضي</button>
+                </div>
+                <input type="color" value="${L.plaqueColor || '#4c0519'}" oninput="updateCpLayerProp('plaqueColor', this.value)" class="w-full h-8 rounded cursor-pointer mt-0.5" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-black mb-0.5">↕️ ارتفاع / سمك البرواز (${L.plaquePadY || 20}px)</label>
+                <input type="range" min="10" max="58" value="${L.plaquePadY || 20}" oninput="updateCpLayerProp('plaquePadY', Number(this.value))" class="w-full accent-amber-500" />
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               ${nameModeRow}
               <div><label class="block text-[11px] font-bold">حجم الخط (${L.fontSize}px)</label><input type="range" min="16" max="90" value="${L.fontSize}" oninput="updateCpLayerProp('fontSize', Number(this.value))" class="w-full accent-amber-500" /></div>
+              <div><label class="block text-[11px] font-bold">تباعد الأسطر (${(L.lineHeight || 1.3).toFixed(2)})</label><input type="range" min="1" max="2" step="0.05" value="${L.lineHeight || 1.3}" oninput="updateCpLayerProp('lineHeight', Number(this.value))" class="w-full accent-amber-500" /></div>
               <div><label class="block text-[11px] font-bold">أفقي X (${L.x}%)</label><input type="range" min="0" max="100" value="${L.x}" oninput="updateCpLayerProp('x', Number(this.value))" class="w-full accent-teal-600" /></div>
               <div><label class="block text-[11px] font-bold">رأسي Y (${L.y}%)</label><input type="range" min="0" max="100" value="${L.y}" oninput="updateCpLayerProp('y', Number(this.value))" class="w-full accent-teal-600" /></div>
               <div><label class="block text-[11px] font-bold">أقصى عرض (${L.maxW}%)</label><input type="range" min="20" max="96" value="${L.maxW}" oninput="updateCpLayerProp('maxW', Number(this.value))" class="w-full accent-teal-600" /></div>
@@ -2271,51 +2586,238 @@ ${statusLine}`;
           </div>`;
       }
 
-      function moveActiveLayerFromPointer(ev) {
+      // Direct hit-test click & drag on canvas
+      function getCanvasPoint(ev) {
         const canvas = document.getElementById('achPosterCustomCanvas');
-        if (!canvas || !cpLayers[cpActiveLayer]) return;
+        if (!canvas) return null;
         const rect = canvas.getBoundingClientRect();
-        const xPct = Math.max(0, Math.min(100, Math.round(((ev.clientX - rect.left) / rect.width) * 100)));
-        const yPct = Math.max(0, Math.min(100, Math.round(((ev.clientY - rect.top) / rect.height) * 100)));
-        cpLayers[cpActiveLayer].x = xPct;
-        cpLayers[cpActiveLayer].y = yPct;
-        renderCustomPosterCanvas();
+        return {
+          x: ((ev.clientX - rect.left) / rect.width) * 1080,
+          y: ((ev.clientY - rect.top) / rect.height) * 1080
+        };
       }
 
-      window.cpPointerDown = function (ev) { cpDragging = true; moveActiveLayerFromPointer(ev); };
-      window.cpPointerMove = function (ev) { if (cpDragging) moveActiveLayerFromPointer(ev); };
-      window.cpPointerUp = function () { if (cpDragging) { cpDragging = false; renderCpLayerControls(); } };
+      window.cpPointerDown = function (ev) {
+        const pt = getCanvasPoint(ev);
+        if (!pt) return;
+        let hit = null;
+        for (let i = cpHitBoxes.length - 1; i >= 0; i--) {
+          const hb = cpHitBoxes[i];
+          if (pt.x >= hb.x - hb.w / 2 && pt.x <= hb.x + hb.w / 2 && pt.y >= hb.y - hb.h / 2 && pt.y <= hb.y + hb.h / 2) {
+            hit = hb;
+            break;
+          }
+        }
+        if (hit && cpLayers[hit.key]) {
+          cpActiveLayer = hit.key;
+          cpDragOffsetX = pt.x - (cpLayers[hit.key].x / 100) * 1080;
+          cpDragOffsetY = pt.y - (cpLayers[hit.key].y / 100) * 1080;
+          cpDragging = true;
+          highlightCpLayerTabs();
+          renderCpLayerControls();
+          renderCustomPosterCanvas();
+        } else if (cpLayers[cpActiveLayer] && cpLayers[cpActiveLayer].visible) {
+          cpDragOffsetX = 0;
+          cpDragOffsetY = 0;
+          cpDragging = true;
+          cpLayers[cpActiveLayer].x = Math.max(0, Math.min(100, Math.round((pt.x / 1080) * 100)));
+          cpLayers[cpActiveLayer].y = Math.max(0, Math.min(100, Math.round((pt.y / 1080) * 100)));
+          renderCustomPosterCanvas();
+        }
+      };
+
+      window.cpPointerMove = function (ev) {
+        if (!cpDragging || !cpLayers[cpActiveLayer]) return;
+        const pt = getCanvasPoint(ev);
+        if (!pt) return;
+        const nx = Math.max(0, Math.min(100, Math.round(((pt.x - cpDragOffsetX) / 1080) * 100)));
+        const ny = Math.max(0, Math.min(100, Math.round(((pt.y - cpDragOffsetY) / 1080) * 100)));
+        cpLayers[cpActiveLayer].x = nx;
+        cpLayers[cpActiveLayer].y = ny;
+        renderCustomPosterCanvas();
+      };
+
+      window.cpPointerUp = function () {
+        if (cpDragging) {
+          cpDragging = false;
+          renderCpLayerControls();
+        }
+      };
+
+      // Trace any of the 12 photo frame shapes (including the 4 exact Islamic gold frames)
+      function traceCpPhotoShape(ctx, shape, w, h, radius) {
+        const hw = w / 2, hh = h / 2;
+        const r = Math.min(hw, hh);
+        ctx.beginPath();
+
+        if (shape === 'circle') {
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+        } else if (shape === 'oval') {
+          ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2);
+        } else if (shape === 'rect') {
+          ctx.rect(-hw, -hh, w, h);
+        } else if (shape === 'diamond') {
+          ctx.moveTo(0, -hh);
+          ctx.lineTo(hw, 0);
+          ctx.lineTo(0, hh);
+          ctx.lineTo(-hw, 0);
+          ctx.closePath();
+        } else if (shape === 'hexagon') {
+          for (let i = 0; i < 6; i++) {
+            const ang = (Math.PI / 3) * i - Math.PI / 2;
+            const px = Math.cos(ang) * hw, py = Math.sin(ang) * hh;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        } else if (shape === 'shield') {
+          ctx.moveTo(0, -hh);
+          ctx.lineTo(hw, -hh * 0.65);
+          ctx.lineTo(hw, hh * 0.12);
+          ctx.quadraticCurveTo(hw * 0.85, hh * 0.72, 0, hh);
+          ctx.quadraticCurveTo(-hw * 0.85, hh * 0.72, -hw, hh * 0.12);
+          ctx.lineTo(-hw, -hh * 0.65);
+          ctx.closePath();
+        } else if (shape === 'arch') {
+          const rad = Math.min(hw, hh * 0.9);
+          ctx.moveTo(-hw, hh);
+          ctx.lineTo(-hw, -hh + rad);
+          ctx.arc(0, -hh + rad, hw, Math.PI, 0, false);
+          ctx.lineTo(hw, hh);
+          ctx.closePath();
+        } else if (shape === 'islamic_8star') {
+          // 8-pointed Rub el Hizb star (2 overlapping squares)
+          const pts = 16;
+          for (let i = 0; i < pts; i++) {
+            const ang = (i * Math.PI) / 8 - Math.PI / 2;
+            const radX = (i % 2 === 0) ? hw : hw * 0.76;
+            const radY = (i % 2 === 0) ? hh : hh * 0.76;
+            const px = Math.cos(ang) * radX, py = Math.sin(ang) * radY;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        } else if (shape === 'scallop_flower') {
+          // 8-petal scalloped Islamic flower rosette
+          const petals = 8;
+          for (let i = 0; i < petals; i++) {
+            const a1 = (i * 2 * Math.PI) / petals - Math.PI / 2;
+            const aMid = a1 + Math.PI / petals;
+            const a2 = ((i + 1) * 2 * Math.PI) / petals - Math.PI / 2;
+            const sx = Math.cos(a1) * hw * 0.74, sy = Math.sin(a1) * hh * 0.74;
+            const cx = Math.cos(aMid) * hw * 1.12, cy = Math.sin(aMid) * hh * 1.12;
+            const ex = Math.cos(a2) * hw * 0.74, ey = Math.sin(a2) * hh * 0.74;
+            if (i === 0) ctx.moveTo(sx, sy);
+            ctx.quadraticCurveTo(cx, cy, ex, ey);
+          }
+          ctx.closePath();
+        } else if (shape === 'square_arch') {
+          // Andalusian square with rounded cardinal arches
+          const s = Math.min(hw, hh) * 0.68;
+          ctx.moveTo(-s, -s);
+          ctx.quadraticCurveTo(0, -hh * 1.18, s, -s);
+          ctx.lineTo(s, -s);
+          ctx.quadraticCurveTo(hw * 1.18, 0, s, s);
+          ctx.quadraticCurveTo(0, hh * 1.18, -s, s);
+          ctx.quadraticCurveTo(-hw * 1.18, 0, -s, -s);
+          ctx.closePath();
+        } else if (shape === 'quatrefoil') {
+          // Ornate 4-lobe royal diamond quatrefoil
+          ctx.moveTo(0, -hh);
+          ctx.bezierCurveTo(hw * 0.25, -hh, hw * 0.25, -hh * 0.55, hw * 0.48, -hh * 0.48);
+          ctx.bezierCurveTo(hw * 0.55, -hh * 0.25, hw, -hh * 0.25, hw, 0);
+          ctx.bezierCurveTo(hw, hh * 0.25, hw * 0.55, hh * 0.25, hw * 0.48, hh * 0.48);
+          ctx.bezierCurveTo(hw * 0.25, hh * 0.55, hw * 0.25, hh, 0, hh);
+          ctx.bezierCurveTo(-hw * 0.25, hh, -hw * 0.25, hh * 0.55, -hw * 0.48, hh * 0.48);
+          ctx.bezierCurveTo(-hw * 0.55, hh * 0.25, -hw, hh * 0.25, -hw, 0);
+          ctx.bezierCurveTo(-hw, -hh * 0.25, -hw * 0.55, -hh * 0.25, -hw * 0.48, -hh * 0.48);
+          ctx.bezierCurveTo(-hw * 0.25, -hh * 0.55, -hw * 0.25, -hh, 0, -hh);
+          ctx.closePath();
+        } else {
+          ctx.roundRect(-hw, -hh, w, h, Math.max(0, radius ?? 26));
+        }
+      }
 
       function drawCpStudentPhoto(ctx, W, H, L) {
         if (!L.visible) return;
         const cx = (L.x / 100) * W, cy = (L.y / 100) * H;
         const pw = (L.w / 100) * W, ph = (L.h / 100) * H;
+        const sh = L.shape || 'rounded';
+        const isIslamicGold = ['islamic_8star', 'scallop_flower', 'square_arch', 'quatrefoil'].includes(sh);
+        cpHitBoxes.push({ key: 'photo', x: cx, y: cy, w: pw, h: ph });
+
         ctx.save();
-        ctx.beginPath();
-        if (L.shape === 'circle') {
-          const r = Math.min(pw, ph) / 2;
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        } else {
-          ctx.roundRect(cx - pw / 2, cy - ph / 2, pw, ph, 26);
+        ctx.translate(cx, cy);
+        if (L.rotate) ctx.rotate((L.rotate * Math.PI) / 180);
+
+        if ((L.shadowBlur ?? 18) > 0) {
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.32)';
+          ctx.shadowBlur = L.shadowBlur ?? 18;
+          ctx.shadowOffsetY = 8;
         }
+        traceCpPhotoShape(ctx, sh, pw, ph, L.radius ?? 26);
         ctx.fillStyle = '#e2e8f0';
         ctx.fill();
+        ctx.shadowColor = 'transparent';
+
+        ctx.save();
+        traceCpPhotoShape(ctx, sh, pw, ph, L.radius ?? 26);
         ctx.clip();
         if (posterPortraitImg) {
           const iw = posterPortraitImg.width, ih = posterPortraitImg.height;
           const sc = Math.max(pw / iw, ph / ih) * ((L.zoom || 100) / 100);
           const dw = iw * sc, dh = ih * sc;
-          ctx.drawImage(posterPortraitImg, cx - dw / 2, (cy - ph / 2) + (L.offsetY || 0), dw, dh);
+          ctx.drawImage(posterPortraitImg, -dw / 2 + (L.offsetX || 0), -ph / 2 + (L.offsetY || 0), dw, dh);
         }
         ctx.restore();
+
         if (L.borderWidth > 0) {
-          ctx.strokeStyle = L.borderColor || '#f59e0b';
-          ctx.lineWidth = L.borderWidth;
-          ctx.beginPath();
-          if (L.shape === 'circle') ctx.arc(cx, cy, Math.min(pw, ph) / 2, 0, Math.PI * 2);
-          else ctx.roundRect(cx - pw / 2, cy - ph / 2, pw, ph, 26);
-          ctx.stroke();
+          if (isIslamicGold) {
+            const g = ctx.createLinearGradient(-pw / 2, -ph / 2, pw / 2, ph / 2);
+            g.addColorStop(0, '#8a5d10');
+            g.addColorStop(0.25, '#f8e08a');
+            g.addColorStop(0.5, '#fff6c9');
+            g.addColorStop(0.75, '#c99327');
+            g.addColorStop(1, '#784e0a');
+            traceCpPhotoShape(ctx, sh, pw, ph, L.radius ?? 26);
+            ctx.strokeStyle = L.borderColor && L.borderColor !== '#f59e0b' ? L.borderColor : g;
+            ctx.lineWidth = Math.max(L.borderWidth * 1.6, 10);
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            // Inner metallic highlight bevel
+            traceCpPhotoShape(ctx, sh, pw - 8, ph - 8, L.radius ?? 26);
+            ctx.strokeStyle = 'rgba(255, 250, 220, 0.78)';
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+          } else {
+            traceCpPhotoShape(ctx, sh, pw, ph, L.radius ?? 26);
+            ctx.strokeStyle = L.borderColor || '#f59e0b';
+            ctx.lineWidth = L.borderWidth;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+          }
         }
+        ctx.restore();
+      }
+
+      function wrapCpTextLines(ctx, text, maxPx) {
+        const paragraphs = String(text || '').split('\n');
+        const lines = [];
+        paragraphs.forEach(p => {
+          const words = p.trim().split(/\s+/).filter(Boolean);
+          if (!words.length) { lines.push(''); return; }
+          let cur = words[0];
+          for (let i = 1; i < words.length; i++) {
+            const test = cur + ' ' + words[i];
+            if (ctx.measureText(test).width <= maxPx) {
+              cur = test;
+            } else {
+              lines.push(cur);
+              cur = words[i];
+            }
+          }
+          lines.push(cur);
+        });
+        return lines;
       }
 
       window.renderCustomPosterCanvas = function () {
@@ -2323,10 +2825,10 @@ ${statusLine}`;
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const W = 1080, H = 1080;
+        cpHitBoxes = [];
         ctx.clearRect(0, 0, W, H);
 
         const bp = CP_BG_PRESETS[cpBgPreset];
-        // Clean preset or cream backdrop
         if (!cpBgImg || bp) {
           const g = ctx.createLinearGradient(0, 0, W, H);
           if (bp) {
@@ -2351,29 +2853,24 @@ ${statusLine}`;
           }
         }
 
-        // Layer order: Student photo behind PNG template if configured
         if (cpLayers.photo.order === 'behind') drawCpStudentPhoto(ctx, W, H, cpLayers.photo);
 
         if (cpBgImg && !bp) {
           ctx.drawImage(cpBgImg, 0, 0, W, H);
-        } else if (!cpBgImg && !bp) {
-          ctx.fillStyle = 'rgba(15,23,42,0.18)';
-          ctx.textAlign = 'center';
-          ctx.font = '800 28px Cairo, sans-serif';
-          ctx.fillText('ارفع خلفية أو اختر لون خلفية من الأعلى', W / 2, H - 30);
         }
 
-        // Student photo in front of JPG template if configured
         if (cpLayers.photo.order !== 'behind') drawCpStudentPhoto(ctx, W, H, cpLayers.photo);
 
         // Certificate layer
         const lc = cpLayers.cert;
-        if (lc.visible && posterCertImg) {
+        if (lc && lc.visible && posterCertImg) {
           const cw = (lc.size / 100) * W;
           const ratio = posterCertImg.height / posterCertImg.width;
           const ch = cw * ratio;
+          const cx = (lc.x / 100) * W, cy = (lc.y / 100) * H;
+          cpHitBoxes.push({ key: 'cert', x: cx, y: cy, w: cw, h: ch });
           ctx.save();
-          ctx.translate((lc.x / 100) * W, (lc.y / 100) * H);
+          ctx.translate(cx, cy);
           ctx.rotate(((lc.rotate || 0) * Math.PI) / 180);
           ctx.shadowColor = 'rgba(0,0,0,0.35)';
           ctx.shadowBlur = 18;
@@ -2386,9 +2883,10 @@ ${statusLine}`;
 
         // School Logo layer
         const ll = cpLayers.logo;
-        if (ll.visible && posterLogoImg) {
+        if (ll && ll.visible && posterLogoImg) {
           const ls = (ll.size / 100) * W;
           const lx = (ll.x / 100) * W, ly = (ll.y / 100) * H;
+          cpHitBoxes.push({ key: 'logo', x: lx, y: ly, w: ls, h: ls });
           ctx.save();
           if (ll.shape === 'circle') {
             ctx.beginPath(); ctx.arc(lx, ly, ls / 2, 0, Math.PI * 2);
@@ -2403,7 +2901,7 @@ ${statusLine}`;
           }
         }
 
-        // Text layers: name, rank, champ, extra, patron
+        // Text layers (multi-line + plaques + Islamic cartouches)
         ctx.direction = 'rtl';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -2411,46 +2909,89 @@ ${statusLine}`;
           const L = cpLayers[k];
           if (!L || !L.visible) return;
           let txt = resolveCpTokens(cpCustomTexts[k] != null ? cpCustomTexts[k] : (L.text || ''));
-          if (k === 'name' && !String(cpCustomTexts[k] || '').includes('{{')) txt = formatDisplayStudentName(txt, L.nameMode || 'autofit');
+          if (k === 'name' && !String(cpCustomTexts[k] || '').includes('{{') && !txt.includes('\n')) {
+            txt = formatDisplayStudentName(txt, L.nameMode || 'autofit');
+          }
           if (!txt.trim()) return;
           const maxPx = (L.maxW / 100) * W;
           let size = L.fontSize || 34;
-          while (size > 14) {
+          const lhMult = L.lineHeight || 1.3;
+          let lines = [];
+
+          if (k === 'name' && !txt.includes('\n')) {
+            while (size > 14) {
+              ctx.font = `900 ${size}px Cairo, sans-serif`;
+              if (ctx.measureText(txt).width <= maxPx) break;
+              size -= 2;
+            }
+            lines = [txt];
+          } else {
             ctx.font = `900 ${size}px Cairo, sans-serif`;
-            if (ctx.measureText(txt).width <= maxPx) break;
-            size -= 2;
+            lines = wrapCpTextLines(ctx, txt, maxPx);
           }
+
           ctx.font = `900 ${size}px Cairo, sans-serif`;
+          const maxLineW = Math.max(...lines.map(ln => ctx.measureText(ln).width), 120);
+          const lineStep = size * lhMult;
+          const totalTextH = lines.length > 1 ? (lines.length - 1) * lineStep + size : size;
           const tx = (L.x / 100) * W, ty = (L.y / 100) * H;
+
+          let boxW = maxLineW + 24, boxH = totalTextH + 20;
           if (L.plaqueStyle && L.plaqueStyle !== 'none') {
-            const tw = ctx.measureText(txt).width;
-            drawCpTextPlaque(ctx, L.plaqueStyle, tx, ty, tw, size, maxPx, L.plaquePadY || 22);
+            const dim = drawCpTextPlaque(ctx, L.plaqueStyle, tx, ty, maxLineW, size, maxPx, L.plaquePadY || 20, totalTextH, L.plaqueColor || '');
+            boxW = dim.w;
+            boxH = dim.h;
           }
-          if (L.strokeWidth > 0) {
-            ctx.strokeStyle = L.strokeColor || '#000000';
-            ctx.lineWidth = L.strokeWidth;
-            ctx.lineJoin = 'round';
-            ctx.strokeText(txt, tx, ty);
-          }
-          ctx.fillStyle = L.color || '#0f172a';
-          ctx.fillText(txt, tx, ty);
+          cpHitBoxes.push({ key: k, x: tx, y: ty, w: Math.max(boxW, 120), h: Math.max(boxH, 46) });
+
+          const startY = ty - ((lines.length - 1) * lineStep) / 2;
+          lines.forEach((ln, i) => {
+            const ly = startY + i * lineStep;
+            if (L.strokeWidth > 0) {
+              ctx.strokeStyle = L.strokeColor || '#000000';
+              ctx.lineWidth = L.strokeWidth;
+              ctx.lineJoin = 'round';
+              ctx.strokeText(ln, tx, ly);
+            }
+            ctx.fillStyle = L.color || '#0f172a';
+            ctx.fillText(ln, tx, ly);
+          });
         });
         ctx.textBaseline = 'alphabetic';
+
+        // Preview-only subtle selection highlight around active layer
+        if (!cpSuppressSelection && cpActiveLayer) {
+          const activeHb = [...cpHitBoxes].reverse().find(h => h.key === cpActiveLayer);
+          if (activeHb) {
+            ctx.save();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([10, 8]);
+            ctx.strokeRect(activeHb.x - activeHb.w / 2 - 6, activeHb.y - activeHb.h / 2 - 6, activeHb.w + 12, activeHb.h + 12);
+            ctx.restore();
+          }
+        }
       };
 
       window.downloadCustomPosterPng = async function (alsoMarkPublished = false) {
         if (!posterAchTarget) return;
         const canvas = document.getElementById('achPosterCustomCanvas');
         if (!canvas) return;
+        cpSuppressSelection = true;
+        renderCustomPosterCanvas();
+        const dataUrl = canvas.toDataURL('image/png');
+        cpSuppressSelection = false;
+        renderCustomPosterCanvas();
+
         const link = document.createElement('a');
-        link.download = `بوستر_قالب_${sanitizeZipName(posterAchTarget.student_name)}.png`;
-        link.href = canvas.toDataURL('image/png');
+        link.download = `بوستر_${sanitizeZipName(posterAchTarget.student_name)}.png`;
+        link.href = dataUrl;
         link.click();
         if (alsoMarkPublished) {
           currentDetailAch = posterAchTarget;
           await updateAchStatus('تم النشر');
         } else if (typeof showToast === 'function') {
-          showToast('🖼️ تم تحميل البوستر المخصّص (PNG) بنجاح ✓');
+          showToast('🖼️ تم تحميل البوستر (PNG 1:1) بنجاح بدون إطار التحديد ✓');
         }
       };
 

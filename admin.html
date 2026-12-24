@@ -2761,177 +2761,131 @@
     <!-- V.43.0-24122026: Auto Facebook Congratulatory Poster Studio Modal (1080x1350 4:5) -->
   <!-- V.43.0-24122026: Square 1:1 Poster Studio + Gemini (Nano Banana) Semi-Auto Launcher -->
   <div id="achPosterModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
-    <div class="bg-white rounded-3xl max-w-6xl w-full p-4 sm:p-6 shadow-2xl my-4 max-h-[95vh] overflow-y-auto space-y-4">
+    <div class="bg-white rounded-3xl max-w-6xl w-full p-4 sm:p-5 shadow-2xl my-4 max-h-[95vh] overflow-y-auto space-y-3.5">
+      <!-- Unified Header -->
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 gap-2 flex-wrap">
         <div>
-          <h3 class="text-lg font-black text-slate-900">🎨 استوديو بوستر التهنئة المربع (1:1)</h3>
-          <p class="text-xs font-bold text-slate-500 mt-0.5">اختر بين قوالبك الخاصة أو الجاهز + Gemini مع تحكم كامل في الخلفية والطبقات</p>
+          <h3 class="text-lg font-black text-slate-900">🎨 استوديو بوستر التهنئة المربع (1:1) — المحرر الموحّد</h3>
+          <p class="text-[11px] font-bold text-slate-500 mt-0.5">اضغط مباشرةً على أي عنصر في الصورة لتحريكه، واختر القالب والأشكال الإسلامية والبراويز الملكية + Gemini في شاشة واحدة</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
+            <span class="text-[11px] font-black text-slate-700">👤 النوع:</span>
+            <select id="achPosterGender" onchange="onUnifiedGenderChange()" class="rounded-lg border border-slate-300 px-2 py-1 text-xs font-extrabold">
+              <option value="m">مذكر (للبطل — حصوله — له)</option>
+              <option value="f">مؤنث (للبطلة — حصولها — لها)</option>
+            </select>
+          </div>
+          <button type="button" onclick="closeAchPosterStudio()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-lg font-black shrink-0">✕</button>
+        </div>
+      </div>
+
+      <!-- Compact Gemini (Nano Banana) Launcher Bar -->
+      <div class="rounded-2xl bg-gradient-to-l from-indigo-950 via-slate-900 to-teal-950 border border-amber-400/50 px-3.5 py-2.5 text-white flex flex-wrap items-center justify-between gap-2 shadow">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-black text-amber-300">✨ Gemini (Nano Banana) مجاني 100%:</span>
+          <span class="text-[11px] font-semibold text-slate-200">ينسخ البرومبت الذكي (صورة يميناً + نصوص يساراً + أبيض/كريمي وذهبي) ويحمّل الصور ويفتح Gemini</span>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="posterModeBtn_custom" onclick="setPosterStudioMode('custom')" class="px-3.5 py-2 rounded-xl bg-teal-700 text-white text-xs font-black shadow transition">🖼️ قوالبي الخاصة (8 طبقات)</button>
-          <button type="button" id="posterModeBtn_builtin" onclick="setPosterStudioMode('builtin')" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition">✨ الجاهز + Gemini</button>
-          <button type="button" onclick="closeAchPosterStudio()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-lg font-black shrink-0">✕</button>
+          <button type="button" onclick="launchGeminiNanoBanana()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black shadow transition">✨ نسخ + تحميل + فتح Gemini</button>
+          <button type="button" onclick="copyGeminiPromptOnly()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold transition">📋 نسخ البرومبت</button>
         </div>
       </div>
 
-      <!-- ===== MODE 1: Built-in 1:1 Poster + Gemini (Nano Banana) Launcher ===== -->
-      <div id="posterBuiltinPane" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-6 flex flex-col items-center justify-center bg-slate-950 rounded-2xl p-3.5 border border-slate-800 space-y-2.5">
-          <canvas id="achPosterCanvas" width="1080" height="1080" class="w-full max-w-[410px] aspect-square h-auto rounded-xl shadow-2xl bg-slate-900"></canvas>
-          <div id="achPosterStatus" class="text-[11px] font-bold text-amber-300">جاهز للتحميل والنشر بجودة 1080×1080 (مربع 1:1) ✓</div>
-        </div>
+      <!-- Hidden compatibility canvas for legacy helpers -->
+      <canvas id="achPosterCanvas" width="1080" height="1080" class="hidden"></canvas>
+      <input type="hidden" id="achPosterNameMode" value="autofit" />
+      <input type="hidden" id="achPosterHeadline" value="تهنئة وفخر بأبطالنا المتميزين" />
 
-        <div class="lg:col-span-6 space-y-3.5">
-          <div class="rounded-2xl bg-gradient-to-l from-indigo-950 via-slate-900 to-teal-950 border-2 border-amber-400/50 p-3.5 text-white space-y-2.5 shadow-lg">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="text-xs font-black text-amber-300">✨ تصميم احترافي عبر Gemini (Nano Banana) — مجاني 100%</div>
-              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-[10px] font-extrabold">أبيض/كريمي + ذهبي 1:1</span>
-            </div>
-            <p class="text-[11px] font-semibold text-slate-200 leading-relaxed">ينسخ البرومبت الذكي (صورة الطالب كبيرة يميناً، النصوص يساراً، خلفية فاتحة وذهبية، قراءة سبب التكريم من الشهادة) ويحمّل الصور ويفتح Gemini.</p>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="launchGeminiNanoBanana()" class="flex-1 py-2.5 px-3.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black shadow transition">
-                ✨ نسخ البرومبت + تحميل الصور + فتح Gemini
-              </button>
-              <button type="button" onclick="copyGeminiPromptOnly()" class="py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold transition">
-                📋 البرومبت
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="space-y-1">
-              <label class="block text-[11px] font-black text-slate-700">👤 صياغة التهنئة:</label>
-              <select id="achPosterGender" onchange="onPosterOptionChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
-                <option value="m">للبطل (مذكر — حصوله)</option>
-                <option value="f">للبطلة (مؤنث — حصولها)</option>
-              </select>
-            </div>
-            <div class="space-y-1">
-              <label class="block text-[11px] font-black text-slate-700">✍️ عرض اسم الطالب (سطر واحد):</label>
-              <select id="achPosterNameMode" onchange="onPosterOptionChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
-                <option value="autofit">الاسم الكامل (تصغير تلقائي)</option>
-                <option value="quad">الاسم الرباعي فقط</option>
-              </select>
-            </div>
-          </div>
-
-          <button type="button" onclick="loadBuiltinPresetIntoCustomStudio()" class="w-full py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-black shadow transition">
-            ✋ نقل نفس النصوص دي للتحريك + تغيير الخلفية
-          </button>
-
-          <div class="space-y-1.5">
-            <label class="block text-[11px] font-black text-slate-700">🎨 تصميم الاستوديو السريع:</label>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" onclick="setPosterTheme('crimson_gold')" id="pTheme_crimson_gold" class="px-2.5 py-2 rounded-xl border-2 border-amber-500 bg-rose-950 text-amber-300 text-xs font-extrabold transition">نبيتي وذهبي</button>
-              <button type="button" onclick="setPosterTheme('royal')" id="pTheme_royal" class="px-2.5 py-2 rounded-xl border-2 border-slate-200 bg-slate-900 text-amber-300 text-xs font-extrabold transition">أزرق ملكي</button>
-              <button type="button" onclick="setPosterTheme('emerald')" id="pTheme_emerald" class="px-2.5 py-2 rounded-xl border-2 border-slate-200 bg-emerald-900 text-amber-200 text-xs font-extrabold transition">أخضر زمردي</button>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <label class="text-[11px] font-black text-slate-700">📝 نص منشور فيسبوك جاهز للنسخ (شامل الرعاية):</label>
-              <button type="button" onclick="copyAchPosterCaption()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 text-slate-800 text-[11px] font-extrabold transition">📋 نسخ النص</button>
-            </div>
-            <textarea id="achPosterCaption" rows="5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold leading-relaxed"></textarea>
-          </div>
-
-          <div class="flex flex-col sm:flex-row gap-2 pt-1">
-            <button type="button" onclick="downloadAchPosterPng(false)" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-black shadow transition">
-              ⬇️ تحميل البوستر (1:1 PNG)
-            </button>
-            <button type="button" onclick="downloadAchPosterPng(true)" class="flex-1 py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black shadow transition">
-              🌟 تحميل + تحويل لـ «تم النشر»
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ===== MODE 2: Custom Poster Templates Mini-Studio (8 Independent Controllable Layers) ===== -->
-      <div id="posterCustomPane" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Interactive Live Canvas (Click/Drag active layer!) -->
-        <div class="lg:col-span-6 flex flex-col items-center bg-slate-950 rounded-2xl p-3.5 border border-slate-800 space-y-2.5">
-          <div class="flex items-center justify-between w-full text-[11px] font-bold">
-            <span class="text-amber-300">👆 اضغط أو اسحب على البوستر لتحريك الطبقة المحددة</span>
-            <span id="cpActiveLayerHint" class="px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-200">الطبقة: صورة الطالب</span>
-          </div>
+      <!-- Main Unified Workspace -->
+      <div id="posterCustomPane" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left: Live 1:1 Interactive Canvas + Export Buttons -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center bg-slate-950 rounded-2xl p-3 border border-slate-800 space-y-2.5 sticky top-2">
           <canvas id="achPosterCustomCanvas" width="1080" height="1080"
-            onpointerdown="cpPointerDown(event)" onpointermove="cpPointerMove(event)" onpointerup="cpPointerUp(event)" onpointerleave="cpPointerUp(event)"
-            class="w-full max-w-[440px] aspect-square h-auto rounded-xl shadow-2xl bg-slate-900 cursor-move touch-none"></canvas>
+            onpointerdown="cpPointerDown(event)" onpointermove="cpPointerMove(event)" onpointerup="cpPointerUp()" onpointerleave="cpPointerUp()"
+            class="w-full max-w-[420px] aspect-square h-auto rounded-xl shadow-2xl cursor-grab active:cursor-grabbing touch-none bg-slate-900"></canvas>
+          <div class="text-[11px] font-bold text-amber-300 text-center">💡 اضغط مباشرةً على أي صورة أو نص/برواز واسحبه لتحريكه فوراً</div>
+          <div id="achPosterStatus" class="hidden"></div>
           <div class="flex flex-wrap gap-2 w-full">
             <button type="button" onclick="downloadCustomPosterPng(false)" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black shadow transition">
-              ⬇️ تحميل البوستر (PNG)
+              ⬇️ تحميل البوستر (PNG 1:1)
             </button>
             <button type="button" onclick="downloadCustomPosterPng(true)" class="flex-1 py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black shadow transition">
-              🌟 تحميل + تحويل لـ «تم النشر»
+              🌟 تحميل + «تم النشر»
             </button>
+          </div>
+          <!-- Facebook Caption Box -->
+          <div class="w-full rounded-xl bg-slate-900 border border-slate-700 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-black text-slate-200">📝 نص منشور فيسبوك الجاهز:</span>
+              <button type="button" onclick="copyAchPosterCaption()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-extrabold">📋 نسخ النص</button>
+            </div>
+            <textarea id="achPosterCaption" rows="4" class="w-full rounded-lg border border-slate-600 bg-slate-950 text-slate-100 p-2 text-[11px] font-bold leading-relaxed"></textarea>
           </div>
         </div>
 
-        <!-- Template Picker + 8 Layers Editor -->
-        <div class="lg:col-span-6 space-y-3 text-xs">
-          <!-- Template Cloud Manager -->
+        <!-- Right: Templates + Multi-Domain Tags + Background + Layer Manager + Controls -->
+        <div class="lg:col-span-7 space-y-3 text-xs">
+          <!-- Template Manager + Multi-Select Domain Tags + Instant Background -->
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <label class="font-black text-slate-700">📂 قوالب البوسترات المحفوظة (PNG مفرّغ أو JPG):</label>
-              <button type="button" onclick="saveCurrentPosterTemplateConfig()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-black transition">💾 حفظ إعدادات القالب</button>
+              <div class="font-black text-slate-800">🗂️ القالب والوسوم والخلفية:</div>
+              <span id="cpAutoMatchBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold"></span>
             </div>
-            <div class="flex gap-2">
-              <select id="cpTplSelect" onchange="selectSavedPosterTemplate(this.value)" class="flex-1 rounded-xl border border-slate-300 px-2.5 py-2 font-bold"></select>
+            <div class="flex gap-2 items-center flex-wrap">
+              <select id="cpTplSelect" onchange="selectSavedPosterTemplate(this.value)" class="flex-1 min-w-[160px] rounded-xl border border-slate-300 px-2.5 py-2 font-bold"></select>
+              <button type="button" onclick="saveCurrentPosterTemplateConfig()" class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold">💾 حفظ القالب</button>
               <button type="button" onclick="deleteSelectedPosterTemplate()" title="حذف القالب المحدد" class="px-2.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold">🗑️</button>
             </div>
             <div class="flex gap-2 items-center">
-              <input type="text" id="cpNewTplName" placeholder="اسم القالب الجديد (مثلاً: قالب الكاراتيه الذهبي)" class="flex-1 rounded-xl border border-slate-300 px-2.5 py-1.5 font-bold" />
+              <input type="text" id="cpNewTplName" placeholder="اسم القالب الجديد (مثلاً: قالب الكاراتيه أو العلمي)" class="flex-1 rounded-xl border border-slate-300 px-2.5 py-1.5 font-bold" />
               <label class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold cursor-pointer shrink-0">
                 ⬆️ رفع خلفية
                 <input type="file" id="cpTplFileInput" accept="image/png,image/jpeg,image/webp" onchange="uploadNewPosterTemplate(event)" class="hidden" />
               </label>
             </div>
-            <div class="pt-1 border-t border-slate-200/80 dark:border-slate-700 space-y-1">
+            <!-- Multi-select Domain Tags for Auto-Matching -->
+            <div class="pt-1.5 border-t border-slate-200/80 space-y-1">
+              <div class="text-[10px] font-black text-slate-600">🏷️ مجالات / وسوم القالب (اختيار من متعدد — يختار البرنامج القالب تلقائياً حسب مجال الطالب):</div>
+              <div id="cpTplTagsWrap" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <!-- Instant Background Color/Gradient Switcher -->
+            <div class="pt-1.5 border-t border-slate-200/80 space-y-1">
               <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">🎨 تغيير الخلفية فوراً (بدون رفع صورة):</span>
+                <span class="text-[10px] font-black text-slate-600">🎨 تغيير الخلفية فوراً (بدون رفع صورة):</span>
                 <button type="button" onclick="setCpBgPreset('none')" class="text-[10px] font-extrabold text-rose-600 hover:underline">استعادة الصورة المرفوعة</button>
               </div>
               <div class="flex flex-wrap gap-1.5">
                 <button type="button" onclick="setCpBgPreset('cream_gold')" class="px-2 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-950 text-[10px] font-extrabold">كريمي وذهبي</button>
+                <button type="button" onclick="setCpBgPreset('white_gold')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 text-[10px] font-extrabold">أبيض وذهبي</button>
                 <button type="button" onclick="setCpBgPreset('royal_navy')" class="px-2 py-1 rounded-lg border border-slate-600 bg-slate-900 text-amber-300 text-[10px] font-extrabold">ملكي كحلي</button>
                 <button type="button" onclick="setCpBgPreset('crimson_gold')" class="px-2 py-1 rounded-lg border border-rose-700 bg-rose-950 text-amber-300 text-[10px] font-extrabold">عنابي وذهبي</button>
                 <button type="button" onclick="setCpBgPreset('emerald_gold')" class="px-2 py-1 rounded-lg border border-emerald-700 bg-emerald-950 text-amber-200 text-[10px] font-extrabold">زمردي فاخر</button>
-                <button type="button" onclick="setCpBgPreset('white_gold')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 text-[10px] font-extrabold">أبيض وذهبي</button>
               </div>
             </div>
           </div>
 
-          <!-- Dynamic Active / Removed Layers Manager (Add or Remove Any of the 8 Layers!) -->
+          <!-- Dynamic Reorderable & Renameable Layers Manager -->
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="font-black text-slate-700">🎛️ الطبقات المضافة على القالب (<span id="cpActiveCount">8</span>/<span id="cpTotalCount">8</span>):</div>
-              <div class="flex items-center gap-1.5">
+              <div class="font-black text-slate-800">🎛️ الطبقات المضافة (<span id="cpActiveCount">8</span>/<span id="cpTotalCount">8</span>) <span class="text-[10px] font-bold text-slate-500">(اسحب لإعادة الترتيب)</span></div>
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <button type="button" onclick="loadBuiltinPresetIntoCustomStudio()" class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-black shadow-sm">📋 نصوص الجاهز</button>
                 <button type="button" onclick="addCpStaticTextLayer()" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 text-[10px] font-black shadow-sm">➕ نص ثابت</button>
-                <button type="button" onclick="setAllCpLayersVisible(true)" class="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10px] font-extrabold">➕ إضافة الكل</button>
+                <button type="button" onclick="setAllCpLayersVisible(true)" class="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10px] font-extrabold">➕ الكل</button>
                 <button type="button" onclick="setAllCpLayersVisible(false)" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-extrabold">🗑️ إزالة الكل</button>
               </div>
             </div>
             <div id="cpLayerTabs" class="flex flex-wrap gap-1.5"></div>
 
             <!-- Removed Layers Tray (1-Click Re-Add) -->
-            <div id="cpRemovedLayersTray" class="hidden rounded-xl bg-amber-50/80 dark:bg-slate-800/80 border border-dashed border-amber-300 dark:border-slate-600 p-2.5 space-y-1.5">
-              <div class="text-[11px] font-extrabold text-amber-900 dark:text-amber-300">➕ طبقات مُزالة (اضغط لإضافتها على القالب):</div>
+            <div id="cpRemovedLayersTray" class="hidden rounded-xl bg-amber-50/80 border border-dashed border-amber-300 p-2.5 space-y-1.5">
+              <div class="text-[11px] font-extrabold text-amber-900">➕ طبقات مُزالة (اضغط لإضافتها على القالب):</div>
               <div id="cpRemovedTabs" class="flex flex-wrap gap-1.5"></div>
             </div>
 
             <!-- Dynamic Controls for Active Layer -->
-            <div id="cpLayerControls" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 space-y-2.5"></div>
-          </div>
-
-          <!-- Quick Export / Caption Shortcut -->
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="font-black text-slate-700">📝 نص منشور فيسبوك:</span>
-              <button type="button" onclick="copyAchPosterCaption()" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 text-[11px] font-extrabold">📋 نسخ النص</button>
-            </div>
-            <p class="text-[11px] font-bold text-slate-500">يتم استخدام نفس نص التهنئة التلقائي الشامل للرعاية والبطولة (يمكنك تعديله من تبويب «الجاهز + Gemini»).</p>
+            <div id="cpLayerControls" class="rounded-xl bg-white border border-slate-200 p-3 space-y-2.5"></div>
           </div>
         </div>
       </div>
