@@ -1255,6 +1255,150 @@ ${statusLine}`;
         window.open('https://gemini.google.com/app', '_blank', 'noopener');
       };
 
+        // V.43.3: Luxury vector plaques & ribbons behind text layers (matching user's royal style)
+        function drawCpTextPlaque(ctx, style, cx, cy, tw, size, maxPx, padY) {
+          if (!style || style === 'none') return;
+          const pw = Math.min(maxPx + 58, Math.max(tw + 66, 200));
+          const ph = Math.max(size + (padY || 22) * 1.45, 56);
+          const x = cx - pw / 2;
+          const y = cy - ph / 2;
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.36)';
+          ctx.shadowBlur = 14;
+          ctx.shadowOffsetY = 6;
+
+          const makeGold = (x1, y1, x2, y2) => {
+            const g = ctx.createLinearGradient(x1, y1, x2, y2);
+            g.addColorStop(0, '#9a6b16');
+            g.addColorStop(0.25, '#f6d87b');
+            g.addColorStop(0.5, '#fff4bf');
+            g.addColorStop(0.75, '#d4a135');
+            g.addColorStop(1, '#85580f');
+            return g;
+          };
+
+          if (style === 'gold_ribbon') {
+            const tailW = 46, tailDrop = 14;
+            // Left & Right darker folded tails
+            ctx.fillStyle = '#8b6214';
+            ctx.beginPath();
+            ctx.moveTo(x + 12, y + tailDrop);
+            ctx.lineTo(x - tailW, y + tailDrop);
+            ctx.lineTo(x - tailW + 20, y + tailDrop + ph / 2);
+            ctx.lineTo(x - tailW, y + tailDrop + ph);
+            ctx.lineTo(x + 12, y + tailDrop + ph);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(x + pw - 12, y + tailDrop);
+            ctx.lineTo(x + pw + tailW, y + tailDrop);
+            ctx.lineTo(x + pw + tailW - 20, y + tailDrop + ph / 2);
+            ctx.lineTo(x + pw + tailW, y + tailDrop + ph);
+            ctx.lineTo(x + pw - 12, y + tailDrop + ph);
+            ctx.closePath();
+            ctx.fill();
+
+            // Main metallic 3D ribbon face
+            const rg = ctx.createLinearGradient(x, y, x, y + ph);
+            rg.addColorStop(0, '#f3d473');
+            rg.addColorStop(0.28, '#fff2b2');
+            rg.addColorStop(0.58, '#dfb24a');
+            rg.addColorStop(1, '#9c7118');
+            ctx.fillStyle = rg;
+            ctx.strokeStyle = '#82580e';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(x, y, pw, ph, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            // Top specular highlight
+            ctx.shadowColor = 'transparent';
+            ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x + 14, y + 6);
+            ctx.lineTo(x + pw - 14, y + 6);
+            ctx.stroke();
+          } else if (style === 'crimson_royal') {
+            const bg = ctx.createLinearGradient(x, y, x, y + ph);
+            bg.addColorStop(0, '#6a061c');
+            bg.addColorStop(0.5, '#8f0a25');
+            bg.addColorStop(1, '#4c0211');
+            const gold = makeGold(x, y, x + pw, y + ph);
+
+            // Outer ornate scalloped diamond tips
+            const tip = 24;
+            ctx.fillStyle = gold;
+            ctx.beginPath();
+            ctx.moveTo(x - tip, cy);
+            ctx.lineTo(x + 12, y - 4);
+            ctx.lineTo(x + pw - 12, y - 4);
+            ctx.lineTo(x + pw + tip, cy);
+            ctx.lineTo(x + pw - 12, y + ph + 4);
+            ctx.lineTo(x + 12, y + ph + 4);
+            ctx.closePath();
+            ctx.fill();
+
+            // Side ornamental circles
+            ctx.shadowColor = 'transparent';
+            ctx.fillStyle = gold;
+            ctx.beginPath(); ctx.arc(x - 10, cy, 13, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(x + pw + 10, cy, 13, 0, Math.PI * 2); ctx.fill();
+
+            // Inner crimson body
+            ctx.fillStyle = bg;
+            ctx.strokeStyle = gold;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(x + 4, y + 3, pw - 8, ph - 6, 18);
+            ctx.fill();
+            ctx.stroke();
+
+            // Thin inner double border
+            ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.roundRect(x + 12, y + 10, pw - 24, ph - 20, 12);
+            ctx.stroke();
+          } else if (style === 'navy_gold_pill' || style === 'emerald_gold_pill') {
+            const bg = ctx.createLinearGradient(x, y, x, y + ph);
+            if (style === 'emerald_gold_pill') {
+              bg.addColorStop(0, '#065f46'); bg.addColorStop(0.5, '#047857'); bg.addColorStop(1, '#022c22');
+            } else {
+              bg.addColorStop(0, '#072247'); bg.addColorStop(0.5, '#0c3163'); bg.addColorStop(1, '#04142b');
+            }
+            const gold = makeGold(x, y, x + pw, y + ph);
+
+            // Ornamental side finials
+            ctx.fillStyle = gold;
+            ctx.beginPath(); ctx.arc(x, cy, 15, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(x + pw, cy, 15, 0, Math.PI * 2); ctx.fill();
+
+            // Main pill
+            ctx.fillStyle = bg;
+            ctx.strokeStyle = gold;
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.roundRect(x, y, pw, ph, ph / 2);
+            ctx.fill();
+            ctx.stroke();
+          } else if (style === 'navy_sleek') {
+            const bg = ctx.createLinearGradient(x, y, x, y + ph);
+            bg.addColorStop(0, '#072145'); bg.addColorStop(1, '#031226');
+            ctx.fillStyle = bg;
+            ctx.strokeStyle = makeGold(x, y, x + pw, y);
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(x, y, pw, ph, ph / 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
       window.renderAchPosterCanvas = async function () {
         if (!posterAchTarget) return;
         const a = posterAchTarget;
@@ -1365,14 +1509,8 @@ ${statusLine}`;
         ctx.fillStyle = '#e2e8f0';
         drawSingleLineAutoFit(ctx, getCleanSchoolNameOnly(), RX, 95, RMAX, 26, 18, '900');
 
-        // "تهنئة" Luxury Plaque
-        ctx.fillStyle = th.plaque;
-        ctx.strokeStyle = th.plaqueBorder;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.roundRect(RX - 175, 118, 350, 96, 30);
-        ctx.fill();
-        ctx.stroke();
+        // "تهنئة" Ornate Crimson-Gold Plaque (V.43.4)
+        drawCpTextPlaque(ctx, 'crimson_royal', RX, 166, 290, 56, 380, 26);
         ctx.fillStyle = '#fde047';
         ctx.font = '900 56px Cairo, sans-serif';
         ctx.fillText('🌿 تهنئة 🌿', RX, 184);
@@ -1381,52 +1519,30 @@ ${statusLine}`;
         ctx.font = '800 24px Cairo, sans-serif';
         ctx.fillText('تتقدم', RX, 250);
 
-        // School Name Pill
-        ctx.fillStyle = th.plaque;
-        ctx.strokeStyle = th.plaqueBorder;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(RX - 245, 266, 490, 62, 31);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#fde047';
-        drawSingleLineAutoFit(ctx, schoolName, RX, 308, 455, 30, 19, '900');
+        // School Name Ornate Navy-Gold Pill (V.43.4)
+        drawCpTextPlaque(ctx, 'navy_gold_pill', RX, 297, 420, 30, 440, 22);
+        ctx.fillStyle = '#f6d87b';
+        drawSingleLineAutoFit(ctx, schoolName, RX, 308, 430, 30, 19, '900');
 
         const isF = (document.getElementById('achPosterGender')?.value || 'm') === 'f';
         ctx.fillStyle = '#ffffff';
         ctx.font = '800 26px Cairo, sans-serif';
         ctx.fillText(isF ? 'بخالص التهنئة للبطلة' : 'بخالص التهنئة للبطل', RX, 368);
 
-        // Student Name Plaque — GUARANTEED SINGLE LINE AUTO-FIT!
+        // Student Name Ornate Crimson-Gold Plaque (V.43.4) — GUARANTEED SINGLE LINE AUTO-FIT!
         const nameMode = document.getElementById('achPosterNameMode')?.value || 'autofit';
         const dispName = formatDisplayStudentName(a.student_name, nameMode);
-        ctx.fillStyle = th.plaque;
-        ctx.strokeStyle = th.plaqueBorder;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.roundRect(RX - 258, 384, 516, 86, 26);
-        ctx.fill();
-        ctx.stroke();
+        drawCpTextPlaque(ctx, 'crimson_royal', RX, 427, 440, 44, 460, 28);
         ctx.fillStyle = '#ffffff';
-        drawSingleLineAutoFit(ctx, dispName, RX, 441, 480, 44, 20, '900');
+        drawSingleLineAutoFit(ctx, dispName, RX, 441, 460, 44, 20, '900');
 
         ctx.fillStyle = '#cbd5e1';
         ctx.font = '800 25px Cairo, sans-serif';
         ctx.fillText(isF ? 'بمناسبة حصولها على' : 'بمناسبة حصوله على', RX, 506);
 
-        // Rank Silver/Gold Ribbon + 3D Medal Circle
+        // Rank 3D Metallic Gold Ribbon + Medal Circle (V.43.4)
         const medal = detectMedalSpec(a.rank_title);
-        const rGrad = ctx.createLinearGradient(RX - 235, 524, RX + 235, 594);
-        rGrad.addColorStop(0, '#f8fafc');
-        rGrad.addColorStop(0.5, '#e2e8f0');
-        rGrad.addColorStop(1, '#cbd5e1');
-        ctx.fillStyle = rGrad;
-        ctx.strokeStyle = th.accent;
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.roundRect(RX - 235, 524, 470, 74, 37);
-        ctx.fill();
-        ctx.stroke();
+        drawCpTextPlaque(ctx, 'gold_ribbon', RX, 561, 390, 36, 405, 24);
 
         // Medal badge on right edge of rank pill
         ctx.fillStyle = medal.color;
@@ -1440,8 +1556,8 @@ ${statusLine}`;
         ctx.font = '900 32px Cairo, sans-serif';
         ctx.fillText(medal.num, RX + 198, 573);
 
-        ctx.fillStyle = '#881337';
-        drawSingleLineAutoFit(ctx, a.rank_title, RX - 20, 573, 360, 38, 22, '900');
+        ctx.fillStyle = '#4c0211';
+        drawSingleLineAutoFit(ctx, a.rank_title, RX - 22, 573, 345, 36, 22, '900');
 
         // Championship Name & Grade Box (Cleanly Spaced — Zero Overlap)
         ctx.fillStyle = '#fde047';
@@ -1452,16 +1568,10 @@ ${statusLine}`;
           drawSingleLineAutoFit(ctx, a.organizer, RX, 684, RMAX, 22, 15, '700');
         }
 
-        // Grade & Stage Sub-Box
-        ctx.fillStyle = 'rgba(15,23,42,0.75)';
-        ctx.strokeStyle = th.accent;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(RX - 215, 706, 430, 58, 16);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        drawSingleLineAutoFit(ctx, `الصف: ${a.grade} — ${a.section} • ${a.achievement_date}`, RX, 744, 400, 22, 15, '800');
+        // Grade & Stage Sleek Navy-Gold Pill (V.43.4)
+        drawCpTextPlaque(ctx, 'navy_sleek', RX, 735, 380, 22, 420, 20);
+        ctx.fillStyle = '#f8fafc';
+        drawSingleLineAutoFit(ctx, `الصف: ${a.grade} — ${a.section} • ${a.achievement_date}`, RX, 743, 395, 22, 15, '800');
 
         // 5. Bottom Curved Luxury Patronage Footer Banner
         const fGrad = ctx.createLinearGradient(0, 825, W, H);
@@ -1763,15 +1873,15 @@ ${statusLine}`;
           photo:  { visible: true, order: 'front', shape: 'rect', x: 25, y: 40, w: 38, h: 52, zoom: 100, offsetY: 0, borderWidth: 6, borderColor: '#f59e0b' },
           cert:   { visible: true, x: 25, y: 69, size: 30, rotate: -3, borderWidth: 5, borderColor: '#ffffff' },
           logo:   { visible: true, x: 10, y: 10, size: 15, shape: 'circle', borderWidth: 4, borderColor: '#f59e0b' },
-          name:   { visible: true, x: 70, y: 40, maxW: 48, fontSize: 40, color: mainTextCol, strokeColor: '#0f172a', strokeWidth: 0, nameMode: 'autofit', text: '{{student_name}}' },
-          rank:   { visible: true, x: 70, y: 52, maxW: 46, fontSize: 36, color: isLightBg ? '#881337' : '#fde047', strokeColor: '#ffffff', strokeWidth: 0, text: '{{rank_title}}' },
+          name:   { visible: true, x: 70, y: 40, maxW: 48, fontSize: 40, color: '#ffffff',   strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'crimson_royal', plaquePadY: 22, nameMode: 'autofit', text: '{{student_name}}' },
+          rank:   { visible: true, x: 70, y: 52, maxW: 46, fontSize: 34, color: '#4c0211',   strokeColor: '#ffffff', strokeWidth: 0, plaqueStyle: 'gold_ribbon', plaquePadY: 20, text: '{{rank_title}}' },
           champ:  { visible: true, x: 70, y: 60, maxW: 48, fontSize: 30, color: goldCol, strokeColor: '#0f172a', strokeWidth: 0, text: 'في {{championship_name}}' },
-          extra:  { visible: true, x: 70, y: 69, maxW: 46, fontSize: 22, color: mainTextCol, strokeColor: '#0f172a', strokeWidth: 0, text: 'الصف: {{grade}} — {{section}} • {{achievement_date}}' },
+          extra:  { visible: true, x: 70, y: 69, maxW: 46, fontSize: 21, color: '#ffffff',   strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'navy_sleek', plaquePadY: 16, text: 'الصف: {{grade}} — {{section}} • {{achievement_date}}' },
           patron: { visible: true, x: 50, y: 89, maxW: 86, fontSize: 28, color: '#ffffff', strokeColor: '#0f172a', strokeWidth: 0, text: '{{patron}}' },
           static_top_school:   { visible: true, label: 'اسم المدرسة أعلى', x: 70, y: 9,  maxW: 48, fontSize: 24, color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, text: '{{school_name}}' },
           static_congrats:     { visible: true, label: 'عنوان تهنئة',     x: 70, y: 16, maxW: 44, fontSize: 50, color: goldCol,     strokeColor: '#0f172a', strokeWidth: 0, text: '🌿 تهنئة 🌿' },
           static_present:      { visible: true, label: 'كلمة تتقدم',       x: 70, y: 23, maxW: 30, fontSize: 24, color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, text: 'تتقدم' },
-          static_school_pill:  { visible: true, label: 'شريط المدرسة',     x: 70, y: 28, maxW: 48, fontSize: 28, color: goldCol,     strokeColor: '#0f172a', strokeWidth: 0, text: '{{school_name}}' },
+          static_school_pill:  { visible: true, label: 'شريط المدرسة',     x: 70, y: 28, maxW: 48, fontSize: 28, color: '#f6d87b',   strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'navy_gold_pill', plaquePadY: 18, text: '{{school_name}}' },
           static_hero_line:    { visible: true, label: 'سطر الصفة',        x: 70, y: 34, maxW: 46, fontSize: 25, color: mainTextCol, strokeColor: '#0f172a', strokeWidth: 0, text: isF ? 'بخالص التهنئة للبطلة' : 'بخالص التهنئة للبطل' },
           static_reason_line:  { visible: true, label: 'سطر المناسبة',     x: 70, y: 46, maxW: 46, fontSize: 24, color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, text: isF ? 'بمناسبة حصولها على' : 'بمناسبة حصوله على' },
           static_org:          { visible: true, label: 'الجهة المنظمة',    x: 70, y: 64, maxW: 48, fontSize: 21, color: subTextCol,  strokeColor: '#0f172a', strokeWidth: 0, text: '{{organizer}}' },
@@ -2131,6 +2241,23 @@ ${statusLine}`;
               <div class="text-[10px] font-black text-slate-600 dark:text-slate-300">📥 استدعاء وإدراج حقول تلقائياً من بيانات الطالب:</div>
               <div class="flex flex-wrap gap-1">${tokenChips}</div>
             </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-xl bg-amber-50/70 dark:bg-slate-800/80 border border-amber-200 dark:border-slate-700 p-2.5">
+              <div>
+                <label class="block text-[11px] font-black mb-0.5">🎀 شكل الشريط / البرواز خلف النص:</label>
+                <select onchange="updateCpLayerProp('plaqueStyle', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold">
+                  <option value="none" ${(!L.plaqueStyle || L.plaqueStyle === 'none') ? 'selected' : ''}>بدون برواز (نص حر)</option>
+                  <option value="navy_gold_pill" ${L.plaqueStyle === 'navy_gold_pill' ? 'selected' : ''}>كحلي ملكي بإطار ذهبي وزخرفة</option>
+                  <option value="crimson_royal" ${L.plaqueStyle === 'crimson_royal' ? 'selected' : ''}>عنابي فاخر مزخرف بالذهب</option>
+                  <option value="gold_ribbon" ${L.plaqueStyle === 'gold_ribbon' ? 'selected' : ''}>شريط ذهبي معدني 3D بطيات</option>
+                  <option value="emerald_gold_pill" ${L.plaqueStyle === 'emerald_gold_pill' ? 'selected' : ''}>زمردي ملكي بإطار ذهبي</option>
+                  <option value="navy_sleek" ${L.plaqueStyle === 'navy_sleek' ? 'selected' : ''}>كبسولة كحلية انسيابية بحد ذهبي</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-black mb-0.5">↕️ ارتفاع/سمك البرواز (${L.plaquePadY || 22}px)</label>
+                <input type="range" min="10" max="54" value="${L.plaquePadY || 22}" oninput="updateCpLayerProp('plaquePadY', Number(this.value))" class="w-full accent-amber-500 mt-1.5" />
+              </div>
+            </div>
             <div class="grid grid-cols-2 gap-2.5">
               ${nameModeRow}
               <div><label class="block text-[11px] font-bold">حجم الخط (${L.fontSize}px)</label><input type="range" min="16" max="90" value="${L.fontSize}" oninput="updateCpLayerProp('fontSize', Number(this.value))" class="w-full accent-amber-500" /></div>
@@ -2295,6 +2422,10 @@ ${statusLine}`;
           }
           ctx.font = `900 ${size}px Cairo, sans-serif`;
           const tx = (L.x / 100) * W, ty = (L.y / 100) * H;
+          if (L.plaqueStyle && L.plaqueStyle !== 'none') {
+            const tw = ctx.measureText(txt).width;
+            drawCpTextPlaque(ctx, L.plaqueStyle, tx, ty, tw, size, maxPx, L.plaquePadY || 22);
+          }
           if (L.strokeWidth > 0) {
             ctx.strokeStyle = L.strokeColor || '#000000';
             ctx.lineWidth = L.strokeWidth;
