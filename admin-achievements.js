@@ -1182,6 +1182,13 @@ ${statusLine}`;
         populateCpDefaultTexts(a);
         setPosterTheme('crimson_gold');
         await initCustomPosterStudio(true);
+        const bulkBtn = document.getElementById('cpOpenBulkBtn');
+        const bulkCnt = document.getElementById('cpOpenBulkCount');
+        if (bulkBtn && bulkCnt) {
+          const cnt = typeof selectedAchIds !== 'undefined' ? selectedAchIds.size : 0;
+          bulkCnt.textContent = cnt;
+          bulkBtn.classList.toggle('hidden', cnt < 2);
+        }
       };
 
       window.onUnifiedGenderChange = function () {
@@ -2992,6 +2999,261 @@ ${statusLine}`;
           await updateAchStatus('تم النشر');
         } else if (typeof showToast === 'function') {
           showToast('🖼️ تم تحميل البوستر (PNG 1:1) بنجاح بدون إطار التحديد ✓');
+        }
+      };
+
+      // ================= V.44.1: BULK POSTER EXPORT (ZIP) =================
+      let bulkPosterTargetIds = [];
+      let bulkPosterUseCurrentLayout = false;
+      let bulkPosterRunning = false;
+
+      window.openBulkPosterModal = async function (idsArr, preferCurrent = false) {
+        const ids = Array.isArray(idsArr) && idsArr.length
+          ? idsArr
+          : (typeof selectedAchIds !== 'undefined' ? Array.from(selectedAchIds) : []);
+        if (!ids.length) {
+          if (typeof showToast === 'function') showToast('حدد طالباً واحداً على الأقل من الجدول أولاً.');
+          return;
+        }
+        if (typeof JSZip === 'undefined') {
+          alert('مكتبة JSZip غير محملة حالياً.');
+          return;
+        }
+        bulkPosterTargetIds = ids;
+        bulkPosterUseCurrentLayout = !!preferCurrent;
+        cpTemplates = Array.isArray(currentSettings?.poster_templates)
+          ? JSON.parse(JSON.stringify(currentSettings.poster_templates))
+          : [];
+
+        const lbl = document.getElementById('bulkPosterTargetLabel');
+        if (lbl) lbl.textContent = `سيتم توليد وتحميل بوسترات (1:1 PNG) لعدد (${ids.length}) طالب داخل ملف ZIP واحد`;
+
+        const sel = document.getElementById('bulkPosterTplMode');
+        if (sel) {
+          const opts = [];
+          if (preferCurrent) {
+            opts.push('<option value="__current__">🎨 استخدام التصميم والتعديلات المفتوحة حالياً في المحرر</option>');
+          }
+          if (cpTemplates.length) {
+            opts.push('<option value="__auto__">✨ اختيار القالب تلقائياً لكل طالب حسب وسوم مجاله (موصى به)</option>');
+            cpTemplates.forEach(t => {
+              const tagsCnt = Array.isArray(t.tags) && t.tags.length ? ` (${t.tags.length} وسم)` : '';
+              opts.push(`<option value="${escapeHtml(t.id)}">🗂️ قالب ثابت: ${escapeHtml(t.name)}${tagsCnt}</option>`);
+            });
+          } else if (!preferCurrent) {
+            opts.push('<option value="__default__">✨ التصميم الافتراضي الفاخر (كريمي/ذهبي + براويز إسلامية)</option>');
+          }
+          sel.innerHTML = opts.join('');
+        }
+
+        document.getElementById('bulkPosterProgressWrap')?.classList.add('hidden');
+        const btn = document.getElementById('bulkPosterStartBtn');
+        if (btn) { btn.disabled = false; btn.textContent = '⬇️ إنشاء وتحميل ملف البوسترات (ZIP)'; }
+        document.getElementById('achBulkPosterModal')?.classList.remove('hidden');
+      };
+
+      window.closeBulkPosterModal = function () {
+        if (bulkPosterRunning) return;
+        document.getElementById('achBulkPosterModal')?.classList.add('hidden');
+      };
+
+      function canvasToPngBlob(canvas) {
+        return new Promise(resolve => {
+          canvas.toBlob(blob => resolve(blob), 'image/png');
+        });
+      }
+
+      window.runBulkPosterExport = async function () {
+        if (bulkPosterRunning) return;
+        const students = bulkPosterTargetIds
+          .map(id => allAchievements.find(x => x.id === id))
+          .filter(Boolean);
+        if (!students.length) return;
+
+        const mode = document.getElementById('bulkPosterTplMode')?.value || '__auto__';
+        const includeCaptions = !!document.getElementById('bulkPosterIncludeCaptions')?.checked;
+        const markPublished = !!document.getElementById('bulkPosterMarkPublished')?.checked;
+
+        const progWrap = document.getElementById('bulkPosterProgressWrap');
+        const progBar = document.getElementById('bulkPosterProgressBar');
+        const progText = document.getElementById('bulkPosterProgressText');
+        const progPct = document.getElementById('bulkPosterProgressPct');
+        const btn = document.getElementById('bulkPosterStartBtn');
+        const genderSel = document.getElementById('achPosterGender');
+        const canvas = document.getElementById('achPosterCustomCanvas');
+        if (!canvas) { alert('لوحة التصميم غير متاحة.'); return; }
+
+        // Snapshot current studio state so we can restore it cleanly after batch export
+        const snap = {
+          ach: posterAchTarget,
+          portrait: posterPortraitImg,
+          cert: posterCertImg,
+          logo: posterLogoImg,
+          bgImg: cpBgImg,
+          bgPreset: cpBgPreset,
+          layers: JSON.parse(JSON.stringify(cpLayers)),
+          order: [...cpCustomOrder],
+          texts: JSON.parse(JSON.stringify(cpCustomTexts)),
+          gender: genderSel ? genderSel.value : 'm',
+          activeTplId: cpActiveTplId
+        };
+
+        bulkPosterRunning = true;
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ جارٍ تجهيز البوسترات...'; }
+        progWrap?.classList.remove('hidden');
+
+        try {
+          const zip = new JSZip();
+          const tplImgCache = {};
+          const captionsList = [];
+
+          // Ensure school logo is loaded once
+          const logoUrl = (typeof currentSettings !== 'undefined' && currentSettings?.right_logo_url) ? currentSettings.right_logo_url : '';
+          if (logoUrl && !posterLogoImg) posterLogoImg = await urlToImageSafe(logoUrl);
+
+          const applyTemplateForStudent = async (tpl) => {
+            if (!tpl) {
+              if (mode === '__current__') {
+                cpBgImg = snap.bgImg;
+                cpBgPreset = snap.bgPreset;
+                cpLayers = JSON.parse(JSON.stringify(snap.layers));
+                cpCustomOrder = [...snap.order];
+                cpCustomTexts = JSON.parse(JSON.stringify(snap.texts));
+              } else {
+                cpBgImg = null;
+                cpBgPreset = 'cream_gold';
+                loadBuiltinPresetIntoCustomStudio(true);
+              }
+              return;
+            }
+            const defs = getDefaultPosterLayers();
+            cpLayers = {};
+            Object.keys(defs).forEach(k => {
+              cpLayers[k] = Object.assign({}, defs[k], (tpl.layers && tpl.layers[k]) ? tpl.layers[k] : {});
+              if (cpLayers[k].shape === 'rect' && cpLayers[k].radius == null) cpLayers[k].radius = 0;
+            });
+            cpCustomTexts = { name: '{{student_name}}', rank: '{{rank_title}}', champ: 'في {{championship_name}}', extra: 'الصف: {{grade}} — {{section}}', patron: 'تحت رعاية: {{patron}}' };
+            if (tpl.layers) {
+              Object.keys(tpl.layers).forEach(k => {
+                if (isStaticCpLayer(k)) {
+                  cpLayers[k] = Object.assign({}, tpl.layers[k]);
+                  cpCustomTexts[k] = tpl.layers[k].text || '';
+                } else if (tpl.layers[k] && tpl.layers[k].text && tpl.layers[k].text.includes('{{')) {
+                  cpCustomTexts[k] = tpl.layers[k].text;
+                }
+              });
+            }
+            const allKeys = Object.keys(cpLayers);
+            if (Array.isArray(tpl.layerOrder) && tpl.layerOrder.length) {
+              cpCustomOrder = tpl.layerOrder.filter(k => allKeys.includes(k));
+              allKeys.forEach(k => { if (!cpCustomOrder.includes(k)) cpCustomOrder.push(k); });
+            } else {
+              cpCustomOrder = [...CP_DEFAULT_ORDER, ...allKeys.filter(k => !CP_DEFAULT_ORDER.includes(k))];
+            }
+            cpBgPreset = tpl.bgPreset || 'none';
+            if (tpl.url) {
+              if (!(tpl.url in tplImgCache)) tplImgCache[tpl.url] = await urlToImageSafe(tpl.url);
+              cpBgImg = tplImgCache[tpl.url];
+            } else {
+              cpBgImg = null;
+            }
+          };
+
+          cpSuppressSelection = true;
+          for (let i = 0; i < students.length; i++) {
+            const st = students[i];
+            const pct = Math.round((i / students.length) * 100);
+            if (progText) progText.textContent = `جارٍ تجهيز (${i + 1} / ${students.length}): ${st.student_name}`;
+            if (progPct) progPct.textContent = `${pct}%`;
+            if (progBar) progBar.style.width = `${pct}%`;
+
+            posterAchTarget = st;
+            if (genderSel) genderSel.value = guessStudentGender(st.student_name);
+
+            // Load student portrait & certificate
+            posterPortraitImg = null;
+            if (st.photo_4x6_url) {
+              try {
+                const pBlob = await fetchStorageBlob('student-documents', st.photo_4x6_url);
+                posterPortraitImg = await blobToImage(pBlob);
+              } catch (_) {}
+            }
+            posterCertImg = null;
+            if (st.certificate_url) {
+              try {
+                const cBlob = await fetchStorageBlob('student-documents', st.certificate_url);
+                posterCertImg = await blobToImage(cBlob);
+              } catch (_) {}
+            }
+
+            // Pick template
+            let chosenTpl = null;
+            if (mode === '__current__' || mode === '__default__') {
+              chosenTpl = null;
+            } else if (mode === '__auto__') {
+              const match = getBestMatchingTemplate(st);
+              chosenTpl = match.tpl || null;
+            } else {
+              chosenTpl = cpTemplates.find(t => t.id === mode) || null;
+            }
+            await applyTemplateForStudent(chosenTpl);
+
+            // Render & export PNG blob
+            renderCustomPosterCanvas();
+            const blob = await canvasToPngBlob(canvas);
+            const idxStr = String(i + 1).padStart(2, '0');
+            if (blob) {
+              zip.file(`${idxStr}_${sanitizeZipName(st.student_name)}.png`, blob);
+            }
+
+            if (includeCaptions) {
+              captionsList.push(`========== ${idxStr}: ${st.student_name} ==========\n${buildFacebookCaption(st)}\n`);
+            }
+          }
+
+          if (includeCaptions && captionsList.length) {
+            zip.file('نصوص_منشورات_فيسبوك.txt', '\uFEFF' + captionsList.join('\n'));
+          }
+
+          if (progText) progText.textContent = 'جارٍ ضغط ملف ZIP النهائي...';
+          if (progPct) progPct.textContent = '100%';
+          if (progBar) progBar.style.width = '100%';
+
+          const zipBlob = await zip.generateAsync({ type: 'blob' });
+          const dStr = new Date().toISOString().slice(0, 10);
+          const url = URL.createObjectURL(zipBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `بوسترات_التهنئة_${dStr}_${students.length}_طالب.zip`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+          if (markPublished) {
+            await bulkUpdateAchStatus('تم النشر');
+          } else if (typeof showToast === 'function') {
+            showToast(`📦 تم تحميل ${students.length} بوستر داخل ملف ZIP بنجاح ✓`);
+          }
+          document.getElementById('achBulkPosterModal')?.classList.add('hidden');
+        } catch (err) {
+          console.error(err);
+          alert('حدث خطأ أثناء التحميل الجماعي: ' + (err?.message || err));
+        } finally {
+          // Restore previous studio state cleanly
+          cpSuppressSelection = false;
+          posterAchTarget = snap.ach;
+          posterPortraitImg = snap.portrait;
+          posterCertImg = snap.cert;
+          posterLogoImg = snap.logo;
+          cpBgImg = snap.bgImg;
+          cpBgPreset = snap.bgPreset;
+          cpLayers = snap.layers;
+          cpCustomOrder = snap.order;
+          cpCustomTexts = snap.texts;
+          cpActiveTplId = snap.activeTplId;
+          if (genderSel) genderSel.value = snap.gender;
+          renderCustomPosterCanvas();
+          bulkPosterRunning = false;
+          if (btn) { btn.disabled = false; btn.textContent = '⬇️ إنشاء وتحميل ملف البوسترات (ZIP)'; }
         }
       };
 
