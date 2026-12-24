@@ -3257,53 +3257,223 @@ ${statusLine}`;
         }
       };
 
-      // ================= V.41: CUSTOM CERTIFICATE TEMPLATES STUDIO + BATCH PRINT + QR VERIFICATION =================
+      // ================= V.44.2: MULTI-LAYER CERTIFICATE STUDIO (AUTO-MATCH + DIRECT DRAG + BATCH ZIP) =================
       let certTargetIds = [];
       let certTemplates = [];
       let activeCertTemplateId = '';
       let activeCertBgImg = null;
+      let certLayers = {};
+      let certActiveLayer = 'name';
+      let certHitBoxes = [];
+      let certSuppressSelection = false;
+      let certDragging = false;
+      let certDragOffX = 0;
+      let certDragOffY = 0;
+      const certImgCache = {};
+
+      const CERT_LAYER_ICONS = {
+        name: '👤', grade: '🎓', reason: '🥇', champ: '🏆', date: '📅',
+        code: '🔑', patron: '🎖️', qr: '📱', photo: '📸'
+      };
+
+      function getDefaultCertLayers() {
+        return {
+          name:   { visible: true,  label: 'اسم الطالب',       x: 50, y: 46, maxW: 72, fontSize: 58, lineHeight: 1.25, color: '#0f172a', strokeColor: '#ffffff', strokeWidth: 0, nameMode: 'autofit', text: '{{student_name}}' },
+          grade:  { visible: false, label: 'الصف / القسم',     x: 50, y: 55, maxW: 60, fontSize: 28, lineHeight: 1.25, color: '#0f766e', strokeColor: '#ffffff', strokeWidth: 0, text: 'الصف: {{grade}} — {{section}}' },
+          reason: { visible: false, label: 'سبب التكريم/المركز', x: 50, y: 63, maxW: 74, fontSize: 30, lineHeight: 1.35, color: '#b45309', strokeColor: '#ffffff', strokeWidth: 0, text: 'بمناسبة {{got_word}} على {{rank_title}}' },
+          champ:  { visible: false, label: 'البطولة/المبادرة',  x: 50, y: 71, maxW: 72, fontSize: 28, lineHeight: 1.3,  color: '#1e293b', strokeColor: '#ffffff', strokeWidth: 0, text: 'في {{championship_name}}' },
+          date:   { visible: false, label: 'التاريخ',          x: 78, y: 84, maxW: 30, fontSize: 22, lineHeight: 1.2,  color: '#334155', strokeColor: '#ffffff', strokeWidth: 0, text: '{{achievement_date}}' },
+          code:   { visible: false, label: 'كود التوثيق',      x: 22, y: 84, maxW: 30, fontSize: 20, lineHeight: 1.2,  color: '#92400e', strokeColor: '#ffffff', strokeWidth: 0, text: 'كود: {{achievement_code}}' },
+          patron: { visible: false, label: 'راعي التكريم',     x: 50, y: 88, maxW: 50, fontSize: 24, lineHeight: 1.25, color: '#0f172a', strokeColor: '#ffffff', strokeWidth: 0, text: '{{patron}}' },
+          qr:     { visible: false, label: 'رمز QR للتحقق',    x: 11, y: 82, size: 120 },
+          photo:  { visible: false, label: 'صورة الطالب',      x: 86, y: 30, size: 160, shape: 'circle', borderWidth: 5, borderColor: '#d4a135' }
+        };
+      }
+
+      function normalizeCertLayersFromTpl(tpl) {
+        const defs = getDefaultCertLayers();
+        const out = {};
+        if (tpl && tpl.layers && typeof tpl.layers === 'object') {
+          Object.keys(defs).forEach(k => {
+            out[k] = Object.assign({}, defs[k], tpl.layers[k] || {});
+          });
+          Object.keys(tpl.layers).forEach(k => {
+            if (k.startsWith('static_')) out[k] = Object.assign({}, tpl.layers[k]);
+          });
+          return out;
+        }
+        // Seamless migration from older single-name templates
+        Object.keys(defs).forEach(k => { out[k] = Object.assign({}, defs[k]); });
+        if (tpl) {
+          out.name.x = tpl.x ?? 50;
+          out.name.y = tpl.y ?? 48;
+          out.name.fontSize = tpl.size ?? 56;
+          out.name.color = tpl.color || '#0f172a';
+          out.name.nameMode = tpl.nameMode || 'autofit';
+          out.qr.visible = Boolean(tpl.showQr);
+        }
+        return out;
+      }
+
+      function getCertTokenMap(a) {
+        const s = a || allAchievements.find(x => x.id === certTargetIds[0]) || {};
+        const patron = getPatronInfo();
+        const isF = (document.getElementById('certGender')?.value || guessStudentGender(s.student_name)) === 'f';
+        return {
+          student_name: s.student_name || 'اسم الطالب التجريبي الرباعي',
+          student_quad: formatDisplayStudentName(s.student_name || 'اسم الطالب التجريبي الرباعي', 'quad'),
+          grade: s.grade || '',
+          stage: s.stage || '',
+          section: s.section || '',
+          championship_name: s.championship_name || '',
+          rank_title: s.rank_title || '',
+          category: s.category || '',
+          level: s.level || '',
+          organizer: s.organizer || '',
+          achievement_date: s.achievement_date || '',
+          details: s.details || '',
+          achievement_code: s.achievement_code || 'ACH-2026-0001',
+          school_name: getCleanSchoolNameOnly(),
+          patron: `${patron.name} — ${patron.title}`,
+          hero_word: isF ? 'للبطلة' : 'للبطل',
+          student_word: isF ? 'للطالبة' : 'للطالب',
+          got_word: isF ? 'حصولها' : 'حصوله',
+          completed_word: isF ? 'إتمامها' : 'إتمامه',
+          his_her: isF ? 'لها' : 'له'
+        };
+      }
+
+      function resolveCertTokens(raw, a) {
+        const map = getCertTokenMap(a);
+        return String(raw || '').replace(/\{\{(\w+)\}\}/g, (_, key) => (key in map ? map[key] : ''));
+      }
+
+      function getBestMatchingCertTemplate(ach) {
+        if (!certTemplates.length || !ach) return { tpl: certTemplates[0] || null, reason: '' };
+        const cat = String(ach.category || '').toLowerCase();
+        const text = `${ach.category || ''} ${ach.championship_name || ''} ${ach.rank_title || ''} ${ach.details || ''}`.toLowerCase();
+        let best = null, bestScore = 0, bestLbl = '';
+        certTemplates.forEach(tpl => {
+          const tags = Array.isArray(tpl.tags) ? tpl.tags : [];
+          let score = 0, matchedLbl = '';
+          tags.forEach(tid => {
+            const def = (typeof CP_DOMAIN_TAGS !== 'undefined' ? CP_DOMAIN_TAGS : []).find(x => x[0] === tid);
+            if (!def) return;
+            const [key, lbl, kws] = def;
+            if (key === 'general') { if (score < 1) { score = 1; matchedLbl = lbl; } return; }
+            if (cat && kws.some(kw => cat.includes(kw))) { score += 10; matchedLbl = lbl; }
+            const hits = kws.filter(kw => text.includes(kw)).length;
+            if (hits > 0) { score += 3 * hits; if (!matchedLbl) matchedLbl = lbl; }
+          });
+          // Also check template name keywords!
+          if (!score && tpl.name) {
+            const tname = String(tpl.name).toLowerCase();
+            if (cat && tname.includes(cat)) { score = 6; matchedLbl = tpl.name; }
+          }
+          if (score > bestScore) { bestScore = score; best = tpl; bestLbl = matchedLbl; }
+        });
+        if (best && bestScore >= 3) return { tpl: best, reason: `اختيار تلقائي: ${bestLbl}` };
+        if (best && bestScore >= 1) return { tpl: best, reason: `نموذج عام: ${best.name}` };
+        return { tpl: certTemplates[0], reason: '' };
+      }
 
       function getHonorRollQrUrl(achCode) {
         const base = window.location.href.replace(/[^/]*$/, 'honor-roll.html');
         const target = `${base}?code=${encodeURIComponent(achCode || '')}`;
-        return `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=4&data=${encodeURIComponent(target)}`;
+        return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=4&data=${encodeURIComponent(target)}`;
       }
 
       window.openCertStudio = async function (idsArr) {
-        certTargetIds = Array.isArray(idsArr) && idsArr.length
-          ? idsArr
-          : (currentDetailAch ? [currentDetailAch.id] : (allAchievements[0] ? [allAchievements[0].id] : []));
-        const lbl = document.getElementById('certTargetLabel');
-        if (lbl) {
-          if (certTargetIds.length > 1) lbl.textContent = `طباعة جماعية لعدد (${certTargetIds.length}) طالب محدد دفعة واحدة`;
-          else if (certTargetIds.length === 1) {
-            const st = allAchievements.find(x => x.id === certTargetIds[0]);
-            lbl.textContent = st ? `الطالب المحدد: ${st.student_name} — ${st.championship_name}` : 'إدارة نماذج شهادات التقدير';
-          } else {
-            lbl.textContent = 'إدارة وتجهيز نماذج شهادات التقدير الخاصة';
+        try {
+          certTargetIds = Array.isArray(idsArr) && idsArr.length
+            ? idsArr
+            : (currentDetailAch ? [currentDetailAch.id] : (allAchievements[0] ? [allAchievements[0].id] : []));
+          const sample = allAchievements.find(x => x.id === certTargetIds[0]);
+
+          const lbl = document.getElementById('certTargetLabel');
+          if (lbl) {
+            if (certTargetIds.length > 1) lbl.textContent = `طباعة / تحميل جماعي لعدد (${certTargetIds.length}) طالب محدد دفعة واحدة`;
+            else if (sample) lbl.textContent = `الطالب المحدد: ${sample.student_name} — ${sample.championship_name || ''}`;
+            else lbl.textContent = 'إدارة وتجهيز نماذج شهادات التقدير الخاصة';
           }
+
+          const gSel = document.getElementById('certGender');
+          if (gSel && sample) gSel.value = guessStudentGender(sample.student_name);
+
+          const batchBtn = document.getElementById('certBatchZipBtn');
+          const batchCnt = document.getElementById('certBatchZipCount');
+          if (batchBtn && batchCnt) {
+            batchCnt.textContent = certTargetIds.length;
+            batchBtn.classList.toggle('hidden', certTargetIds.length < 2);
+          }
+
+          certTemplates = Array.isArray(currentSettings?.certificate_templates)
+            ? JSON.parse(JSON.stringify(currentSettings.certificate_templates))
+            : [];
+
+          const badge = document.getElementById('certAutoMatchBadge');
+          if (badge) { badge.classList.add('hidden'); badge.textContent = ''; }
+          if (certTemplates.length && sample) {
+            const m = getBestMatchingCertTemplate(sample);
+            if (m.tpl) {
+              activeCertTemplateId = m.tpl.id;
+              if (m.reason && badge) { badge.textContent = `✨ ${m.reason}`; badge.classList.remove('hidden'); }
+            }
+          }
+
+          certLayers = normalizeCertLayersFromTpl(certTemplates.find(t => t.id === activeCertTemplateId));
+          document.getElementById('achCertModal')?.classList.remove('hidden');
+          populateCertTplSelect();
+          renderCertTplTags();
+          renderCertLayerTabs();
+          renderCertLayerControls();
+          setCertMode(certTemplates.length ? 'custom' : 'builtin');
+        } catch (err) {
+          console.error('openCertStudio error:', err);
+          alert('تعذر فتح استوديو الشهادات: ' + (err?.message || err));
         }
-        certTemplates = Array.isArray(currentSettings?.certificate_templates) ? JSON.parse(JSON.stringify(currentSettings.certificate_templates)) : [];
-        populateCertTplSelect();
-        document.getElementById('achCertModal').classList.remove('hidden');
-        setCertMode(certTemplates.length ? 'custom' : 'builtin');
       };
 
       window.closeCertStudio = function () {
-        document.getElementById('achCertModal').classList.add('hidden');
+        document.getElementById('achCertModal')?.classList.add('hidden');
       };
 
       window.setCertMode = function (mode) {
         const isCustom = mode === 'custom';
-        document.getElementById('certBuiltinPane').classList.toggle('hidden', isCustom);
-        document.getElementById('certCustomPane').classList.toggle('hidden', !isCustom);
-        document.getElementById('certModeBtn_builtin').className = !isCustom
+        document.getElementById('certBuiltinPane')?.classList.toggle('hidden', isCustom);
+        document.getElementById('certCustomPane')?.classList.toggle('hidden', !isCustom);
+        const bb = document.getElementById('certModeBtn_builtin');
+        const bc = document.getElementById('certModeBtn_custom');
+        if (bb) bb.className = !isCustom
           ? 'px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-black transition'
-          : 'px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition';
-        document.getElementById('certModeBtn_custom').className = isCustom
+          : 'px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold transition';
+        if (bc) bc.className = isCustom
           ? 'px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-black transition'
-          : 'px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition';
+          : 'px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold transition';
         if (isCustom) renderCustomCertPreview();
+      };
+
+      function renderCertTplTags() {
+        const wrap = document.getElementById('certTplTagsWrap');
+        if (!wrap || typeof CP_DOMAIN_TAGS === 'undefined') return;
+        const tpl = certTemplates.find(t => t.id === activeCertTemplateId);
+        const curTags = (tpl && Array.isArray(tpl.tags)) ? tpl.tags : [];
+        wrap.innerHTML = CP_DOMAIN_TAGS.map(([key, lbl]) => {
+          const active = curTags.includes(key);
+          const cls = active
+            ? 'bg-teal-700 text-white border-teal-800 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+          return `<button type="button" onclick="toggleCertTplTag('${key}')" ${!tpl ? 'disabled' : ''} class="px-2 py-1 rounded-lg border text-[10px] font-extrabold transition ${cls} ${!tpl ? 'opacity-50 cursor-not-allowed' : ''}">${active ? '✓ ' : ''}${lbl}</button>`;
+        }).join('');
+      }
+
+      window.toggleCertTplTag = function (tagKey) {
+        const tpl = certTemplates.find(t => t.id === activeCertTemplateId);
+        if (!tpl) { if (typeof showToast === 'function') showToast('ارفع أو اختر نموذج شهادة أولاً'); return; }
+        if (!Array.isArray(tpl.tags)) tpl.tags = [];
+        if (tpl.tags.includes(tagKey)) tpl.tags = tpl.tags.filter(t => t !== tagKey);
+        else tpl.tags.push(tagKey);
+        renderCertTplTags();
       };
 
       function populateCertTplSelect() {
@@ -3315,7 +3485,10 @@ ${statusLine}`;
           activeCertBgImg = null;
           return;
         }
-        sel.innerHTML = certTemplates.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join('');
+        sel.innerHTML = certTemplates.map(t => {
+          const tagsCnt = Array.isArray(t.tags) && t.tags.length ? ` (${t.tags.length} وسم)` : '';
+          return `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}${tagsCnt}</option>`;
+        }).join('');
         if (!activeCertTemplateId || !certTemplates.some(t => t.id === activeCertTemplateId)) {
           activeCertTemplateId = certTemplates[0].id;
         }
@@ -3326,14 +3499,25 @@ ${statusLine}`;
       window.selectSavedCertTemplate = async function (tplId) {
         activeCertTemplateId = tplId;
         const tpl = certTemplates.find(t => t.id === tplId);
-        if (!tpl) { activeCertBgImg = null; renderCustomCertPreview(); return; }
-        document.getElementById('certNameX').value = tpl.x ?? 50;
-        document.getElementById('certNameY').value = tpl.y ?? 48;
-        document.getElementById('certNameSize').value = tpl.size ?? 56;
-        document.getElementById('certNameColor').value = tpl.color || '#0f172a';
-        document.getElementById('certCustomNameMode').value = tpl.nameMode || 'autofit';
-        document.getElementById('certCustomQr').checked = Boolean(tpl.showQr);
-        activeCertBgImg = await urlToImageSafe(tpl.url);
+        if (!tpl) {
+          activeCertBgImg = null;
+          certLayers = getDefaultCertLayers();
+          renderCertTplTags();
+          renderCertLayerTabs();
+          renderCertLayerControls();
+          renderCustomCertPreview();
+          return;
+        }
+        certLayers = normalizeCertLayersFromTpl(tpl);
+        if (tpl.url) {
+          if (!(tpl.url in certImgCache)) certImgCache[tpl.url] = await urlToImageSafe(tpl.url);
+          activeCertBgImg = certImgCache[tpl.url];
+        } else {
+          activeCertBgImg = null;
+        }
+        renderCertTplTags();
+        renderCertLayerTabs();
+        renderCertLayerControls();
         renderCustomCertPreview();
       };
 
@@ -3344,11 +3528,11 @@ ${statusLine}`;
         const ext = (file.name.split('.').pop() || 'png').toLowerCase();
         const id = 'tpl_' + Date.now();
         const storagePath = `cert-templates/${id}.${ext}`;
-        if (typeof showToast === 'function') showToast('⏳ جارٍ رفع نموذج الشهادة الفارغ...');
+        if (typeof showToast === 'function') showToast('⏳ جارٍ رفع نموذج الشهادة...');
         const { error } = await sb.storage.from('school-branding').upload(storagePath, file, { contentType: file.type, upsert: true });
         if (error) { alert('تعذر رفع الصورة: ' + error.message); return; }
         const { data: pub } = sb.storage.from('school-branding').getPublicUrl(storagePath);
-        const newTpl = { id, name, url: pub.publicUrl, storagePath, x: 50, y: 48, size: 56, color: '#0f172a', nameMode: 'autofit', showQr: false };
+        const newTpl = { id, name, url: pub.publicUrl, storagePath, tags: ['general'], layers: getDefaultCertLayers() };
         certTemplates.push(newTpl);
         await persistCertTemplates();
         document.getElementById('certNewTplName').value = '';
@@ -3368,14 +3552,19 @@ ${statusLine}`;
       window.saveCurrentCertTemplateConfig = async function () {
         const tpl = certTemplates.find(t => t.id === activeCertTemplateId);
         if (!tpl) { alert('ارفع نموذج شهادة فارغ أولاً.'); return; }
-        tpl.x = Number(document.getElementById('certNameX').value);
-        tpl.y = Number(document.getElementById('certNameY').value);
-        tpl.size = Number(document.getElementById('certNameSize').value);
-        tpl.color = document.getElementById('certNameColor').value;
-        tpl.nameMode = document.getElementById('certCustomNameMode').value;
-        tpl.showQr = Boolean(document.getElementById('certCustomQr').checked);
-        if (await persistCertTemplates() && typeof showToast === 'function') {
-          showToast('💾 تم حفظ موضع وحجم الاسم لهذا النموذج ✓');
+        tpl.layers = JSON.parse(JSON.stringify(certLayers));
+        // Keep legacy fields synced for safety
+        if (certLayers.name) {
+          tpl.x = certLayers.name.x;
+          tpl.y = certLayers.name.y;
+          tpl.size = certLayers.name.fontSize;
+          tpl.color = certLayers.name.color;
+          tpl.nameMode = certLayers.name.nameMode || 'autofit';
+        }
+        tpl.showQr = Boolean(certLayers.qr?.visible);
+        if (await persistCertTemplates()) {
+          populateCertTplSelect();
+          if (typeof showToast === 'function') showToast('💾 تم حفظ بيانات ومواضع ووسوم الشهادة بنجاح ✓');
         }
       };
 
@@ -3390,75 +3579,389 @@ ${statusLine}`;
         await persistCertTemplates();
         activeCertTemplateId = '';
         populateCertTplSelect();
+        renderCertTplTags();
         renderCustomCertPreview();
       };
 
-      window.handleCertCanvasClick = function (ev) {
-        const canvas = document.getElementById('certPreviewCanvas');
-        if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
-        const xPct = Math.round(((ev.clientX - rect.left) / rect.width) * 100);
-        const yPct = Math.round(((ev.clientY - rect.top) / rect.height) * 100);
-        document.getElementById('certNameX').value = Math.max(10, Math.min(90, xPct));
-        document.getElementById('certNameY').value = Math.max(10, Math.min(90, yPct));
+      function getCertLayerIcon(k) { return CERT_LAYER_ICONS[k] || '🔤'; }
+
+      function renderCertLayerTabs() {
+        const activeWrap = document.getElementById('certLayerTabs');
+        const removedTray = document.getElementById('certRemovedTray');
+        const removedWrap = document.getElementById('certRemovedTabs');
+        const allKeys = Object.keys(certLayers);
+        const activeKeys = allKeys.filter(k => certLayers[k] && certLayers[k].visible);
+        const removedKeys = allKeys.filter(k => !certLayers[k] || !certLayers[k].visible);
+        if (!activeKeys.includes(certActiveLayer) && activeKeys.length) certActiveLayer = activeKeys[0];
+
+        if (activeWrap) {
+          activeWrap.innerHTML = activeKeys.length
+            ? activeKeys.map(k => {
+                const L = certLayers[k];
+                const sel = k === certActiveLayer;
+                const cls = sel ? 'bg-slate-900 text-amber-300 border-amber-500 border-2' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100';
+                return `<div class="inline-flex items-center rounded-xl overflow-hidden ${cls} transition">
+                  <button type="button" onclick="selectCertLayer('${k}')" class="px-2 py-1 text-[11px] font-black">${getCertLayerIcon(k)} ${escapeHtml(L.label || k)}</button>
+                  <button type="button" onclick="toggleCertLayerVisible('${k}', false)" title="إخفاء" class="px-1.5 py-1 text-[10px] text-rose-400 hover:bg-rose-600 hover:text-white">✕</button>
+                </div>`;
+              }).join('')
+            : '<span class="text-[11px] text-slate-400 font-bold">اختر أي بيان من الأسفل لإظهاره على الشهادة</span>';
+        }
+        if (removedTray && removedWrap) {
+          if (removedKeys.length) {
+            removedWrap.innerHTML = removedKeys.map(k =>
+              `<button type="button" onclick="toggleCertLayerVisible('${k}', true)" class="px-2 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-amber-300 text-[10px] font-extrabold text-slate-800">➕ ${getCertLayerIcon(k)} ${escapeHtml(certLayers[k].label || k)}</button>`
+            ).join('');
+            removedTray.classList.remove('hidden');
+          } else {
+            removedTray.classList.add('hidden');
+          }
+        }
+      }
+
+      window.selectCertLayer = function (key) {
+        certActiveLayer = key;
+        renderCertLayerTabs();
+        renderCertLayerControls();
         renderCustomCertPreview();
       };
 
-      async function drawCustomCertificateOnCanvas(canvas, studentObj, cfg) {
+      window.toggleCertLayerVisible = function (key, visible) {
+        if (!certLayers[key]) return;
+        certLayers[key].visible = visible;
+        if (visible) certActiveLayer = key;
+        renderCertLayerTabs();
+        renderCertLayerControls();
+        renderCustomCertPreview();
+      };
+
+      window.updateCertLayerProp = function (prop, val) {
+        if (!certLayers[certActiveLayer]) return;
+        certLayers[certActiveLayer][prop] = val;
+        renderCustomCertPreview();
+      };
+
+      window.addCertCustomTextLayer = function () {
+        const text = prompt('اكتب النص الثابت أو استخدم حقول مثل {{student_name}} أو {{rank_title}}:', 'مع أطيب التمنيات بدوام التفوق');
+        if (text === null || !text.trim()) return;
+        const id = 'static_' + Date.now();
+        certLayers[id] = {
+          visible: true, label: text.trim().slice(0, 14),
+          x: 50, y: 76, maxW: 70, fontSize: 28, lineHeight: 1.3,
+          color: '#0f172a', strokeColor: '#ffffff', strokeWidth: 0,
+          text: text.trim()
+        };
+        certActiveLayer = id;
+        renderCertLayerTabs();
+        renderCertLayerControls();
+        renderCustomCertPreview();
+      };
+
+      window.deleteCertCustomTextLayer = function (key) {
+        if (!key.startsWith('static_')) return;
+        delete certLayers[key];
+        certActiveLayer = 'name';
+        renderCertLayerTabs();
+        renderCertLayerControls();
+        renderCustomCertPreview();
+      };
+
+      window.insertCertToken = function (tk) {
+        const inp = document.getElementById('certActiveTextInput');
+        if (!inp || !certLayers[certActiveLayer]) return;
+        const tok = `{{${tk}}}`;
+        const v = inp.value || '';
+        const s = typeof inp.selectionStart === 'number' ? inp.selectionStart : v.length;
+        const e = typeof inp.selectionEnd === 'number' ? inp.selectionEnd : v.length;
+        const next = v.slice(0, s) + tok + v.slice(e);
+        inp.value = next;
+        updateCertLayerProp('text', next);
+      };
+
+      function renderCertLayerControls() {
+        const box = document.getElementById('certLayerControls');
+        if (!box) return;
+        const L = certLayers[certActiveLayer];
+        if (!L || !L.visible) {
+          box.innerHTML = '<div class="text-center py-3 text-[11px] font-bold text-slate-400">اضغط على أي بيان لإظهاره وتعديل موضعه</div>';
+          return;
+        }
+        const delBtn = certActiveLayer.startsWith('static_')
+          ? `<button type="button" onclick="deleteCertCustomTextLayer('${certActiveLayer}')" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold">حذف</button>`
+          : '';
+        const header = `<div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <span class="font-black text-slate-800">${getCertLayerIcon(certActiveLayer)} ${escapeHtml(L.label || certActiveLayer)}</span>
+          <div class="flex gap-1.5">${delBtn}<button type="button" onclick="toggleCertLayerVisible('${certActiveLayer}', false)" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-800 text-[10px] font-extrabold">إخفاء</button></div>
+        </div>`;
+
+        if (certActiveLayer === 'qr') {
+          box.innerHTML = header + `<div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-[11px] font-bold">أفقي X (${L.x}%)</label><input type="range" min="0" max="100" value="${L.x}" oninput="updateCertLayerProp('x', Number(this.value))" class="w-full accent-teal-600" /></div>
+            <div><label class="block text-[11px] font-bold">رأسي Y (${L.y}%)</label><input type="range" min="0" max="100" value="${L.y}" oninput="updateCertLayerProp('y', Number(this.value))" class="w-full accent-teal-600" /></div>
+            <div class="col-span-2"><label class="block text-[11px] font-bold">حجم رمز QR (${L.size}px)</label><input type="range" min="70" max="240" value="${L.size}" oninput="updateCertLayerProp('size', Number(this.value))" class="w-full accent-indigo-600" /></div>
+          </div>`;
+          return;
+        }
+
+        if (certActiveLayer === 'photo') {
+          box.innerHTML = header + `<div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block text-[11px] font-bold">أفقي X (${L.x}%)</label><input type="range" min="0" max="100" value="${L.x}" oninput="updateCertLayerProp('x', Number(this.value))" class="w-full accent-teal-600" /></div>
+            <div><label class="block text-[11px] font-bold">رأسي Y (${L.y}%)</label><input type="range" min="0" max="100" value="${L.y}" oninput="updateCertLayerProp('y', Number(this.value))" class="w-full accent-teal-600" /></div>
+            <div><label class="block text-[11px] font-bold">الحجم (${L.size}px)</label><input type="range" min="80" max="320" value="${L.size}" oninput="updateCertLayerProp('size', Number(this.value))" class="w-full accent-amber-500" /></div>
+            <div><label class="block text-[11px] font-bold">الشكل</label><select onchange="updateCertLayerProp('shape', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 font-bold"><option value="circle" ${L.shape==='circle'?'selected':''}>دائري</option><option value="rounded" ${L.shape==='rounded'?'selected':''}>مستطيل ناعم</option></select></div>
+            <div><label class="block text-[11px] font-bold">سمك الإطار (${L.borderWidth}px)</label><input type="range" min="0" max="16" value="${L.borderWidth}" oninput="updateCertLayerProp('borderWidth', Number(this.value))" class="w-full accent-teal-600" /></div>
+            <div><label class="block text-[11px] font-bold">لون الإطار</label><input type="color" value="${L.borderColor||'#d4a135'}" oninput="updateCertLayerProp('borderColor', this.value)" class="w-full h-8 rounded cursor-pointer" /></div>
+          </div>`;
+          return;
+        }
+
+        const tokens = [['student_name','الاسم'],['grade','الصف'],['section','القسم'],['rank_title','المركز/السبب'],['championship_name','البطولة'],['achievement_date','التاريخ'],['got_word','حصوله/ها'],['hero_word','للبطل/للبطلة'],['his_her','له/لها'],['patron','الرعاية']];
+        const chips = tokens.map(([k, l]) => `<button type="button" onclick="insertCertToken('${k}')" class="px-1.5 py-0.5 rounded bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 text-[10px] font-extrabold">+ ${l}</button>`).join('');
+        const nameModeHtml = certActiveLayer === 'name'
+          ? `<div><label class="block text-[11px] font-bold mb-0.5">صيغة الاسم</label><select onchange="updateCertLayerProp('nameMode', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1 font-bold"><option value="autofit" ${L.nameMode!=='quad'?'selected':''}>الاسم الكامل (سطر واحد)</option><option value="quad" ${L.nameMode==='quad'?'selected':''}>الاسم الرباعي فقط</option></select></div>`
+          : '';
+        box.innerHTML = header + `
+          <div class="space-y-2">
+            <textarea id="certActiveTextInput" rows="2" oninput="updateCertLayerProp('text', this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold">${escapeHtml(L.text || '')}</textarea>
+            <div class="flex flex-wrap gap-1">${chips}</div>
+            <div class="grid grid-cols-2 gap-2">
+              ${nameModeHtml}
+              <div><label class="block text-[11px] font-bold">حجم الخط (${L.fontSize}px)</label><input type="range" min="16" max="110" value="${L.fontSize}" oninput="updateCertLayerProp('fontSize', Number(this.value))" class="w-full accent-indigo-600" /></div>
+              <div><label class="block text-[11px] font-bold">أفقي X (${L.x}%)</label><input type="range" min="0" max="100" value="${L.x}" oninput="updateCertLayerProp('x', Number(this.value))" class="w-full accent-teal-600" /></div>
+              <div><label class="block text-[11px] font-bold">رأسي Y (${L.y}%)</label><input type="range" min="0" max="100" value="${L.y}" oninput="updateCertLayerProp('y', Number(this.value))" class="w-full accent-teal-600" /></div>
+              <div><label class="block text-[11px] font-bold">أقصى عرض (${L.maxW || 72}%)</label><input type="range" min="20" max="95" value="${L.maxW || 72}" oninput="updateCertLayerProp('maxW', Number(this.value))" class="w-full accent-teal-600" /></div>
+              <div><label class="block text-[11px] font-bold">تباعد الأسطر (${(L.lineHeight || 1.3).toFixed(2)})</label><input type="range" min="1" max="2" step="0.05" value="${L.lineHeight || 1.3}" oninput="updateCertLayerProp('lineHeight', Number(this.value))" class="w-full accent-amber-500" /></div>
+              <div><label class="block text-[11px] font-bold">سمك التحديد (${L.strokeWidth || 0}px)</label><input type="range" min="0" max="10" value="${L.strokeWidth || 0}" oninput="updateCertLayerProp('strokeWidth', Number(this.value))" class="w-full accent-amber-500" /></div>
+              <div><label class="block text-[11px] font-bold">لون الخط</label><input type="color" value="${L.color || '#0f172a'}" oninput="updateCertLayerProp('color', this.value)" class="w-full h-8 rounded cursor-pointer" /></div>
+              <div><label class="block text-[11px] font-bold">لون التحديد</label><input type="color" value="${L.strokeColor || '#ffffff'}" oninput="updateCertLayerProp('strokeColor', this.value)" class="w-full h-8 rounded cursor-pointer" /></div>
+            </div>
+          </div>`;
+      }
+
+      // Direct hit-test drag on certificate canvas
+      function getCertCanvasPt(ev) {
+        const c = document.getElementById('certPreviewCanvas');
+        if (!c) return null;
+        const r = c.getBoundingClientRect();
+        return { x: ((ev.clientX - r.left) / r.width) * 1400, y: ((ev.clientY - r.top) / r.height) * 990 };
+      }
+      window.certPointerDown = function (ev) {
+        const pt = getCertCanvasPt(ev);
+        if (!pt) return;
+        let hit = null;
+        for (let i = certHitBoxes.length - 1; i >= 0; i--) {
+          const hb = certHitBoxes[i];
+          if (pt.x >= hb.x - hb.w / 2 && pt.x <= hb.x + hb.w / 2 && pt.y >= hb.y - hb.h / 2 && pt.y <= hb.y + hb.h / 2) { hit = hb; break; }
+        }
+        if (hit && certLayers[hit.key]) {
+          certActiveLayer = hit.key;
+          certDragOffX = pt.x - (certLayers[hit.key].x / 100) * 1400;
+          certDragOffY = pt.y - (certLayers[hit.key].y / 100) * 990;
+          certDragging = true;
+          renderCertLayerTabs();
+          renderCertLayerControls();
+          renderCustomCertPreview();
+        } else if (certLayers[certActiveLayer]?.visible) {
+          certDragOffX = 0; certDragOffY = 0;
+          certDragging = true;
+          certLayers[certActiveLayer].x = Math.max(0, Math.min(100, Math.round((pt.x / 1400) * 100)));
+          certLayers[certActiveLayer].y = Math.max(0, Math.min(100, Math.round((pt.y / 990) * 100)));
+          renderCustomCertPreview();
+        }
+      };
+      window.certPointerMove = function (ev) {
+        if (!certDragging || !certLayers[certActiveLayer]) return;
+        const pt = getCertCanvasPt(ev);
+        if (!pt) return;
+        certLayers[certActiveLayer].x = Math.max(0, Math.min(100, Math.round(((pt.x - certDragOffX) / 1400) * 100)));
+        certLayers[certActiveLayer].y = Math.max(0, Math.min(100, Math.round(((pt.y - certDragOffY) / 990) * 100)));
+        renderCustomCertPreview();
+      };
+      window.certPointerUp = function () {
+        if (certDragging) { certDragging = false; renderCertLayerControls(); }
+      };
+
+      async function drawCustomCertificateOnCanvas(canvas, studentObj, bgImg, layersCfg, recordHitBoxes = false) {
         const ctx = canvas.getContext('2d');
         const W = canvas.width, H = canvas.height;
+        if (recordHitBoxes) certHitBoxes = [];
         ctx.clearRect(0, 0, W, H);
-        if (activeCertBgImg) {
-          ctx.drawImage(activeCertBgImg, 0, 0, W, H);
+        if (bgImg) {
+          ctx.drawImage(bgImg, 0, 0, W, H);
         } else {
           ctx.fillStyle = '#1e293b';
           ctx.fillRect(0, 0, W, H);
-          ctx.fillStyle = '#94a3b8';
+          ctx.fillStyle = '#cbd5e1';
           ctx.textAlign = 'center';
           ctx.font = '800 32px Cairo, sans-serif';
           ctx.fillText('ارفع صورة نموذج الشهادة الفارغ من القائمة الجانبية ⬆️', W / 2, H / 2);
           return;
         }
-        const dispName = formatDisplayStudentName(studentObj?.student_name || 'اسم الطالب التجريبي الرباعي', cfg.nameMode);
-        ctx.direction = 'rtl';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = cfg.color || '#0f172a';
-        drawSingleLineAutoFit(ctx, dispName, (cfg.x / 100) * W, (cfg.y / 100) * H, W * 0.78, cfg.size || 56, 22, '900');
-        ctx.textBaseline = 'alphabetic';
 
-        if (cfg.showQr && studentObj?.achievement_code) {
+        // Optional Student Photo
+        const lp = layersCfg.photo;
+        if (lp && lp.visible) {
+          const px = (lp.x / 100) * W, py = (lp.y / 100) * H, ps = lp.size || 160;
+          if (recordHitBoxes) certHitBoxes.push({ key: 'photo', x: px, y: py, w: ps, h: ps });
+          let pImg = null;
+          if (studentObj?.photo_4x6_url) {
+            try {
+              const pBlob = await fetchStorageBlob('student-documents', studentObj.photo_4x6_url);
+              pImg = await blobToImage(pBlob);
+            } catch (_) {}
+          }
+          ctx.save();
+          ctx.beginPath();
+          if (lp.shape === 'circle') ctx.arc(px, py, ps / 2, 0, Math.PI * 2);
+          else ctx.roundRect(px - ps / 2, py - ps / 2, ps, ps, 18);
+          ctx.fillStyle = '#e2e8f0'; ctx.fill(); ctx.clip();
+          if (pImg) {
+            const sc = Math.max(ps / pImg.width, ps / pImg.height);
+            ctx.drawImage(pImg, px - (pImg.width * sc) / 2, py - ps / 2, pImg.width * sc, pImg.height * sc);
+          }
+          ctx.restore();
+          if ((lp.borderWidth || 0) > 0) {
+            ctx.strokeStyle = lp.borderColor || '#d4a135';
+            ctx.lineWidth = lp.borderWidth;
+            ctx.beginPath();
+            if (lp.shape === 'circle') ctx.arc(px, py, ps / 2, 0, Math.PI * 2);
+            else ctx.roundRect(px - ps / 2, py - ps / 2, ps, ps, 18);
+            ctx.stroke();
+          }
+        }
+
+        // Optional QR
+        const lq = layersCfg.qr;
+        if (lq && lq.visible && studentObj?.achievement_code) {
+          const qx = (lq.x / 100) * W, qy = (lq.y / 100) * H, qs = lq.size || 120;
+          if (recordHitBoxes) certHitBoxes.push({ key: 'qr', x: qx, y: qy, w: qs + 14, h: qs + 14 });
           const qrImg = await urlToImageSafe(getHonorRollQrUrl(studentObj.achievement_code));
           if (qrImg) {
             ctx.fillStyle = '#ffffff';
-            ctx.fillRect(46, H - 186, 140, 140);
-            ctx.drawImage(qrImg, 54, H - 178, 124, 124);
+            ctx.fillRect(qx - qs / 2 - 7, qy - qs / 2 - 7, qs + 14, qs + 14);
+            ctx.drawImage(qrImg, qx - qs / 2, qy - qs / 2, qs, qs);
+          }
+        }
+
+        // Text layers
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        Object.keys(layersCfg).filter(k => k !== 'qr' && k !== 'photo').forEach(k => {
+          const L = layersCfg[k];
+          if (!L || !L.visible) return;
+          let txt = resolveCertTokens(L.text || '', studentObj);
+          if (k === 'name' && !txt.includes('\n')) txt = formatDisplayStudentName(txt, L.nameMode || 'autofit');
+          if (!txt.trim()) return;
+          const maxPx = ((L.maxW || 72) / 100) * W;
+          let size = L.fontSize || 34;
+          const lhMult = L.lineHeight || 1.3;
+          let lines = [];
+          if (k === 'name' && !txt.includes('\n')) {
+            while (size > 16) {
+              ctx.font = `900 ${size}px Cairo, sans-serif`;
+              if (ctx.measureText(txt).width <= maxPx) break;
+              size -= 2;
+            }
+            lines = [txt];
+          } else {
+            ctx.font = `900 ${size}px Cairo, sans-serif`;
+            lines = wrapCpTextLines(ctx, txt, maxPx);
+          }
+          ctx.font = `900 ${size}px Cairo, sans-serif`;
+          const tx = (L.x / 100) * W, ty = (L.y / 100) * H;
+          const lineStep = size * lhMult;
+          const maxW = Math.max(...lines.map(ln => ctx.measureText(ln).width), 120);
+          const totalH = lines.length > 1 ? (lines.length - 1) * lineStep + size : size;
+          if (recordHitBoxes) certHitBoxes.push({ key: k, x: tx, y: ty, w: maxW + 24, h: totalH + 18 });
+
+          const startY = ty - ((lines.length - 1) * lineStep) / 2;
+          lines.forEach((ln, i) => {
+            const ly = startY + i * lineStep;
+            if ((L.strokeWidth || 0) > 0) {
+              ctx.strokeStyle = L.strokeColor || '#ffffff';
+              ctx.lineWidth = L.strokeWidth;
+              ctx.lineJoin = 'round';
+              ctx.strokeText(ln, tx, ly);
+            }
+            ctx.fillStyle = L.color || '#0f172a';
+            ctx.fillText(ln, tx, ly);
+          });
+        });
+        ctx.textBaseline = 'alphabetic';
+
+        // Dashed preview-only selection box
+        if (recordHitBoxes && !certSuppressSelection && certActiveLayer) {
+          const hb = [...certHitBoxes].reverse().find(h => h.key === certActiveLayer);
+          if (hb) {
+            ctx.save();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([10, 8]);
+            ctx.strokeRect(hb.x - hb.w / 2 - 5, hb.y - hb.h / 2 - 5, hb.w + 10, hb.h + 10);
+            ctx.restore();
           }
         }
       }
 
       window.renderCustomCertPreview = async function () {
-        const x = Number(document.getElementById('certNameX')?.value || 50);
-        const y = Number(document.getElementById('certNameY')?.value || 48);
-        const size = Number(document.getElementById('certNameSize')?.value || 56);
-        const color = document.getElementById('certNameColor')?.value || '#0f172a';
-        const nameMode = document.getElementById('certCustomNameMode')?.value || 'autofit';
-        const showQr = Boolean(document.getElementById('certCustomQr')?.checked);
-        document.getElementById('certXVal').textContent = x;
-        document.getElementById('certYVal').textContent = y;
-        document.getElementById('certSizeVal').textContent = size;
         const sample = allAchievements.find(a => a.id === certTargetIds[0]) || { student_name: 'اسم الطالب الرباعي التجريبي', achievement_code: 'ACH-2026-0001' };
-        await drawCustomCertificateOnCanvas(document.getElementById('certPreviewCanvas'), sample, { x, y, size, color, nameMode, showQr });
+        const canvas = document.getElementById('certPreviewCanvas');
+        if (!canvas) return;
+        await drawCustomCertificateOnCanvas(canvas, sample, activeCertBgImg, certLayers, true);
       };
 
       window.downloadCustomCertPng = async function () {
         if (!activeCertBgImg) { alert('ارفع نموذج شهادة أولاً.'); return; }
+        certSuppressSelection = true;
+        await renderCustomCertPreview();
+        const dataUrl = document.getElementById('certPreviewCanvas').toDataURL('image/png');
+        certSuppressSelection = false;
         await renderCustomCertPreview();
         const sample = allAchievements.find(a => a.id === certTargetIds[0]);
         const link = document.createElement('a');
         link.download = `شهادة_${sanitizeZipName(sample?.student_name || 'طالب')}.png`;
-        link.href = document.getElementById('certPreviewCanvas').toDataURL('image/png');
+        link.href = dataUrl;
         link.click();
+      };
+
+      window.downloadBatchCertsZip = async function () {
+        const list = certTargetIds.map(id => allAchievements.find(x => x.id === id)).filter(Boolean);
+        if (!list.length) return;
+        if (!certTemplates.length) { alert('ارفع نموذج شهادة أولاً.'); return; }
+        if (typeof JSZip === 'undefined') { alert('مكتبة JSZip غير متاحة.'); return; }
+
+        const autoMatch = Boolean(document.getElementById('certAutoMatchPrint')?.checked);
+        const gSel = document.getElementById('certGender');
+        const oldGender = gSel ? gSel.value : 'm';
+        const tmpCanvas = document.createElement('canvas');
+        tmpCanvas.width = 1400; tmpCanvas.height = 990;
+        const zip = new JSZip();
+
+        if (typeof showToast === 'function') showToast(`⏳ جارٍ تجهيز ${list.length} شهادة داخل ملف ZIP...`);
+        for (let i = 0; i < list.length; i++) {
+          const st = list[i];
+          if (gSel) gSel.value = guessStudentGender(st.student_name);
+          const chosenTpl = autoMatch
+            ? (getBestMatchingCertTemplate(st).tpl || certTemplates[0])
+            : (certTemplates.find(t => t.id === activeCertTemplateId) || certTemplates[0]);
+          let bg = activeCertBgImg;
+          if (chosenTpl.url) {
+            if (!(chosenTpl.url in certImgCache)) certImgCache[chosenTpl.url] = await urlToImageSafe(chosenTpl.url);
+            bg = certImgCache[chosenTpl.url];
+          }
+          const lcfg = chosenTpl.id === activeCertTemplateId ? certLayers : normalizeCertLayersFromTpl(chosenTpl);
+          await drawCustomCertificateOnCanvas(tmpCanvas, st, bg, lcfg, false);
+          const blob = await new Promise(r => tmpCanvas.toBlob(r, 'image/png'));
+          if (blob) zip.file(`${String(i + 1).padStart(2, '0')}_${sanitizeZipName(st.student_name)}.png`, blob);
+        }
+        if (gSel) gSel.value = oldGender;
+        const zBlob = await zip.generateAsync({ type: 'blob' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(zBlob);
+        a.download = `شهادات_التقدير_${list.length}_طالب.zip`;
+        a.click();
+        if (typeof showToast === 'function') showToast(`📦 تم تحميل ${list.length} شهادة تقدير بنجاح ✓`);
       };
 
       window.executeCertPrint = async function (mode) {
@@ -3466,23 +3969,28 @@ ${statusLine}`;
         if (!list.length) { alert('يرجى تحديد طالب واحد على الأقل.'); return; }
 
         if (mode === 'custom') {
-          const tpl = certTemplates.find(t => t.id === activeCertTemplateId);
-          if (!tpl || !activeCertBgImg) { alert('يرجى رفع واختيار نموذج شهادة فارغ أولاً.'); return; }
-          const cfg = {
-            x: Number(document.getElementById('certNameX').value),
-            y: Number(document.getElementById('certNameY').value),
-            size: Number(document.getElementById('certNameSize').value),
-            color: document.getElementById('certNameColor').value,
-            nameMode: document.getElementById('certCustomNameMode').value,
-            showQr: Boolean(document.getElementById('certCustomQr').checked)
-          };
+          if (!certTemplates.length) { alert('يرجى رفع واختيار نموذج شهادة فارغ أولاً.'); return; }
+          const autoMatch = Boolean(document.getElementById('certAutoMatchPrint')?.checked);
+          const gSel = document.getElementById('certGender');
+          const oldGender = gSel ? gSel.value : 'm';
           const tmpCanvas = document.createElement('canvas');
           tmpCanvas.width = 1400; tmpCanvas.height = 990;
           const imgsHtml = [];
           for (const st of list) {
-            await drawCustomCertificateOnCanvas(tmpCanvas, st, cfg);
+            if (gSel) gSel.value = guessStudentGender(st.student_name);
+            const chosenTpl = autoMatch
+              ? (getBestMatchingCertTemplate(st).tpl || certTemplates[0])
+              : (certTemplates.find(t => t.id === activeCertTemplateId) || certTemplates[0]);
+            let bg = activeCertBgImg;
+            if (chosenTpl.url) {
+              if (!(chosenTpl.url in certImgCache)) certImgCache[chosenTpl.url] = await urlToImageSafe(chosenTpl.url);
+              bg = certImgCache[chosenTpl.url];
+            }
+            const lcfg = chosenTpl.id === activeCertTemplateId ? certLayers : normalizeCertLayersFromTpl(chosenTpl);
+            await drawCustomCertificateOnCanvas(tmpCanvas, st, bg, lcfg, false);
             imgsHtml.push(`<div class="page"><img src="${tmpCanvas.toDataURL('image/png')}" /></div>`);
           }
+          if (gSel) gSel.value = oldGender;
           const w = window.open('', '_blank', 'width=1100,height=780');
           if (!w) { alert('اسمح بالنوافذ المنبثقة للطباعة.'); return; }
           w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8" /><title>طباعة شهادات التقدير</title><style>@page{size:A4 landscape;margin:0;}body{margin:0;background:#fff;}.page{width:297mm;height:210mm;page-break-after:always;display:flex;align-items:center;justify-content:center;}.page:last-child{page-break-after:auto;}img{width:100%;height:100%;object-fit:contain;}</style></head><body>${imgsHtml.join('')}<script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script></body></html>`);

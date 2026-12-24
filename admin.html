@@ -16,7 +16,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="./config.js"></script>
+  <script src="./config.js?v=44.3"></script>
   <style>
     body { font-family: 'Cairo', sans-serif; background-color: #F8FAFC; color: #0F172A; }
     .sidebar { background: #0F172A; }
@@ -2516,7 +2516,7 @@
     <div class="text-center text-xs text-slate-500 border-t border-slate-800 pt-3">تحديث لحظي تلقائي عبر Supabase Realtime • تحت رعاية الأستاذ الفاضل / عادل فاروق خفاجي — المدير التنفيذي للمدارس</div>
   </div>
 
-  <script src="admin-core.js?v=43.1"></script>
+  <script src="admin-core.js?v=44.3"></script>
 
   <!-- v31: Admin Manual Form Egyptian National ID OCR Review Modal -->
   <div id="adminIdOcrReviewModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[65] flex items-center justify-center p-4 overflow-y-auto">
@@ -2947,24 +2947,34 @@
     </div>
   </div>
 
-  <div id="achCertModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
-    <div class="bg-white rounded-3xl max-w-5xl w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[94vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3 gap-2">
+  <!-- V.44.2-24122026: Multi-Layer Certificate Studio (Auto-Match by Domain + Direct Drag + Batch Print/ZIP) -->
+  <div id="achCertModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[80] flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-3xl max-w-6xl w-full p-4 sm:p-5 shadow-2xl my-4 max-h-[95vh] overflow-y-auto space-y-3.5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 gap-2 flex-wrap">
         <div>
-          <h3 class="text-lg font-black text-slate-900">📜 استوديو شهادات التقدير (القالب الجاهز + نماذجك الخاصة + QR التحقق)</h3>
-          <p id="certTargetLabel" class="text-xs font-bold text-slate-500 mt-0.5">اطبع الشهادة بالقالب الرسمي أو ارفع تصميمك الفارغ وحدد مكان اسم الطالب مرة واحدة</p>
+          <h3 class="text-lg font-black text-slate-900">📜 استوديو شهادات التقدير (نماذج متعددة + سحب وتحريك مباشر + اختيار تلقائي بالمجال)</h3>
+          <p id="certTargetLabel" class="text-[11px] font-bold text-slate-500 mt-0.5">ارفع نماذج شهاداتك الفارغة، حدّد وسوم المجال، وحرّك أي بيان مباشرةً على الشهادة</p>
         </div>
-        <button type="button" onclick="closeCertStudio()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-lg font-black shrink-0">✕</button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
+            <span class="text-[11px] font-black text-slate-700">👤 النوع:</span>
+            <select id="certGender" onchange="renderCustomCertPreview()" class="rounded-lg border border-slate-300 px-2 py-1 text-xs font-extrabold">
+              <option value="m">مذكر (للطالب / حصوله / له)</option>
+              <option value="f">مؤنث (للطالبة / حصولها / لها)</option>
+            </select>
+          </div>
+          <button type="button" onclick="closeCertStudio()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-lg font-black shrink-0">✕</button>
+        </div>
       </div>
 
       <!-- Mode Switcher -->
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" id="certModeBtn_builtin" onclick="setCertMode('builtin')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-black transition">🏛️ القالب الرسمي الجاهز (مع QR التحقق)</button>
-        <button type="button" id="certModeBtn_custom" onclick="setCertMode('custom')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold transition">🖼️ نماذجك الخاصة (تصميم فارغ + الاسم)</button>
+        <button type="button" id="certModeBtn_custom" onclick="setCertMode('custom')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-black transition">🖼️ نماذجك الخاصة (طبقات متعددة + تحريك حر)</button>
+        <button type="button" id="certModeBtn_builtin" onclick="setCertMode('builtin')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold transition">🏛️ القالب الرسمي الجاهز (مع QR التحقق)</button>
       </div>
 
       <!-- Built-in Certificate Options -->
-      <div id="certBuiltinPane" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+      <div id="certBuiltinPane" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
         <p class="text-xs font-bold text-slate-600">القالب الرسمي المنسّق بالعرض (A4 Landscape) يضم شعارَي المدرسة واسم الطالب (بسطر واحد تلقائي) وتفاصيل البطولة ورمز QR للتحقق الإلكتروني من لوحة الشرف.</p>
         <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
           <label class="flex items-center gap-2 cursor-pointer">
@@ -2983,115 +2993,75 @@
         </div>
       </div>
 
-      <!-- Custom Blank Certificate Designer Pane -->
-      <div id="certCustomPane" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Interactive Preview Canvas (Click to place Name!) -->
-        <div class="lg:col-span-7 bg-slate-950 rounded-2xl p-3 border border-slate-800 space-y-2 text-center">
-          <div class="text-[11px] font-bold text-amber-300">👆 اضغط مباشرة على صورة الشهادة لتحديد مكان اسم الطالب</div>
-          <canvas id="certPreviewCanvas" width="1400" height="990" onclick="handleCertCanvasClick(event)" class="w-full h-auto rounded-xl cursor-crosshair bg-slate-900 shadow-xl"></canvas>
+      <!-- Custom Multi-Layer Certificate Designer Pane -->
+      <div id="certCustomPane" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Interactive Preview Canvas (Direct Drag & Drop!) -->
+        <div class="lg:col-span-7 bg-slate-950 rounded-2xl p-3 border border-slate-800 space-y-2.5 text-center sticky top-2">
+          <div class="text-[11px] font-bold text-amber-300">💡 اضغط مباشرةً على أي بيان (الاسم، الصف، سبب التكريم، QR...) واسحبه لتحريكه بحرية على الشهادة</div>
+          <canvas id="certPreviewCanvas" width="1400" height="990"
+            onpointerdown="certPointerDown(event)" onpointermove="certPointerMove(event)" onpointerup="certPointerUp()" onpointerleave="certPointerUp()"
+            class="w-full h-auto rounded-xl cursor-grab active:cursor-grabbing touch-none bg-slate-900 shadow-xl"></canvas>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="executeCertPrint('custom')" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow transition">
+              🖨️ طباعة A4 (فردي / جماعي)
+            </button>
+            <button type="button" onclick="downloadCustomCertPng()" class="py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black shadow transition">
+              ⬇️ PNG
+            </button>
+            <button type="button" id="certBatchZipBtn" onclick="downloadBatchCertsZip()" class="hidden py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow transition">
+              📦 تحميل الكل ZIP (<span id="certBatchZipCount">0</span>)
+            </button>
+          </div>
+          <label class="inline-flex items-center justify-center gap-2 text-[11px] font-bold text-slate-300 cursor-pointer">
+            <input type="checkbox" id="certAutoMatchPrint" checked class="w-3.5 h-3.5 accent-teal-500" />
+            <span>عند الطباعة/التحميل الجماعي: اختيار أنسب شهادة تلقائياً لكل طالب حسب مجاله</span>
+          </label>
         </div>
 
-        <!-- Template Management & Placement Controls -->
+        <!-- Template Management + Multi-Domain Tags + Multi-Layer Controls -->
         <div class="lg:col-span-5 space-y-3 text-xs">
+          <!-- Template Selector & Domain Tags -->
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
-            <label class="block font-black text-slate-700">📂 اختيار نموذج محفوظ أو رفع نموذج جديد:</label>
-            <div class="flex gap-2">
-              <select id="certTplSelect" onchange="selectSavedCertTemplate(this.value)" class="flex-1 rounded-xl border border-slate-300 px-2.5 py-2 font-bold"></select>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-black text-slate-800">📂 نماذج الشهادات المحفوظة:</span>
+              <span id="certAutoMatchBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold"></span>
+            </div>
+            <div class="flex gap-1.5 items-center">
+              <select id="certTplSelect" onchange="selectSavedCertTemplate(this.value)" class="flex-1 min-w-[140px] rounded-xl border border-slate-300 px-2.5 py-2 font-bold"></select>
+              <button type="button" onclick="saveCurrentCertTemplateConfig()" title="حفظ التعديلات" class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold">💾 حفظ</button>
               <button type="button" onclick="deleteSelectedCertTemplate()" title="حذف النموذج المحدد" class="px-2.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold">🗑️</button>
             </div>
             <div class="flex gap-2 items-center">
-              <input type="text" id="certNewTplName" placeholder="اسم النموذج (مثلاً: شهادة تفوق رياضي)" class="flex-1 rounded-xl border border-slate-300 px-2.5 py-1.5 font-bold" />
-              <label class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold cursor-pointer shrink-0">
+              <input type="text" id="certNewTplName" placeholder="اسم النموذج الجديد (مثلاً: شهادة تفوق رياضي)" class="flex-1 rounded-xl border border-slate-300 px-2.5 py-1.5 font-bold" />
+              <label class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold cursor-pointer shrink-0">
                 ⬆️ رفع صورة
                 <input type="file" id="certTplFileInput" accept="image/png,image/jpeg,image/webp" onchange="uploadNewCertTemplate(event)" class="hidden" />
               </label>
             </div>
+            <div class="pt-1.5 border-t border-slate-200/80 space-y-1">
+              <div class="text-[10px] font-black text-slate-600">🏷️ مجالات / وسوم الشهادة (يختارها البرنامج تلقائياً حسب مجال التكريم):</div>
+              <div id="certTplTagsWrap" class="flex flex-wrap gap-1.5"></div>
+            </div>
           </div>
 
+          <!-- Layers Manager -->
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
-            <div class="font-black text-slate-700">🎯 ضبط موضع وحجم ولون اسم الطالب:</div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-bold mb-0.5">الموضع الأفقي X (<span id="certXVal">50</span>%)</label>
-                <input type="range" id="certNameX" min="10" max="90" value="50" oninput="renderCustomCertPreview()" class="w-full accent-teal-600" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold mb-0.5">الموضع الرأسي Y (<span id="certYVal">48</span>%)</label>
-                <input type="range" id="certNameY" min="10" max="90" value="48" oninput="renderCustomCertPreview()" class="w-full accent-teal-600" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold mb-0.5">حجم الخط (<span id="certSizeVal">56</span>px)</label>
-                <input type="range" id="certNameSize" min="24" max="110" value="56" oninput="renderCustomCertPreview()" class="w-full accent-teal-600" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold mb-0.5">لون الخط</label>
-                <input type="color" id="certNameColor" value="#0f172a" oninput="renderCustomCertPreview()" class="w-full h-9 rounded-lg cursor-pointer" />
-              </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-black text-slate-800">🎛️ البيانات والطبقات على الشهادة:</span>
+              <button type="button" onclick="addCertCustomTextLayer()" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 text-[10px] font-black">➕ نص إضافي</button>
             </div>
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <select id="certCustomNameMode" onchange="renderCustomCertPreview()" class="rounded-xl border border-slate-300 px-2.5 py-1.5 font-bold">
-                <option value="autofit">الاسم الكامل (سطر واحد)</option>
-                <option value="quad">الاسم الرباعي فقط</option>
-              </select>
-              <label class="flex items-center gap-1.5 font-bold cursor-pointer">
-                <input type="checkbox" id="certCustomQr" onchange="renderCustomCertPreview()" class="w-4 h-4 accent-indigo-600" />
-                <span>إضافة QR التحقق</span>
-              </label>
+            <div id="certLayerTabs" class="flex flex-wrap gap-1.5"></div>
+            <div id="certRemovedTray" class="hidden rounded-xl bg-amber-50/80 border border-dashed border-amber-300 p-2 space-y-1">
+              <div class="text-[10px] font-extrabold text-amber-900">➕ بيانات مخفية (اضغط لإظهارها على الشهادة):</div>
+              <div id="certRemovedTabs" class="flex flex-wrap gap-1"></div>
             </div>
-            <button type="button" onclick="saveCurrentCertTemplateConfig()" class="w-full py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold transition">
-              💾 حفظ موضع الاسم لهذا النموذج
-            </button>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="executeCertPrint('custom')" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black shadow transition">
-              🖨️ طباعة A4 (فردي / جماعي)
-            </button>
-            <button type="button" onclick="downloadCustomCertPng()" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-black shadow transition">
-              ⬇️ PNG
-            </button>
+            <div id="certLayerControls" class="rounded-xl bg-white border border-slate-200 p-3 space-y-2.5"></div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Controls & Ready Caption -->
-        <div class="lg:col-span-6 space-y-4">
-          <div class="space-y-2">
-            <label class="block text-xs font-black text-slate-700">🎨 اختر تصميم البوستر:</label>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" onclick="setPosterTheme('royal')" id="pTheme_royal" class="px-3 py-2.5 rounded-xl border-2 border-amber-500 bg-slate-900 text-amber-300 text-xs font-extrabold transition">الأزرق الملكي</button>
-              <button type="button" onclick="setPosterTheme('emerald')" id="pTheme_emerald" class="px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-emerald-900 text-amber-200 text-xs font-extrabold transition">الأخضر الزمردي</button>
-              <button type="button" onclick="setPosterTheme('ivory')" id="pTheme_ivory" class="px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-amber-50 text-slate-900 text-xs font-extrabold transition">الأبيض الفاخر</button>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <label class="block text-xs font-black text-slate-700">✍️ عنوان التهنئة أعلى البوستر:</label>
-            <input type="text" id="achPosterHeadline" value="تهنئة وفخر بأبطالنا المتميزين" oninput="renderAchPosterCanvas()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold" />
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-black text-slate-700">📝 نص منشور فيسبوك جاهز للنسخ:</label>
-              <button type="button" onclick="copyAchPosterCaption()" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold transition">📋 نسخ النص</button>
-            </div>
-            <textarea id="achPosterCaption" rows="7" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold leading-relaxed"></textarea>
-          </div>
-
-          <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
-            <button type="button" onclick="downloadAchPosterPng(false)" class="flex-1 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-black shadow transition">
-              ⬇️ تحميل البوستر (PNG)
-            </button>
-            <button type="button" onclick="downloadAchPosterPng(true)" class="flex-1 py-3 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black shadow transition">
-              🌟 تحميل + تحويل لـ «تم النشر»
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <div id="cloudSafePurgeModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl my-6 space-y-4">
@@ -3162,6 +3132,6 @@
     </div>
   </div>
 
-  <script src="admin-achievements.js?v=43.1"></script>
+  <script src="admin-achievements.js?v=44.3"></script>
 </body>
 </html>
