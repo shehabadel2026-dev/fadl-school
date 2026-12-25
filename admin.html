@@ -16,7 +16,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="./config.js?v=44.5"></script>
+  <script src="./config.js?v=44.6"></script>
   <style>
     body { font-family: 'Cairo', sans-serif; background-color: #F8FAFC; color: #0F172A; }
     .sidebar { background: #0F172A; }
@@ -1038,7 +1038,7 @@
             <button type="button" onclick="downloadFilteredAchievementsZip()" id="achBulkZipBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-extrabold shadow-sm transition">🗂️ تحميل أرشيف الصور المصنّف (ZIP)</button>
             <button type="button" onclick="printAchievementsExecutiveReportA4()" class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold shadow-sm transition">📊 تقرير شهري A4</button>
             <button type="button" onclick="printAchievementsYearbookA4()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm transition">📖 كتيب الأبطال A4</button>
-            <button type="button" onclick="openCertStudio(null)" class="px-3 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold shadow-sm transition">📜 نماذج الشهادات</button>
+            <button type="button" onclick="if(window.openCertStudio){window.openCertStudio(null);}else{alert('يرجى عمل تحديث قوي للصفحة (Ctrl+Shift+R) لتحميل استوديو الشهادات.');}" class="px-3 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold shadow-sm transition">📜 نماذج الشهادات</button>
           </div>
         </div>
 
@@ -1148,7 +1148,7 @@
             <button type="button" onclick="bulkUpdateAchStatus('جاري المراجعة')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-amber-200 border border-amber-400/30 text-[11px] font-extrabold transition">↩️ إلغاء الاعتماد</button>
             <button type="button" onclick="downloadSelectedAchievementsZip()" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 text-[11px] font-black transition">📦 ZIP للمحدد</button>
             <button type="button" onclick="openBulkPosterModal(Array.from(selectedAchIds))" class="px-2.5 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-600 text-white text-[11px] font-black transition">🎨 بوسترات المحدد (ZIP)</button>
-            <button type="button" onclick="openCertStudio(Array.from(selectedAchIds))" class="px-2.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-[11px] font-black transition">📜 طباعة شهادات المحدد</button>
+            <button type="button" onclick="if(window.openCertStudio){window.openCertStudio(Array.from(selectedAchIds));}else{alert('يرجى عمل تحديث قوي للصفحة (Ctrl+Shift+R) لتحميل استوديو الشهادات.');}" class="px-2.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-[11px] font-black transition">📜 طباعة شهادات المحدد</button>
             <button type="button" onclick="clearAchSelection()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[11px] font-bold transition">✕ إلغاء</button>
           </div>
         </div>
@@ -2523,7 +2523,7 @@
     <div class="text-center text-xs text-slate-500 border-t border-slate-800 pt-3">تحديث لحظي تلقائي عبر Supabase Realtime • تحت رعاية الأستاذ الفاضل / عادل فاروق خفاجي — المدير التنفيذي للمدارس</div>
   </div>
 
-  <script src="admin-core.js?v=44.5"></script>
+  <script src="admin-core.js?v=44.6"></script>
 
   <!-- v31: Admin Manual Form Egyptian National ID OCR Review Modal -->
   <div id="adminIdOcrReviewModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[65] flex items-center justify-center p-4 overflow-y-auto">
@@ -2589,7 +2589,7 @@
           <button type="button" id="achDetStarBtn" onclick="toggleCurrentAchFeatured()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold shadow-sm transition">
             ⭐ نجم الشهر
           </button>
-          <button type="button" onclick="openCertStudio(currentDetailAch ? [currentDetailAch.id] : null)" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
+          <button type="button" onclick="if(window.openCertStudio){window.openCertStudio(currentDetailAch?[currentDetailAch.id]:null);}else{alert('يرجى عمل تحديث قوي للصفحة (Ctrl+Shift+R) لتحميل استوديو الشهادات.');}" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
             📜 شهادة تقدير
           </button>
           <button type="button" onclick="openAchWhatsApp()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
@@ -2934,7 +2934,7 @@
   </div>
 
   <!-- V.44.2-24122026: Multi-Layer Certificate Studio (Auto-Match by Domain + Direct Drag + Batch Print/ZIP) -->
-  <div id="achCertModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[80] flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+  <div id="achCertModal" style="z-index: 9999; display: none;" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-6xl w-full p-4 sm:p-5 shadow-2xl my-4 max-h-[95vh] overflow-y-auto space-y-3.5">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 gap-2 flex-wrap">
         <div>
@@ -3205,6 +3205,6 @@
     </div>
   </div>
 
-  <script src="admin-achievements.js?v=44.5"></script>
+  <script src="admin-achievements.js?v=44.6"></script>
 </body>
 </html>

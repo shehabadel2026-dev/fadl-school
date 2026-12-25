@@ -907,11 +907,45 @@ ${statusLine}`;
         if (btn) { btn.disabled = true; btn.textContent = '⏳ جارٍ الحفظ...'; }
         try {
           const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
-          const { error } = await sb.storage.from('student-documents').upload(peState.path, blob, { contentType: 'image/jpeg', upsert: true });
+          if (!blob) { alert('تعذر تجهيز الصورة المعدّلة.'); return; }
+          const oldPath = peState.path;
+          const lastSlash = oldPath.lastIndexOf('/');
+          const dir = lastSlash >= 0 ? oldPath.slice(0, lastSlash) : '';
+          const file = lastSlash >= 0 ? oldPath.slice(lastSlash + 1) : oldPath;
+          const baseStem = file.replace(/_edited_\d+/g, '').replace(/\.[^.]+$/, '');
+          const newPath = (dir ? dir + '/' : '') + `${baseStem}_edited_${Date.now()}.jpg`;
+
+          // V.44.6: Upload as a NEW unique file (INSERT-only) to avoid Storage UPDATE RLS errors
+          const { error } = await sb.storage.from('student-documents').upload(newPath, blob, { contentType: 'image/jpeg', upsert: false });
           if (error) { alert('تعذر حفظ الصورة: ' + error.message); return; }
+
+          if (currentDetailAch) {
+            const dbPatch = {};
+            if (currentDetailAch.photo_4x6_url === oldPath) {
+              dbPatch.photo_4x6_url = newPath;
+            } else if (currentDetailAch.certificate_url === oldPath) {
+              dbPatch.certificate_url = newPath;
+            } else if (Array.isArray(currentDetailAch.event_photos) && currentDetailAch.event_photos.includes(oldPath)) {
+              dbPatch.event_photos = currentDetailAch.event_photos.map(p => (p === oldPath ? newPath : p));
+            }
+            if (Object.keys(dbPatch).length) {
+              const { error: dbErr } = await sb.from('student_achievements').update(dbPatch).eq('id', currentDetailAch.id);
+              if (dbErr) { alert('تم رفع الصورة الجديدة لكن تعذر تحديث رابطها في السجل: ' + dbErr.message); return; }
+              Object.assign(currentDetailAch, dbPatch);
+              const idx = allAchievements.findIndex(x => x.id === currentDetailAch.id);
+              if (idx >= 0) Object.assign(allAchievements[idx], dbPatch);
+            }
+          }
+
+          // Best-effort cleanup of old file (ignore if delete policy is restricted)
+          try { await sb.storage.from('student-documents').remove([oldPath]); } catch (_) {}
+
+          peState.path = newPath;
           if (typeof showToast === 'function') showToast('تم حفظ وتحديث الصورة بنجاح ✓');
           closePhotoEditor();
           if (currentDetailAch) openAchDetailModal(currentDetailAch.id);
+        } catch (err) {
+          alert('حدث خطأ أثناء حفظ الصورة: ' + (err?.message || err));
         } finally {
           if (btn) { btn.disabled = false; btn.textContent = '💾 حفظ وتحديث الصورة'; }
         }
@@ -1370,6 +1404,7 @@ ${statusLine}`;
         }
       };
 
+      // V.44.6: Reverted to V.44.3 direct download behavior (copy prompt + direct downloads + open Gemini)
       window.launchGeminiNanoBanana = async function () {
         if (!posterAchTarget) return;
         const a = posterAchTarget;
@@ -1377,63 +1412,33 @@ ${statusLine}`;
         try { await navigator.clipboard.writeText(promptTxt); } catch (_) {}
 
         const base = sanitizeZipName(a.student_name);
+        const dl = (blob, name) => {
+          const u = URL.createObjectURL(blob);
+          const lnk = document.createElement('a');
+          lnk.href = u; lnk.download = name; lnk.click();
+          setTimeout(() => URL.revokeObjectURL(u), 3000);
+        };
 
-        // Gather all student files first
-        const filesToSave = [
-          { name: '00_برومبت_Gemini.txt', blob: new Blob(['\uFEFF' + promptTxt], { type: 'text/plain;charset=utf-8' }) }
-        ];
+        let count = 0;
         if (a.photo_4x6_url) {
           const b1 = await fetchStorageBlob('student-documents', a.photo_4x6_url);
-          if (b1) filesToSave.push({ name: `01_صورة_${base}.jpg`, blob: b1 });
+          if (b1) { dl(b1, `01_صورة_${base}.jpg`); count++; }
         }
         if (a.certificate_url) {
           const b2 = await fetchStorageBlob('student-documents', a.certificate_url);
-          if (b2) filesToSave.push({ name: `02_شهادة_${base}.jpg`, blob: b2 });
+          if (b2) { dl(b2, `02_شهادة_${base}.jpg`); count++; }
         }
         const logoUrl = (typeof currentSettings !== 'undefined' && currentSettings?.right_logo_url) ? currentSettings.right_logo_url : '';
         if (logoUrl) {
           try {
             const resp = await fetch(logoUrl, { mode: 'cors' });
-            if (resp.ok) filesToSave.push({ name: '03_شعار_المدرسة.png', blob: await resp.blob() });
+            if (resp.ok) { dl(await resp.blob(), '03_شعار_المدرسة.png'); count++; }
           } catch (_) {}
         }
 
-        // V.44.5: Create a REAL normal folder named after the student (Chrome / Edge)
-        if (typeof window.showDirectoryPicker === 'function') {
-          try {
-            const parentDir = await window.showDirectoryPicker({ mode: 'readwrite', startIn: 'downloads' });
-            const studentDir = await parentDir.getDirectoryHandle(base, { create: true });
-            for (const fItem of filesToSave) {
-              const fh = await studentDir.getFileHandle(fItem.name, { create: true });
-              const writable = await fh.createWritable();
-              await writable.write(fItem.blob);
-              await writable.close();
-            }
-            if (typeof showToast === 'function') showToast(`📁 تم إنشاء مجلد «${base}» وحفظ ${filesToSave.length} ملف داخله + نسخ البرومبت ✓`);
-          } catch (err) {
-            if (err && err.name === 'AbortError') {
-              if (typeof showToast === 'function') showToast('تم إلغاء اختيار المجلد (تم نسخ البرومبت فقط).');
-            } else {
-              console.warn('Directory picker failed, falling back to direct download:', err);
-              filesToSave.forEach(fItem => {
-                const u = URL.createObjectURL(fItem.blob);
-                const lnk = document.createElement('a');
-                lnk.href = u; lnk.download = fItem.name; lnk.click();
-                setTimeout(() => URL.revokeObjectURL(u), 3000);
-              });
-            }
-          }
-        } else {
-          // Fallback for browsers that do not support creating local folders
-          if (typeof showToast === 'function') showToast('متصفحك لا يدعم إنشاء مجلد مباشرة — جارٍ تحميل الملفات...');
-          filesToSave.forEach(fItem => {
-            const u = URL.createObjectURL(fItem.blob);
-            const lnk = document.createElement('a');
-            lnk.href = u; lnk.download = fItem.name; lnk.click();
-            setTimeout(() => URL.revokeObjectURL(u), 3000);
-          });
+        if (typeof showToast === 'function') {
+          showToast(count ? `تم نسخ البرومبت + تنزيل ${count} ملف + فتح Gemini ✓` : 'تم نسخ البرومبت + فتح Gemini ✓');
         }
-
         window.open('https://gemini.google.com/app', '_blank', 'noopener');
       };
 
@@ -3640,6 +3645,16 @@ ${statusLine}`;
 
       window.openCertStudio = async function (idsArr) {
         try {
+          const modal = document.getElementById('achCertModal');
+          if (!modal) {
+            alert('تعذر العثور على نافذة استوديو الشهادات في الصفحة (يرجى عمل تحديث قوي Ctrl+Shift+R).');
+            return;
+          }
+          // V.44.6: Force visibility above all other modals immediately
+          modal.classList.remove('hidden');
+          modal.style.zIndex = '9999';
+          modal.style.display = 'flex';
+
           certTargetIds = Array.isArray(idsArr) && idsArr.length
             ? idsArr
             : (currentDetailAch ? [currentDetailAch.id] : (allAchievements[0] ? [allAchievements[0].id] : []));
@@ -3653,7 +3668,7 @@ ${statusLine}`;
           }
 
           const gSel = document.getElementById('certGender');
-          if (gSel && sample) gSel.value = guessStudentGender(sample.student_name);
+          if (gSel && sample && typeof guessStudentGender === 'function') gSel.value = guessStudentGender(sample.student_name);
 
           const batchBtn = document.getElementById('certBatchZipBtn');
           const batchCnt = document.getElementById('certBatchZipCount');
@@ -3668,16 +3683,15 @@ ${statusLine}`;
 
           const badge = document.getElementById('certAutoMatchBadge');
           if (badge) { badge.classList.add('hidden'); badge.textContent = ''; }
-          if (certTemplates.length && sample) {
+          if (certTemplates.length && sample && typeof getBestMatchingCertTemplate === 'function') {
             const m = getBestMatchingCertTemplate(sample);
-            if (m.tpl) {
+            if (m && m.tpl) {
               activeCertTemplateId = m.tpl.id;
               if (m.reason && badge) { badge.textContent = `✨ ${m.reason}`; badge.classList.remove('hidden'); }
             }
           }
 
           certLayers = normalizeCertLayersFromTpl(certTemplates.find(t => t.id === activeCertTemplateId));
-          document.getElementById('achCertModal')?.classList.remove('hidden');
           populateCertTplSelect();
           renderCertTplTags();
           renderCertLayerTabs();
@@ -3690,7 +3704,11 @@ ${statusLine}`;
       };
 
       window.closeCertStudio = function () {
-        document.getElementById('achCertModal')?.classList.add('hidden');
+        const modal = document.getElementById('achCertModal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.style.display = 'none';
+        }
       };
 
       window.setCertMode = function (mode) {
