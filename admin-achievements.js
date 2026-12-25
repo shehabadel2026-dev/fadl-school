@@ -533,8 +533,9 @@
         const stg = document.getElementById('achF_stage')?.value || '';
         const sec = document.getElementById('achF_section')?.value || '';
         const st = document.getElementById('achF_status')?.value || '';
+        const rec = document.getElementById('achF_recency')?.value || '';
 
-        return allAchievements.filter(a => {
+        let filtered = allAchievements.filter(a => {
           if (ch && a.championship_name !== ch) return false;
           if (cat && a.category !== cat) return false;
           if (lvl && a.level !== lvl) return false;
@@ -546,8 +547,26 @@
             const hay = `${a.student_name} ${a.national_id} ${a.whatsapp || ''} ${a.championship_name} ${a.rank_title} ${a.organizer || ''} ${a.achievement_code}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
+          if (rec === '24h' || rec === '3d' || rec === '7d' || rec === '30d') {
+            const msMap = { '24h': 864e5, '3d': 3*864e5, '7d': 7*864e5, '30d': 30*864e5 };
+            const t = a.created_at ? new Date(a.created_at).getTime() : 0;
+            if (!t || (Date.now() - t) > msMap[rec]) return false;
+          }
           return true;
         });
+        filtered.sort((a, b) => (new Date(b.created_at || 0).getTime()) - (new Date(a.created_at || 0).getTime()));
+        if (rec === 'top10') filtered = filtered.slice(0, 10);
+        else if (rec === 'top25') filtered = filtered.slice(0, 25);
+        return filtered;
+      }
+
+      function formatAchCreatedAt(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        const dateStr = d.toLocaleDateString('en-CA');
+        const timeStr = d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        return `${dateStr} • ${timeStr}`;
       }
 
       window.renderAchievementsTable = function () {
@@ -570,6 +589,7 @@
               <td class="p-3">
                 <div class="font-black text-slate-900">${escapeHtml(a.student_name)}</div>
                 <div dir="ltr" class="text-[10px] font-mono text-slate-500 text-right">${escapeHtml(a.achievement_code)} • ${escapeHtml(a.national_id)}</div>
+                ${a.created_at ? `<div class="text-[10px] font-bold text-indigo-700 mt-0.5">🕒 ${escapeHtml(formatAchCreatedAt(a.created_at))}</div>` : ''}
               </td>
               <td class="p-3">
                 <div>${escapeHtml(a.grade)}</div>
@@ -590,7 +610,6 @@
               <td class="p-3">${stBadge}${archTag}</td>
               <td class="p-3 text-center" onclick="event.stopPropagation()">
                 <div class="flex items-center justify-center gap-1.5 flex-wrap">
-                  <button type="button" onclick="openAchDetailModal('${a.id}')" title="فتح كارت الطالب وتعديل البيانات والحالة" class="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-extrabold">📋 كارت الطالب</button>
                   <button type="button" onclick="toggleAchFeatured('${a.id}')" title="تمييز كنجم الشهر في لوحة الشرف" class="px-2 py-1.5 rounded-lg ${a.is_featured ? 'bg-amber-400 text-slate-950 ring-2 ring-amber-300' : 'bg-slate-200 hover:bg-amber-100 text-slate-600'} text-[11px] font-extrabold">⭐</button>
                   <button type="button" onclick="openAchPosterStudio('${a.id}')" title="تصميم بوستر تكريم جاهز للفيسبوك" class="px-2 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold">🎨</button>
                   <button type="button" onclick="openAchWhatsApp('${a.id}')" title="تواصل عبر واتساب" class="px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold">💬</button>
@@ -759,16 +778,143 @@ ${statusLine}`;
           const url = await getSignedUrl(it.path);
           if (!url) continue;
           cards.push(`
-            <a href="${url}" target="_blank" rel="noopener" class="block rounded-xl overflow-hidden border border-slate-200 bg-slate-50 hover:border-teal-500 transition">
-              <img src="${url}" class="w-full h-36 object-cover" alt="${escapeHtml(it.label)}" />
-              <div class="p-2 text-[11px] font-extrabold text-slate-700 text-center">${escapeHtml(it.label)}</div>
-            </a>`);
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 hover:border-teal-500 transition flex flex-col">
+              <a href="${url}" target="_blank" rel="noopener" class="block">
+                <img src="${url}" class="w-full h-36 object-cover" alt="${escapeHtml(it.label)}" />
+              </a>
+              <div class="p-2 flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold text-slate-700 truncate">${escapeHtml(it.label)}</span>
+                <button type="button" onclick="openPhotoEditor('${escapeHtml(it.path)}', '${escapeHtml(it.label)}')" class="px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-black shrink-0">✏️ تعديل</button>
+              </div>
+            </div>`);
         }
         grid.innerHTML = cards.join('') || '<div class="col-span-full text-center text-xs text-slate-400 py-4">تعذر عرض الصور.</div>';
       };
 
       window.closeAchDetailModal = function () {
         document.getElementById('achDetailModal').classList.add('hidden');
+      };
+
+      // ================= V.44.4: BUILT-IN PHOTO EDITOR (CROP, ROTATE, FLIP, LIGHT/COLOR) =================
+      let peState = { path: '', label: '', img: null, rot90: 0, flipX: false };
+
+      window.openPhotoEditor = async function (storagePath, label) {
+        if (!storagePath || !sb) return;
+        peState = { path: storagePath, label: label || 'صورة', img: null, rot90: 0, flipX: false };
+        const lblEl = document.getElementById('peTargetLabel');
+        if (lblEl) lblEl.textContent = label || '';
+        document.getElementById('achPhotoEditorModal')?.classList.remove('hidden');
+        peReset(false);
+        const blob = await fetchStorageBlob('student-documents', storagePath);
+        if (!blob) { alert('تعذر تحميل الصورة للتعديل.'); closePhotoEditor(); return; }
+        peState.img = await blobToImage(blob);
+        peRender();
+      };
+
+      window.closePhotoEditor = function () {
+        document.getElementById('achPhotoEditorModal')?.classList.add('hidden');
+      };
+
+      window.peRotate = function (deg) {
+        peState.rot90 = (peState.rot90 + deg + 360) % 360;
+        peRender();
+      };
+
+      window.peToggleFlip = function () {
+        peState.flipX = !peState.flipX;
+        peRender();
+      };
+
+      window.peReset = function (doRender = true) {
+        peState.rot90 = 0; peState.flipX = false;
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        set('peFineRot', 0); set('peCropRatio', 'free');
+        set('peBri', 100); set('peCon', 100); set('peSat', 100); set('peWarm', 0);
+        if (doRender) peRender();
+      };
+
+      window.peAutoEnhance = function () {
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        set('peBri', 108); set('peCon', 114); set('peSat', 115); set('peWarm', 6);
+        peRender();
+      };
+
+      window.peRender = function () {
+        const canvas = document.getElementById('peCanvas');
+        const img = peState.img;
+        if (!canvas || !img) return;
+        const fine = Number(document.getElementById('peFineRot')?.value || 0);
+        const bri = Number(document.getElementById('peBri')?.value || 100);
+        const con = Number(document.getElementById('peCon')?.value || 100);
+        const sat = Number(document.getElementById('peSat')?.value || 100);
+        const warm = Number(document.getElementById('peWarm')?.value || 0);
+        const cropMode = document.getElementById('peCropRatio')?.value || 'free';
+
+        document.getElementById('peFineRotVal').textContent = fine;
+        document.getElementById('peBriVal').textContent = bri;
+        document.getElementById('peConVal').textContent = con;
+        document.getElementById('peSatVal').textContent = sat;
+        document.getElementById('peWarmVal').textContent = warm;
+
+        // Determine crop source rect
+        let sx = 0, sy = 0, sw = img.width, sh = img.height;
+        const ratioMap = { '4x6': 4/6, '1x1': 1, 'a4l': 297/210 };
+        if (cropMode in ratioMap) {
+          const targetR = ratioMap[cropMode];
+          const curR = sw / sh;
+          if (curR > targetR) { const nw = sh * targetR; sx = (sw - nw) / 2; sw = nw; }
+          else { const nh = sw / targetR; sy = (sh - nh) / 2; sh = nh; }
+        } else if (cropMode === 'zoom10' || cropMode === 'zoom20') {
+          const p = cropMode === 'zoom10' ? 0.1 : 0.2;
+          sx = sw * p; sy = sh * p; sw = sw * (1 - 2 * p); sh = sh * (1 - 2 * p);
+        }
+
+        const is90 = (peState.rot90 === 90 || peState.rot90 === 270);
+        let dw = is90 ? sh : sw;
+        let dh = is90 ? sw : sh;
+        const maxDim = 1400;
+        if (Math.max(dw, dh) > maxDim) {
+          const sc = maxDim / Math.max(dw, dh);
+          dw = Math.round(dw * sc); dh = Math.round(dh * sc);
+        }
+        canvas.width = dw; canvas.height = dh;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, dw, dh);
+        ctx.save();
+        ctx.filter = `brightness(${bri}%) contrast(${con}%) saturate(${sat}%) sepia(${warm}%)`;
+        ctx.translate(dw / 2, dh / 2);
+        ctx.rotate(((peState.rot90 + fine) * Math.PI) / 180);
+        if (peState.flipX) ctx.scale(-1, 1);
+        const drawW = is90 ? dh : dw;
+        const drawH = is90 ? dw : dh;
+        ctx.drawImage(img, sx, sy, sw, sh, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.restore();
+      };
+
+      window.peDownload = function () {
+        const canvas = document.getElementById('peCanvas');
+        if (!canvas || !peState.img) return;
+        const a = document.createElement('a');
+        a.download = `معدلة_${sanitizeZipName(peState.label)}.jpg`;
+        a.href = canvas.toDataURL('image/jpeg', 0.92);
+        a.click();
+      };
+
+      window.peSaveToCloud = async function () {
+        const canvas = document.getElementById('peCanvas');
+        if (!canvas || !peState.img || !peState.path) return;
+        const btn = document.getElementById('peSaveBtn');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ جارٍ الحفظ...'; }
+        try {
+          const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
+          const { error } = await sb.storage.from('student-documents').upload(peState.path, blob, { contentType: 'image/jpeg', upsert: true });
+          if (error) { alert('تعذر حفظ الصورة: ' + error.message); return; }
+          if (typeof showToast === 'function') showToast('تم حفظ وتحديث الصورة بنجاح ✓');
+          closePhotoEditor();
+          if (currentDetailAch) openAchDetailModal(currentDetailAch.id);
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '💾 حفظ وتحديث الصورة'; }
+        }
       };
 
       window.saveAchFullEdit = async function (ev) {
@@ -1182,13 +1328,6 @@ ${statusLine}`;
         populateCpDefaultTexts(a);
         setPosterTheme('crimson_gold');
         await initCustomPosterStudio(true);
-        const bulkBtn = document.getElementById('cpOpenBulkBtn');
-        const bulkCnt = document.getElementById('cpOpenBulkCount');
-        if (bulkBtn && bulkCnt) {
-          const cnt = typeof selectedAchIds !== 'undefined' ? selectedAchIds.size : 0;
-          bulkCnt.textContent = cnt;
-          bulkBtn.classList.toggle('hidden', cnt < 2);
-        }
       };
 
       window.onUnifiedGenderChange = function () {
@@ -1237,33 +1376,62 @@ ${statusLine}`;
         const promptTxt = buildGeminiNanoBananaPrompt(a);
         try { await navigator.clipboard.writeText(promptTxt); } catch (_) {}
 
-        // Download student portrait + certificate + school logo as a compact ready-to-drop ZIP or direct images
-        const dlBlob = (blob, filename) => {
-          if (!blob) return;
-          const u = URL.createObjectURL(blob);
-          const lnk = document.createElement('a');
-          lnk.href = u;
-          lnk.download = filename;
-          lnk.click();
-          setTimeout(() => URL.revokeObjectURL(u), 3000);
-        };
-
-        if (typeof showToast === 'function') showToast('✨ تم نسخ البرومبت وجارٍ تحميل الصور وفتح Gemini...');
         const base = sanitizeZipName(a.student_name);
+
+        // Gather all student files first
+        const filesToSave = [
+          { name: '00_برومبت_Gemini.txt', blob: new Blob(['\uFEFF' + promptTxt], { type: 'text/plain;charset=utf-8' }) }
+        ];
         if (a.photo_4x6_url) {
           const b1 = await fetchStorageBlob('student-documents', a.photo_4x6_url);
-          dlBlob(b1, `01_صورة_${base}.jpg`);
+          if (b1) filesToSave.push({ name: `01_صورة_${base}.jpg`, blob: b1 });
         }
         if (a.certificate_url) {
           const b2 = await fetchStorageBlob('student-documents', a.certificate_url);
-          dlBlob(b2, `02_شهادة_${base}.jpg`);
+          if (b2) filesToSave.push({ name: `02_شهادة_${base}.jpg`, blob: b2 });
         }
         const logoUrl = (typeof currentSettings !== 'undefined' && currentSettings?.right_logo_url) ? currentSettings.right_logo_url : '';
         if (logoUrl) {
           try {
             const resp = await fetch(logoUrl, { mode: 'cors' });
-            if (resp.ok) dlBlob(await resp.blob(), '03_شعار_المدرسة.png');
+            if (resp.ok) filesToSave.push({ name: '03_شعار_المدرسة.png', blob: await resp.blob() });
           } catch (_) {}
+        }
+
+        // V.44.5: Create a REAL normal folder named after the student (Chrome / Edge)
+        if (typeof window.showDirectoryPicker === 'function') {
+          try {
+            const parentDir = await window.showDirectoryPicker({ mode: 'readwrite', startIn: 'downloads' });
+            const studentDir = await parentDir.getDirectoryHandle(base, { create: true });
+            for (const fItem of filesToSave) {
+              const fh = await studentDir.getFileHandle(fItem.name, { create: true });
+              const writable = await fh.createWritable();
+              await writable.write(fItem.blob);
+              await writable.close();
+            }
+            if (typeof showToast === 'function') showToast(`📁 تم إنشاء مجلد «${base}» وحفظ ${filesToSave.length} ملف داخله + نسخ البرومبت ✓`);
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              if (typeof showToast === 'function') showToast('تم إلغاء اختيار المجلد (تم نسخ البرومبت فقط).');
+            } else {
+              console.warn('Directory picker failed, falling back to direct download:', err);
+              filesToSave.forEach(fItem => {
+                const u = URL.createObjectURL(fItem.blob);
+                const lnk = document.createElement('a');
+                lnk.href = u; lnk.download = fItem.name; lnk.click();
+                setTimeout(() => URL.revokeObjectURL(u), 3000);
+              });
+            }
+          }
+        } else {
+          // Fallback for browsers that do not support creating local folders
+          if (typeof showToast === 'function') showToast('متصفحك لا يدعم إنشاء مجلد مباشرة — جارٍ تحميل الملفات...');
+          filesToSave.forEach(fItem => {
+            const u = URL.createObjectURL(fItem.blob);
+            const lnk = document.createElement('a');
+            lnk.href = u; lnk.download = fItem.name; lnk.click();
+            setTimeout(() => URL.revokeObjectURL(u), 3000);
+          });
         }
 
         window.open('https://gemini.google.com/app', '_blank', 'noopener');
@@ -1785,7 +1953,7 @@ ${statusLine}`;
 
       function getDefaultPosterLayers() {
         return {
-          photo:  { visible: true, order: 'front', shape: 'rounded', x: 74, y: 40, w: 38, h: 52, zoom: 100, offsetX: 0, offsetY: 0, rotate: 0, radius: 26, shadowBlur: 18, borderWidth: 6, borderColor: '#f59e0b' },
+          photo:  { visible: true, order: 'front', shape: 'rounded', x: 74, y: 40, w: 38, h: 52, zoom: 100, offsetX: 0, offsetY: 0, rotate: 0, radius: 26, shadowBlur: 18, borderWidth: 6, borderColor: '#f59e0b', brightness: 100, contrast: 100, saturate: 100, warmth: 0 },
           cert:   { visible: true, x: 74, y: 69, size: 32, rotate: -3, borderWidth: 5, borderColor: '#ffffff' },
           logo:   { visible: true, x: 11, y: 11, size: 15, shape: 'circle', borderWidth: 4, borderColor: '#f59e0b' },
           name:   { visible: true, x: 29, y: 38, maxW: 48, fontSize: 42, lineHeight: 1.25, color: '#ffffff', strokeColor: '#0f172a', strokeWidth: 0, plaqueStyle: 'cartouche_crimson', plaqueColor: '', plaquePadY: 20, nameMode: 'autofit', text: '{{student_name}}' },
@@ -1805,8 +1973,13 @@ ${statusLine}`;
       let cpHitBoxes = [];
       let cpSuppressSelection = false;
       let cpDragging = false;
+      let cpResizing = false;
+      let cpResizeStartDist = 0;
+      let cpResizeInit = null;
       let cpDragOffsetX = 0;
       let cpDragOffsetY = 0;
+      window.autoEnhanceCpPhoto = function () { if (!cpLayers.photo) return; cpLayers.photo.brightness = 108; cpLayers.photo.contrast = 114; cpLayers.photo.saturate = 116; cpLayers.photo.warmth = 5; renderCpLayerControls(); renderCustomPosterCanvas(); };
+      window.resetCpPhotoFilters = function () { if (!cpLayers.photo) return; cpLayers.photo.brightness = 100; cpLayers.photo.contrast = 100; cpLayers.photo.saturate = 100; cpLayers.photo.warmth = 0; renderCpLayerControls(); renderCustomPosterCanvas(); };
       let cpDragTabKey = null;
       const CP_BG_PRESETS = {
         cream_gold:   { c1: '#fffdf7', c2: '#fef3c7', c3: '#0f172a', border: '#d97706', bottomDark: true },
@@ -2482,6 +2655,21 @@ ${statusLine}`;
               <div><label class="block text-[11px] font-bold">الظل (${L.shadowBlur ?? 18}px)</label><input type="range" min="0" max="50" value="${L.shadowBlur ?? 18}" oninput="updateCpLayerProp('shadowBlur', Number(this.value))" class="w-full accent-teal-600" /></div>
               <div><label class="block text-[11px] font-bold">سمك الإطار (${L.borderWidth}px)</label><input type="range" min="0" max="20" value="${L.borderWidth}" oninput="updateCpLayerProp('borderWidth', Number(this.value))" class="w-full accent-teal-600" /></div>
               <div><label class="block text-[11px] font-bold">لون الإطار</label><input type="color" value="${L.borderColor || '#f59e0b'}" oninput="updateCpLayerProp('borderColor', this.value)" class="w-full h-8 rounded cursor-pointer" /></div>
+            </div>
+            <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-2.5 space-y-2 mt-2">
+              <div class="flex items-center justify-between flex-wrap gap-1">
+                <span class="text-[11px] font-black text-amber-950">☀️ الإضاءة والألوان على الصورة:</span>
+                <div class="flex gap-1">
+                  <button type="button" onclick="autoEnhanceCpPhoto()" class="px-2 py-0.5 rounded bg-amber-400 hover:bg-amber-500 text-slate-950 text-[10px] font-black">✨ تحسين تلقائي</button>
+                  <button type="button" onclick="resetCpPhotoFilters()" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-extrabold">↺ ضبط</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="block text-[10px] font-bold">السطوع (${L.brightness ?? 100}%)</label><input type="range" min="50" max="180" value="${L.brightness ?? 100}" oninput="updateCpLayerProp('brightness', Number(this.value))" class="w-full accent-amber-500" /></div>
+                <div><label class="block text-[10px] font-bold">التباين (${L.contrast ?? 100}%)</label><input type="range" min="50" max="180" value="${L.contrast ?? 100}" oninput="updateCpLayerProp('contrast', Number(this.value))" class="w-full accent-amber-500" /></div>
+                <div><label class="block text-[10px] font-bold">الألوان (${L.saturate ?? 100}%)</label><input type="range" min="0" max="200" value="${L.saturate ?? 100}" oninput="updateCpLayerProp('saturate', Number(this.value))" class="w-full accent-teal-600" /></div>
+                <div><label class="block text-[10px] font-bold">الدفء (${L.warmth ?? 0}%)</label><input type="range" min="0" max="60" value="${L.warmth ?? 0}" oninput="updateCpLayerProp('warmth', Number(this.value))" class="w-full accent-rose-500" /></div>
+              </div>
             </div>`;
           return;
         }
@@ -2607,6 +2795,22 @@ ${statusLine}`;
       window.cpPointerDown = function (ev) {
         const pt = getCanvasPoint(ev);
         if (!pt) return;
+        // 1) Check 4 corner resize handles of active layer first
+        if (cpActiveLayer && cpLayers[cpActiveLayer]?.visible) {
+          const activeHb = [...cpHitBoxes].reverse().find(h => h.key === cpActiveLayer);
+          if (activeHb) {
+            const x1 = activeHb.x - activeHb.w / 2 - 6, x2 = activeHb.x + activeHb.w / 2 + 6;
+            const y1 = activeHb.y - activeHb.h / 2 - 6, y2 = activeHb.y + activeHb.h / 2 + 6;
+            const corners = [[x1, y1], [x2, y1], [x1, y2], [x2, y2]];
+            if (corners.some(([cx, cy]) => Math.hypot(pt.x - cx, pt.y - cy) <= 28)) {
+              cpResizing = true;
+              cpResizeStartDist = Math.max(20, Math.hypot(pt.x - activeHb.x, pt.y - activeHb.y));
+              cpResizeInit = JSON.parse(JSON.stringify(cpLayers[cpActiveLayer]));
+              return;
+            }
+          }
+        }
+        // 2) Hit-test layer boxes
         let hit = null;
         for (let i = cpHitBoxes.length - 1; i >= 0; i--) {
           const hb = cpHitBoxes[i];
@@ -2634,9 +2838,26 @@ ${statusLine}`;
       };
 
       window.cpPointerMove = function (ev) {
-        if (!cpDragging || !cpLayers[cpActiveLayer]) return;
+        if (!cpLayers[cpActiveLayer]) return;
         const pt = getCanvasPoint(ev);
         if (!pt) return;
+        if (cpResizing && cpResizeInit) {
+          const cx = (cpResizeInit.x / 100) * 1080, cy = (cpResizeInit.y / 100) * 1080;
+          const dist = Math.max(20, Math.hypot(pt.x - cx, pt.y - cy));
+          const ratio = dist / cpResizeStartDist;
+          const L = cpLayers[cpActiveLayer];
+          if (cpActiveLayer === 'photo') {
+            L.w = Math.max(15, Math.min(100, Math.round((cpResizeInit.w || 38) * ratio)));
+            L.h = Math.max(15, Math.min(100, Math.round((cpResizeInit.h || 50) * ratio)));
+          } else if (cpActiveLayer === 'cert' || cpActiveLayer === 'logo') {
+            L.size = Math.max(6, Math.min(65, Math.round((cpResizeInit.size || 20) * ratio)));
+          } else {
+            L.fontSize = Math.max(14, Math.min(100, Math.round((cpResizeInit.fontSize || 34) * ratio)));
+          }
+          renderCustomPosterCanvas();
+          return;
+        }
+        if (!cpDragging) return;
         const nx = Math.max(0, Math.min(100, Math.round(((pt.x - cpDragOffsetX) / 1080) * 100)));
         const ny = Math.max(0, Math.min(100, Math.round(((pt.y - cpDragOffsetY) / 1080) * 100)));
         cpLayers[cpActiveLayer].x = nx;
@@ -2645,8 +2866,10 @@ ${statusLine}`;
       };
 
       window.cpPointerUp = function () {
-        if (cpDragging) {
+        if (cpDragging || cpResizing) {
           cpDragging = false;
+          cpResizing = false;
+          cpResizeInit = null;
           renderCpLayerControls();
         }
       };
@@ -2772,7 +2995,9 @@ ${statusLine}`;
           const iw = posterPortraitImg.width, ih = posterPortraitImg.height;
           const sc = Math.max(pw / iw, ph / ih) * ((L.zoom || 100) / 100);
           const dw = iw * sc, dh = ih * sc;
+          ctx.filter = `brightness(${L.brightness ?? 100}%) contrast(${L.contrast ?? 100}%) saturate(${L.saturate ?? 100}%) sepia(${L.warmth ?? 0}%)`;
           ctx.drawImage(posterPortraitImg, -dw / 2 + (L.offsetX || 0), -ph / 2 + (L.offsetY || 0), dw, dh);
+          ctx.filter = 'none';
         }
         ctx.restore();
 
@@ -2974,7 +3199,15 @@ ${statusLine}`;
             ctx.strokeStyle = '#38bdf8';
             ctx.lineWidth = 3;
             ctx.setLineDash([10, 8]);
-            ctx.strokeRect(activeHb.x - activeHb.w / 2 - 6, activeHb.y - activeHb.h / 2 - 6, activeHb.w + 12, activeHb.h + 12);
+            const sx1 = activeHb.x - activeHb.w / 2 - 6, sy1 = activeHb.y - activeHb.h / 2 - 6;
+            const sw = activeHb.w + 12, sh = activeHb.h + 12;
+            ctx.strokeRect(sx1, sy1, sw, sh);
+            ctx.setLineDash([]);
+            [[sx1, sy1], [sx1 + sw, sy1], [sx1, sy1 + sh], [sx1 + sw, sy1 + sh]].forEach(([hx, hy]) => {
+              ctx.beginPath(); ctx.arc(hx, hy, 11, 0, Math.PI * 2);
+              ctx.fillStyle = '#ffffff'; ctx.fill();
+              ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3.5; ctx.stroke();
+            });
             ctx.restore();
           }
         }
@@ -3205,6 +3438,9 @@ ${statusLine}`;
             if (blob) {
               zip.file(`${idxStr}_${sanitizeZipName(st.student_name)}.png`, blob);
             }
+            if (markPublished) {
+              st._posterBlob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.85));
+            }
 
             if (includeCaptions) {
               captionsList.push(`========== ${idxStr}: ${st.student_name} ==========\n${buildFacebookCaption(st)}\n`);
@@ -3229,7 +3465,23 @@ ${statusLine}`;
           setTimeout(() => URL.revokeObjectURL(url), 4000);
 
           if (markPublished) {
-            await bulkUpdateAchStatus('تم النشر');
+            for (const st of students) {
+              if (st._posterBlob && sb) {
+                const pubPath = `honor-roll/${st.id}.jpg`;
+                const { error: upErr } = await sb.storage.from('school-branding').upload(pubPath, st._posterBlob, { contentType: 'image/jpeg', upsert: true });
+                if (!upErr) {
+                  const { data: pubData } = sb.storage.from('school-branding').getPublicUrl(pubPath);
+                  const pubUrl = pubData?.publicUrl ? `${pubData.publicUrl}?v=${Date.now()}` : '';
+                  if (pubUrl) {
+                    await sb.from('student_achievements').update({ status: 'تم النشر', public_photo_url: pubUrl }).eq('id', st.id);
+                    st.public_photo_url = pubUrl;
+                    st.status = 'تم النشر';
+                  }
+                }
+                delete st._posterBlob;
+              }
+            }
+            if (typeof loadAchievementsAdmin === 'function') await loadAchievementsAdmin(false);
           } else if (typeof showToast === 'function') {
             showToast(`📦 تم تحميل ${students.length} بوستر داخل ملف ZIP بنجاح ✓`);
           }
@@ -3267,6 +3519,9 @@ ${statusLine}`;
       let certHitBoxes = [];
       let certSuppressSelection = false;
       let certDragging = false;
+      let certResizing = false;
+      let certResizeStartDist = 0;
+      let certResizeInit = null;
       let certDragOffX = 0;
       let certDragOffY = 0;
       const certImgCache = {};
@@ -3748,6 +4003,19 @@ ${statusLine}`;
       window.certPointerDown = function (ev) {
         const pt = getCertCanvasPt(ev);
         if (!pt) return;
+        if (certActiveLayer && certLayers[certActiveLayer]?.visible) {
+          const ahb = [...certHitBoxes].reverse().find(h => h.key === certActiveLayer);
+          if (ahb) {
+            const x1 = ahb.x - ahb.w / 2 - 5, x2 = ahb.x + ahb.w / 2 + 5;
+            const y1 = ahb.y - ahb.h / 2 - 5, y2 = ahb.y + ahb.h / 2 + 5;
+            if ([[x1,y1],[x2,y1],[x1,y2],[x2,y2]].some(([cx,cy]) => Math.hypot(pt.x-cx, pt.y-cy) <= 30)) {
+              certResizing = true;
+              certResizeStartDist = Math.max(20, Math.hypot(pt.x - ahb.x, pt.y - ahb.y));
+              certResizeInit = JSON.parse(JSON.stringify(certLayers[certActiveLayer]));
+              return;
+            }
+          }
+        }
         let hit = null;
         for (let i = certHitBoxes.length - 1; i >= 0; i--) {
           const hb = certHitBoxes[i];
@@ -3770,15 +4038,25 @@ ${statusLine}`;
         }
       };
       window.certPointerMove = function (ev) {
-        if (!certDragging || !certLayers[certActiveLayer]) return;
+        if (!certLayers[certActiveLayer]) return;
         const pt = getCertCanvasPt(ev);
         if (!pt) return;
+        if (certResizing && certResizeInit) {
+          const cx = (certResizeInit.x / 100) * 1400, cy = (certResizeInit.y / 100) * 990;
+          const ratio = Math.max(20, Math.hypot(pt.x - cx, pt.y - cy)) / certResizeStartDist;
+          const L = certLayers[certActiveLayer];
+          if (certActiveLayer === 'qr' || certActiveLayer === 'photo') L.size = Math.max(70, Math.min(340, Math.round((certResizeInit.size || 140) * ratio)));
+          else L.fontSize = Math.max(16, Math.min(120, Math.round((certResizeInit.fontSize || 34) * ratio)));
+          renderCustomCertPreview();
+          return;
+        }
+        if (!certDragging) return;
         certLayers[certActiveLayer].x = Math.max(0, Math.min(100, Math.round(((pt.x - certDragOffX) / 1400) * 100)));
         certLayers[certActiveLayer].y = Math.max(0, Math.min(100, Math.round(((pt.y - certDragOffY) / 990) * 100)));
         renderCustomCertPreview();
       };
       window.certPointerUp = function () {
-        if (certDragging) { certDragging = false; renderCertLayerControls(); }
+        if (certDragging || certResizing) { certDragging = false; certResizing = false; certResizeInit = null; renderCertLayerControls(); }
       };
 
       async function drawCustomCertificateOnCanvas(canvas, studentObj, bgImg, layersCfg, recordHitBoxes = false) {
@@ -3898,7 +4176,15 @@ ${statusLine}`;
             ctx.strokeStyle = '#38bdf8';
             ctx.lineWidth = 3;
             ctx.setLineDash([10, 8]);
-            ctx.strokeRect(hb.x - hb.w / 2 - 5, hb.y - hb.h / 2 - 5, hb.w + 10, hb.h + 10);
+            const sx1 = hb.x - hb.w / 2 - 5, sy1 = hb.y - hb.h / 2 - 5;
+            const sw = hb.w + 10, sh = hb.h + 10;
+            ctx.strokeRect(sx1, sy1, sw, sh);
+            ctx.setLineDash([]);
+            [[sx1, sy1], [sx1 + sw, sy1], [sx1, sy1 + sh], [sx1 + sw, sy1 + sh]].forEach(([hx, hy]) => {
+              ctx.beginPath(); ctx.arc(hx, hy, 12, 0, Math.PI * 2);
+              ctx.fillStyle = '#ffffff'; ctx.fill();
+              ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3.5; ctx.stroke();
+            });
             ctx.restore();
           }
         }
@@ -4174,63 +4460,102 @@ ${statusLine}`;
         w.document.close();
       };
 
-      // ================= V.41: CHAMPIONS YEARBOOK A4 (كتيب أبطال العام الدراسي) =================
+      // Helper: Classify achievement into Sports vs Scientific/Cultural/Digital & Boys vs Girls
+      function isSportsAchievement(a) {
+        const hay = `${a.category || ''} ${a.championship_name || ''} ${a.details || ''}`.toLowerCase();
+        return ['رياض', 'كاراتيه', 'كونغ', 'سباح', 'قدم', 'سلة', 'طائرة', 'تايكوندو', 'جودو', 'جمباز', 'عدو', 'ألعاب قوى', 'كأس', 'بومزا', 'ساندا'].some(k => hay.includes(k));
+      }
+      function getAchGenderGroup(a) {
+        return guessStudentGender(a.student_name) === 'f' ? 'girls' : 'boys';
+      }
+      function splitAchByDomainAndGender(list) {
+        const sports = list.filter(isSportsAchievement);
+        const sci = list.filter(a => !isSportsAchievement(a));
+        return {
+          sportsBoys:  sports.filter(a => getAchGenderGroup(a) === 'boys'),
+          sportsGirls: sports.filter(a => getAchGenderGroup(a) === 'girls'),
+          sciBoys:     sci.filter(a => getAchGenderGroup(a) === 'boys'),
+          sciGirls:    sci.filter(a => getAchGenderGroup(a) === 'girls')
+        };
+      }
+
+      // ================= V.44.4: POLISHED CHAMPIONS YEARBOOK A4 =================
       window.printAchievementsYearbookA4 = async function () {
         const list = getFilteredAchievements();
         if (!list.length) { alert('لا توجد إنجازات لإصدار الكتيب.'); return; }
-        if (typeof showToast === 'function') showToast('⏳ جارٍ تجهيز كتيب أبطال العام الدراسي بالصور...');
+        if (typeof showToast === 'function') showToast('⏳ جارٍ تجهيز كتيب أبطال العام الدراسي...');
         const schoolName = currentSettings?.school_name || 'إدارة المدرسة';
         const eduAdmin = currentSettings?.education_admin || '';
         const rLogo = currentSettings?.right_logo_url || '';
         const lLogo = currentSettings?.left_logo_url || '';
         const patron = getPatronInfo();
+        const grp = splitAchByDomainAndGender(list);
 
-        const cardsHtml = [];
-        for (const a of list) {
-          let imgSrc = a.public_photo_url || '';
-          if (!imgSrc && a.photo_4x6_url) imgSrc = await getSignedUrl(a.photo_4x6_url);
-          cardsHtml.push(`
-            <div class="card">
-              <div class="avatar">${imgSrc ? `<img src="${escapeHtml(imgSrc)}" />` : '<span style="font-size:32pt">🏆</span>'}</div>
-              <div class="cname">${escapeHtml(a.student_name)}</div>
-              <div class="cgrade">${escapeHtml(a.grade)} — ${escapeHtml(a.section)}</div>
-              <div class="crank">🥇 ${escapeHtml(a.rank_title)}</div>
-              <div class="cchamp">${escapeHtml(a.championship_name)}</div>
-              <div class="cmeta">${escapeHtml(a.category)} • ${escapeHtml(a.level)} • ${escapeHtml(a.achievement_date)}</div>
-            </div>`);
-        }
+        const buildSection = async (title, icon, items, accent) => {
+          if (!items.length) return '';
+          const cards = [];
+          for (const a of items) {
+            let imgSrc = a.public_photo_url || '';
+            if (!imgSrc && a.photo_4x6_url) imgSrc = await getSignedUrl(a.photo_4x6_url);
+            cards.push(`
+              <div class="card" style="border-top: 4px solid ${accent}">
+                <div class="avatar">${imgSrc ? `<img src="${escapeHtml(imgSrc)}" />` : '<span style="font-size:26pt">🏆</span>'}</div>
+                <div class="cname">${escapeHtml(a.student_name)}</div>
+                <div class="cgrade">${escapeHtml(a.grade)} — ${escapeHtml(a.section)}</div>
+                <div class="crank">🥇 ${escapeHtml(a.rank_title)}</div>
+                <div class="cchamp">${escapeHtml(a.championship_name)}</div>
+                <div class="cmeta">${escapeHtml(a.level)} • ${escapeHtml(a.achievement_date)}</div>
+              </div>`);
+          }
+          return `<div class="section-wrap">
+            <div class="sec-head" style="background:${accent}">${icon} ${title} (${items.length})</div>
+            <div class="grid">${cards.join('')}</div>
+          </div>`;
+        };
+
+        const bodyHtml = [
+          await buildSection('البطولات الرياضية — بنين', '⚽', grp.sportsBoys, '#0f766e'),
+          await buildSection('البطولات الرياضية — بنات', '🏅', grp.sportsGirls, '#0e7490'),
+          await buildSection('المسابقات العلمية والثقافية والرقمية — بنين', '🔬', grp.sciBoys, '#1d4ed8'),
+          await buildSection('المسابقات العلمية والثقافية والرقمية — بنات', '💡', grp.sciGirls, '#7e22ce')
+        ].join('');
 
         const w = window.open('', '_blank', 'width=980,height=1100');
-        if (!w) return;
+        if (!w) { alert('اسمح بالنوافذ المنبثقة للطباعة.'); return; }
         w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8" /><title>كتيب أبطال العام — ${escapeHtml(schoolName)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
 <style>
-  @page { size: A4 portrait; margin: 10mm; }
-  body { font-family: 'Cairo', sans-serif; margin: 0; color: #0f172a; }
-  .cover { height: 270mm; background: linear-gradient(135deg, #091224, #0f2942, #0c3b3c); color: #fff; border: 6px double #f59e0b; border-radius: 16px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: 28mm 18mm; page-break-after: always; }
+  @page { size: A4 portrait; margin: 10mm 10mm 12mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { font-family: 'Cairo', sans-serif; margin: 0; color: #0f172a; background: #fff; }
+  .cover { height: 272mm; background: linear-gradient(145deg, #071120, #0f2942, #0b3b38); color: #fff; border: 6px double #f59e0b; border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: 26mm 18mm; page-break-after: always; }
   .logos { display: flex; gap: 22px; align-items: center; }
-  .logos img { width: 84px; height: 84px; background: #fff; border-radius: 16px; padding: 4px; object-fit: contain; border: 2px solid #f59e0b; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .card { border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 10px; text-align: center; break-inside: avoid; background: #fffdf9; }
-  .avatar { width: 82px; height: 82px; border-radius: 50%; overflow: hidden; margin: 0 auto 8px; border: 3px solid #f59e0b; display: flex; align-items: center; justify-content: center; background: #f1f5f9; }
+  .logos img { width: 88px; height: 88px; background: #fff; border-radius: 16px; padding: 4px; object-fit: contain; border: 2px solid #f59e0b; }
+  .section-wrap { margin-bottom: 14px; page-break-before: always; }
+  .section-wrap:first-of-type { page-break-before: auto; }
+  .sec-head { color: #fff; font-size: 13pt; font-weight: 900; padding: 8px 16px; border-radius: 10px; margin-bottom: 10px; text-align: right; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .card { border: 1.2px solid #cbd5e1; border-radius: 12px; padding: 9px 7px; text-align: center; break-inside: avoid; page-break-inside: avoid; background: #fffdf9; }
+  .avatar { width: 78px; height: 78px; border-radius: 50%; overflow: hidden; margin: 0 auto 6px; border: 3px solid #f59e0b; display: flex; align-items: center; justify-content: center; background: #f1f5f9; }
   .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  .cname { font-size: 10.5pt; font-weight: 900; color: #0f172a; }
-  .cgrade { font-size: 8.5pt; font-weight: 700; color: #475569; margin-bottom: 5px; }
-  .crank { display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; border-radius: 99px; padding: 2px 10px; font-size: 8.5pt; font-weight: 900; margin-bottom: 4px; }
-  .cchamp { font-size: 9.5pt; font-weight: 900; color: #0f766e; }
-  .cmeta { font-size: 7.5pt; font-weight: 700; color: #64748b; margin-top: 3px; }
+  .cname { font-size: 9.8pt; font-weight: 900; color: #0f172a; line-height: 1.3; }
+  .cgrade { font-size: 8pt; font-weight: 700; color: #475569; margin: 2px 0 4px; }
+  .crank { display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; border-radius: 99px; padding: 1px 8px; font-size: 8pt; font-weight: 900; margin-bottom: 3px; }
+  .cchamp { font-size: 8.6pt; font-weight: 800; color: #0f766e; line-height: 1.3; }
+  .cmeta { font-size: 7.2pt; font-weight: 700; color: #64748b; margin-top: 2px; }
+  .pfooter { margin-top: 16px; border-top: 1.5px solid #e2e8f0; padding-top: 6px; display: flex; justify-content: space-between; font-size: 8pt; font-weight: 700; color: #64748b; }
 </style></head><body>
   <div class="cover">
-    <div class="logos">
-      ${rLogo ? `<img src="${escapeHtml(rLogo)}" />` : ''}
-      ${lLogo ? `<img src="${escapeHtml(lLogo)}" />` : ''}
-    </div>
+    <div class="logos">${rLogo ? `<img src="${escapeHtml(rLogo)}" />` : ''}${lLogo ? `<img src="${escapeHtml(lLogo)}" />` : ''}</div>
     <div>
       <div style="color:#fbbf24;font-size:15pt;font-weight:900">🌟 السجل الذهبي للتفوق والإنجاز 🌟</div>
-      <h1 style="font-size:32pt;margin:10px 0;color:#fff">كتيب أبطال العام الدراسي</h1>
+      <h1 style="font-size:32pt;margin:12px 0;color:#fff">كتيب أبطال العام الدراسي</h1>
       <h2 style="font-size:18pt;margin:0;color:#a7f3d0">${escapeHtml(schoolName)}</h2>
       <p style="font-size:11pt;color:#cbd5e1;margin-top:6px">${escapeHtml(eduAdmin)}</p>
-      <div style="margin-top:16px;display:inline-block;padding:6px 20px;border-radius:99px;background:rgba(245,158,11,0.2);border:1px solid #fbbf24;color:#fde68a;font-weight:900">إجمالي الإنجازات الموثّقة: ${list.length}</div>
+      <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <span style="padding:5px 16px;border-radius:99px;background:rgba(15,118,110,0.4);border:1px solid #5eead4;color:#ccfbf1;font-weight:900">الرياضية: ${grp.sportsBoys.length + grp.sportsGirls.length}</span>
+        <span style="padding:5px 16px;border-radius:99px;background:rgba(29,78,216,0.4);border:1px solid #93c5fd;color:#dbeafe;font-weight:900">العلمية والثقافية: ${grp.sciBoys.length + grp.sciGirls.length}</span>
+      </div>
     </div>
     <div style="border-top:1px solid rgba(255,255,255,0.2);padding-top:14px;width:100%">
       <div style="color:#fbbf24;font-size:11pt;font-weight:800">تحت رعاية</div>
@@ -4238,7 +4563,8 @@ ${statusLine}`;
       <div style="font-size:10.5pt;color:#cbd5e1">${escapeHtml(patron.title)}</div>
     </div>
   </div>
-  <div class="grid">${cardsHtml.join('')}</div>
+  ${bodyHtml}
+  <div class="pfooter"><span>${escapeHtml(schoolName)} — السجل الذهبي</span><span>تاريخ الإصدار: ${new Date().toISOString().slice(0,10)}</span></div>
   <script>window.onload=function(){setTimeout(function(){window.print();},650);};<\/script>
 </body></html>`);
         w.document.close();
@@ -4273,7 +4599,7 @@ ${statusLine}`;
         if (typeof showToast === 'function') showToast(`📦 تم تحميل ${count} صورة للطالب بنجاح ✓`);
       };
 
-      // Bulk Filtered Achievements ZIP Download (صور_البطولات / <البطولة> / <الاسم الكامل للطالب>)
+      // Bulk Filtered Achievements ZIP Download
       window.downloadFilteredAchievementsZip = async function () {
         const list = getFilteredAchievements();
         if (!list.length) { alert('لا توجد سجلات مطابقة لتحميل صورها.'); return; }
@@ -4311,29 +4637,103 @@ ${statusLine}`;
         }
       };
 
-      // Export Excel CSV sorted by Championship -> Rank -> Grade
+      // ================= V.44.4: ORGANIZED MULTI-SHEET EXCEL EXPORT (.xlsx) =================
       window.exportAchievementsExcel = function () {
-        const list = getFilteredAchievements().slice().sort((a, b) =>
-          (a.championship_name || '').localeCompare(b.championship_name || '', 'ar') ||
-          (a.rank_title || '').localeCompare(b.rank_title || '', 'ar')
-        );
+        const list = getFilteredAchievements();
         if (!list.length) { alert('لا توجد بيانات للتصدير.'); return; }
-        const headers = ['م', 'كود التوثيق', 'اسم الطالب', 'المرحلة', 'الصف', 'القسم', 'الرقم القومي', 'الواتساب', 'التصنيف', 'المستوى', 'البطولة / المسابقة', 'المركز', 'التاريخ', 'الجهة المنظمة', 'التفاصيل', 'الحالة'];
-        const csvRows = [headers.join(',')];
-        list.forEach((a, i) => {
-          const vals = [i + 1, a.achievement_code, a.student_name, a.stage, a.grade, a.section, `="${a.national_id}"`, `="${a.whatsapp}"`, a.category, a.level, a.championship_name, a.rank_title, a.achievement_date, a.organizer || '', a.details || '', a.status];
-          csvRows.push(vals.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
-        });
-        const blob = new Blob(['\uFEFF' + csvRows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `كشف_حصر_البطولات_${new Date().toISOString().slice(0, 10)}.csv`;
-        link.click();
+        const grp = splitAchByDomainAndGender(list);
+
+        if (typeof XLSX !== 'undefined') {
+          const wb = XLSX.utils.book_new();
+          wb.Workbook = { Views: [{ RTL: true }] };
+
+          const makeSheet = (rows) => {
+            const hdr = ['م', 'كود التوثيق', 'اسم الطالب', 'النوع', 'المرحلة', 'الصف', 'القسم', 'الرقم القومي', 'الواتساب', 'التصنيف', 'المستوى', 'البطولة / المسابقة', 'المركز', 'التاريخ', 'الجهة المنظمة', 'الحالة'];
+            const aoa = [hdr, ...rows.map((a, i) => [
+              i + 1, a.achievement_code, a.student_name, getAchGenderGroup(a) === 'girls' ? 'بنت' : 'ولد',
+              a.stage, a.grade, a.section, a.national_id, a.whatsapp,
+              a.category, a.level, a.championship_name, a.rank_title, a.achievement_date, a.organizer || '', a.status
+            ])];
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws['!cols'] = [{wch:5},{wch:16},{wch:30},{wch:8},{wch:12},{wch:16},{wch:10},{wch:18},{wch:15},{wch:12},{wch:12},{wch:28},{wch:18},{wch:13},{wch:22},{wch:14}];
+            return ws;
+          };
+
+          const sumData = [
+            ['ملخص حصر البطولات والإنجازات', 'العدد'],
+            ['البطولات الرياضية — بنين', grp.sportsBoys.length],
+            ['البطولات الرياضية — بنات', grp.sportsGirls.length],
+            ['إجمالي البطولات الرياضية', grp.sportsBoys.length + grp.sportsGirls.length],
+            ['المسابقات العلمية والثقافية والرقمية — بنين', grp.sciBoys.length],
+            ['المسابقات العلمية والثقافية والرقمية — بنات', grp.sciGirls.length],
+            ['إجمالي المسابقات العلمية والثقافية والرقمية', grp.sciBoys.length + grp.sciGirls.length],
+            ['الإجمالي الكلي', list.length]
+          ];
+          const wsSum = XLSX.utils.aoa_to_sheet(sumData);
+          wsSum['!cols'] = [{wch:44},{wch:12}];
+          XLSX.utils.book_append_sheet(wb, wsSum, 'ملخص إحصائي');
+          XLSX.utils.book_append_sheet(wb, makeSheet(grp.sportsBoys), 'رياضي - بنين');
+          XLSX.utils.book_append_sheet(wb, makeSheet(grp.sportsGirls), 'رياضي - بنات');
+          XLSX.utils.book_append_sheet(wb, makeSheet(grp.sciBoys), 'علمي وثقافي - بنين');
+          XLSX.utils.book_append_sheet(wb, makeSheet(grp.sciGirls), 'علمي وثقافي - بنات');
+
+          XLSX.writeFile(wb, `كشف_حصر_البطولات_مصنّف_${new Date().toISOString().slice(0, 10)}.xlsx`);
+          if (typeof showToast === 'function') showToast('📊 تم تصدير ملف Excel المنظّم (5 شيتات) بنجاح ✓');
+          return;
+        }
+        alert('مكتبة Excel غير محملة.');
+      };
+
+      // ================= V.44.4: A4 OPTIONS MODAL + FORMATTED WORD (.doc) EXPORT =================
+      window.openAchA4OptionsModal = function () {
+        const cntEl = document.getElementById('a4SelectedCountBadge');
+        if (cntEl) cntEl.textContent = typeof selectedAchIds !== 'undefined' ? selectedAchIds.size : 0;
+        document.getElementById('achA4OptionsModal')?.classList.remove('hidden');
+      };
+      window.closeAchA4OptionsModal = function () {
+        document.getElementById('achA4OptionsModal')?.classList.add('hidden');
+      };
+
+      window.exportAchievementsWordDoc = function () {
+        const list = getFilteredAchievements();
+        if (!list.length) { alert('لا توجد بيانات للتصدير.'); return; }
+        const grp = splitAchByDomainAndGender(list);
+        const schoolName = currentSettings?.school_name || 'كشف حصر البطولات والإنجازات';
+        const makeTbl = (title, items) => {
+          if (!items.length) return '';
+          const rows = items.map((a, i) => `<tr>
+            <td>${i+1}</td><td><b>${escapeHtml(a.student_name)}</b></td><td>${escapeHtml(a.grade)} (${escapeHtml(a.section)})</td>
+            <td>${escapeHtml(a.championship_name)}</td><td>${escapeHtml(a.category)} / ${escapeHtml(a.level)}</td>
+            <td><b>${escapeHtml(a.rank_title)}</b></td><td>${escapeHtml(a.achievement_date)}</td>
+          </tr>`).join('');
+          return `<h2 style="color:#0f766e;margin:18px 0 8px;border-bottom:2px solid #0f766e;padding-bottom:4px;">${title} (${items.length})</h2>
+          <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:11pt;text-align:right;">
+            <thead style="background:#0f172a;color:#ffffff;"><tr><th>م</th><th>اسم الطالب</th><th>الصف والقسم</th><th>البطولة / المسابقة</th><th>المجال والمستوى</th><th>المركز</th><th>التاريخ</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+        };
+        const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" dir="rtl" lang="ar">
+<head><meta charset="UTF-8"><title>${escapeHtml(schoolName)}</title></head>
+<body style="font-family:Arial,sans-serif;direction:rtl;text-align:right;">
+  <h1 style="text-align:center;color:#0f172a;">كشف حصر البطولات والإنجازات الطلابية</h1>
+  <h3 style="text-align:center;color:#475569;margin-top:-10px;">${escapeHtml(schoolName)} — ${new Date().toISOString().slice(0,10)}</h3>
+  ${makeTbl('أولاً: البطولات الرياضية — بنين', grp.sportsBoys)}
+  ${makeTbl('أولاً: البطولات الرياضية — بنات', grp.sportsGirls)}
+  ${makeTbl('ثانياً: المسابقات العلمية والثقافية والرقمية — بنين', grp.sciBoys)}
+  ${makeTbl('ثانياً: المسابقات العلمية والثقافية والرقمية — بنات', grp.sciGirls)}
+</body></html>`;
+        const blob = new Blob(['\uFEFF' + docHtml], { type: 'application/msword;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `كشف_البطولات_مصنّف_${new Date().toISOString().slice(0,10)}.doc`;
+        a.click();
+        if (typeof showToast === 'function') showToast('📄 تم تصدير ملف Word المنسّق بنجاح ✓');
       };
 
       // Print Official A4 Roster
-      window.printAchievementsA4 = async function (withPhotos) {
-        const list = getFilteredAchievements().slice().sort((a, b) =>
+      window.printAchievementsA4 = async function (withPhotos, scope = 'all') {
+        const baseList = scope === 'selected' ? allAchievements.filter(x => selectedAchIds.has(x.id)) : getFilteredAchievements();
+        const list = baseList.slice().sort((a, b) =>
           (a.championship_name || '').localeCompare(b.championship_name || '', 'ar') ||
           (a.rank_title || '').localeCompare(b.rank_title || '', 'ar')
         );
