@@ -900,6 +900,25 @@ ${statusLine}`;
         a.click();
       };
 
+      // V.44.7: Replace current photo inside editor from local device file
+      window.peHandleReplaceFile = async function (input) {
+        const file = input && input.files && input.files[0];
+        if (!file) return;
+        try {
+          const newImg = await blobToImage(file);
+          peState.img = newImg;
+          peState.rot90 = 0;
+          peState.flipX = false;
+          peReset(false);
+          peRender();
+          if (typeof showToast === 'function') showToast('تم تحميل الصورة الجديدة للمعاينة — اضغط «💾 حفظ وتحديث الصورة» لاعتمادها ✓');
+        } catch (err) {
+          alert('تعذر قراءة الصورة المختارة: ' + (err?.message || err));
+        } finally {
+          input.value = '';
+        }
+      };
+
       window.peSaveToCloud = async function () {
         const canvas = document.getElementById('peCanvas');
         if (!canvas || !peState.img || !peState.path) return;
@@ -3696,7 +3715,7 @@ ${statusLine}`;
           renderCertTplTags();
           renderCertLayerTabs();
           renderCertLayerControls();
-          setCertMode(certTemplates.length ? 'custom' : 'builtin');
+          window.setCertMode(certTemplates.length ? 'custom' : 'builtin');
         } catch (err) {
           console.error('openCertStudio error:', err);
           alert('تعذر فتح استوديو الشهادات: ' + (err?.message || err));
@@ -3708,6 +3727,19 @@ ${statusLine}`;
         if (modal) {
           modal.classList.add('hidden');
           modal.style.display = 'none';
+        }
+      };
+
+      // V.44.7: Safe global wrappers so inline onclick handlers never touch IIFE-scoped variables
+      window.openCertStudioForSelected = function () {
+        return window.openCertStudio(Array.from(selectedAchIds));
+      };
+      window.openCertStudioForCurrent = function () {
+        return window.openCertStudio(currentDetailAch ? [currentDetailAch.id] : null);
+      };
+      window.openBulkPosterForSelected = function () {
+        if (typeof window.openBulkPosterModal === 'function') {
+          return window.openBulkPosterModal(Array.from(selectedAchIds));
         }
       };
 
@@ -3723,7 +3755,7 @@ ${statusLine}`;
         if (bc) bc.className = isCustom
           ? 'px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-black transition'
           : 'px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold transition';
-        if (isCustom) renderCustomCertPreview();
+        if (isCustom && typeof window.renderCustomCertPreview === 'function') window.renderCustomCertPreview();
       };
 
       function renderCertTplTags() {
