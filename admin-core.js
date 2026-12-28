@@ -167,12 +167,7 @@ function escapeHtml(str) {
       const fromDate = document.getElementById('r_from')?.value || '';
       const toDate = document.getElementById('r_to')?.value || '';
 
-      const activeTab = window.complaintsViewTab || 'active';
       return allComplaints.filter(c => {
-        if (!status) {
-          if (activeTab === 'resolved' && c.status !== 'تم الحل') return false;
-          if (activeTab !== 'resolved' && c.status === 'تم الحل') return false;
-        }
         if (grade && c.grade !== grade) return false;
         if (section && c.section !== section) return false;
         if (service && c.service_type !== service) return false;
@@ -1195,8 +1190,15 @@ function escapeHtml(str) {
       const onlyUrgent = document.getElementById('filterUrgent')?.checked || false;
       const onlySupplemented = document.getElementById('filterSupplemented')?.checked || false;
       const filterTag = document.getElementById('filterTag')?.value || '';
+      const activeTab = window.complaintsViewTab || 'active';
 
       return allComplaints.filter(c => {
+        // V.44.10: Strict tab separation — 'تم الحل' never appears unless user opens 'أرشيف الحل'
+        if (activeTab === 'resolved') {
+          if (c.status !== 'تم الحل') return false;
+        } else {
+          if (c.status === 'تم الحل') return false;
+        }
         if (grade && c.grade !== grade) return false;
         if (section && c.section !== section) return false;
         if (service && c.service_type !== service) return false;
@@ -1270,7 +1272,7 @@ function escapeHtml(str) {
         if (bPin !== aPin) return bPin - aPin;
         return new Date(b.created_at || 0) - new Date(a.created_at || 0);
       });
-      const tabNameLbl = (window.complaintsViewTab === 'resolved') ? 'تم الحل (الأرشيف)' : 'النشطة (مفتوحة / قيد المتابعة)';
+      const tabNameLbl = (window.complaintsViewTab === 'resolved') ? 'أرشيف الحل' : 'النشطة (مفتوحة / قيد المتابعة)';
       document.getElementById('filteredCountText').textContent = `القسم الحالي: ${tabNameLbl} — المعروض: ${rows.length} شكوى`;
       const tbody = document.getElementById('directoryTableBody');
       if (!rows.length) {
