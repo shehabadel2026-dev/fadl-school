@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>البوابة الموحدة للخدمات الرقمية للطلاب — V.43.0-24122026</title>
+  <title>البوابة الموحدة للخدمات الرقمية للطلاب</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f766e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -47,6 +47,41 @@
     html.dark .border-slate-200, html.dark .border-slate-200\/80 { border-color: #1e293b !important; }
     html.dark .text-slate-900, html.dark .text-slate-800 { color: #f8fafc !important; }
     html.dark .text-slate-600, html.dark .text-slate-500 { color: #94a3b8 !important; }
+
+    /* V.44.11: Smooth RTL Announcement Marquee */
+    @keyframes portalMarqueeRTL {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .portal-marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      padding-right: 100%;
+      animation: portalMarqueeRTL 24s linear infinite;
+    }
+    #pAnnouncementWrap:hover .portal-marquee-track {
+      animation-play-state: paused;
+    }
+    /* V.44.11: Subtle Watermark Pattern (Trophies, Graduation Caps, Science & Literature) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.065;
+      background-repeat: repeat;
+      background-size: 280px 280px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280' fill='none' stroke='%230f2942' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(28,28)'%3E%3Cpath d='M8 4h24v12a12 12 0 0 1-24 0V4z'/%3E%3Cpath d='M8 8H2a4 4 0 0 0 4 6h2M32 8h6a4 4 0 0 1-4 6h-2'/%3E%3Cpath d='M20 28v8M12 36h16'/%3E%3C/g%3E%3Cg transform='translate(175,24)'%3E%3Cpolygon points='28,6 4,18 28,30 52,18'/%3E%3Cpath d='M12 22v12c0 5 7 9 16 9s16-4 16-9V22'/%3E%3Cpath d='M52 18v16'/%3E%3C/g%3E%3Cg transform='translate(105,115)'%3E%3Cellipse cx='24' cy='24' rx='22' ry='9' transform='rotate(30 24 24)'/%3E%3Cellipse cx='24' cy='24' rx='22' ry='9' transform='rotate(-30 24 24)'/%3E%3Ccircle cx='24' cy='24' r='3' fill='%230f2942'/%3E%3C/g%3E%3Cg transform='translate(24,185)'%3E%3Cpath d='M6 10c0-3 4-5 10-5h10v28H16c-6 0-10 2-10 5V10z'/%3E%3Cpath d='M46 10c0-3-4-5-10-5H26v28h10c6 0 10 2 10 5V10z'/%3E%3C/g%3E%3Cg transform='translate(185,180)'%3E%3Cpath d='M20 4v14l-12 22a3 3 0 0 0 2.6 4.5h18.8A3 3 0 0 0 32 40L20 18V4'/%3E%3Cpath d='M14 4h12'/%3E%3Cpath d='M12 32h16'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    html.dark body::before, html.dark-mode body::before {
+      opacity: 0.08;
+      filter: invert(1);
+    }
+    body > header, body > #pAnnouncementWrap, body > #pClockBar, body > main, body > footer {
+      position: relative;
+      z-index: 1;
+    }
   </style>
   <link rel="stylesheet" href="theme.css?v=43.0" />
 </head>
@@ -60,7 +95,6 @@
           <div class="min-w-0">
             <div class="flex items-center justify-center md:justify-start gap-2 flex-wrap">
               <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[11px] font-black text-amber-200">🏛️ البوابة الموحدة للخدمات الرقمية</span>
-              <span data-app-version id="pVersionBadge" dir="ltr" class="px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-extrabold text-slate-200">V.43.0-24122026</span>
             </div>
             <h1 id="pHeaderTitle" class="text-xl sm:text-2xl font-black tracking-tight text-white mt-1 leading-snug">البوابة الموحدة للخدمات الرقمية للطلاب</h1>
             <p id="pHeaderSubtitle" class="text-xs sm:text-sm text-amber-200/90 font-bold mt-0.5">منصة الخدمات الطلابية الإلكترونية الرسمية</p>
@@ -76,11 +110,30 @@
     </div>
   </header>
 
-  <!-- Optional Announcement Strip -->
-  <div id="pAnnouncementWrap" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5">
-    <div class="max-w-6xl mx-auto flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold text-amber-900 text-center">
-      <span>📢</span>
-      <span id="pAnnouncementText"></span>
+  <!-- V.44.11: Live Digital Clock + Gregorian & Hijri Date Strip -->
+  <div id="pClockBar" class="bg-slate-900/95 text-white border-b border-teal-500/30 px-4 py-1.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-2 text-[11px] sm:text-xs font-extrabold">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-lg bg-teal-500/20 border border-teal-400/40 text-teal-200 font-mono" dir="ltr" id="pLiveClock">--:--:--</span>
+        <span class="text-slate-300" id="pLiveDay">—</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3 text-amber-200">
+        <span id="pGregDate">—</span>
+        <span class="text-slate-500">|</span>
+        <span id="pHijriDate">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- V.44.11: Animated RTL Announcement Marquee Strip -->
+  <div id="pAnnouncementWrap" class="hidden bg-amber-50 border-b border-amber-200 py-2.5 overflow-hidden">
+    <div class="flex items-center gap-2 px-3">
+      <span class="shrink-0 text-sm">📢</span>
+      <div class="flex-1 overflow-hidden">
+        <div class="portal-marquee-track text-xs sm:text-sm font-extrabold text-amber-900">
+          <span id="pAnnouncementText"></span>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -324,6 +377,25 @@
       } catch (err) {
         console.warn('Unified portal settings fallback:', err);
       }
+    })();
+  </script>
+  <script>
+    (function startPortalClock() {
+      const cEl = document.getElementById('pLiveClock');
+      const dEl = document.getElementById('pLiveDay');
+      const gEl = document.getElementById('pGregDate');
+      const hEl = document.getElementById('pHijriDate');
+      function tick() {
+        const now = new Date();
+        try {
+          if (cEl) cEl.textContent = now.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          if (dEl) dEl.textContent = now.toLocaleDateString('ar-EG', { weekday: 'long' });
+          if (gEl) gEl.textContent = '📅 ' + now.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+          if (hEl) hEl.textContent = '🌙 ' + new Intl.DateTimeFormat('ar-EG-u-ca-islamic', { year: 'numeric', month: 'long', day: 'numeric' }).format(now);
+        } catch (_) {}
+      }
+      tick();
+      setInterval(tick, 1000);
     })();
   </script>
 </body>

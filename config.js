@@ -2,7 +2,7 @@
  * إعدادات الاتصال بـ Supabase والإصدار المركزي لمنظومة الدعم المدرسي
  */
 window.APP_CONFIG = {
-  APP_VERSION: "V.44.10-28122026",
+  APP_VERSION: "V.44.11-29122026",
   SCHOOL_NAME: "منظومة متابعة الاستمارة الإلكترونية والبريد الموحد",
   SCHOOL_SUBTITLE: "إدارة الدعم الفني والتحول الرقمي",
   SUPABASE_URL: "https://hpetuxqewtmlhgvbvwre.supabase.co",
@@ -26,7 +26,12 @@ window.isSupabaseConfigured = function () {
 window.syncAppVersionBadges = function () {
   const ver = (window.APP_CONFIG && window.APP_CONFIG.APP_VERSION) || "";
   if (!ver) return;
-  document.querySelectorAll("[data-app-version], #adminVersionBadge, #appVersionBadge").forEach(function (el) {
+  // V.44.11: Show version ONLY inside admin/settings (#adminVersionBadge) + PWA window title
+  var isStaffPage = /admin\.html|settings\.html/i.test(location.pathname || "");
+  if (isStaffPage && ver && document.title.indexOf(ver) === -1) {
+    document.title = document.title.replace(/\s*[—-]\s*V\.[\d.]+-\d+/gi, "").trim() + " — " + ver;
+  }
+  document.querySelectorAll("#adminVersionBadge").forEach(function (el) {
     el.textContent = ver;
   });
   if (document.title && /V\.\d+(?:\.\d+)?-\d{8}/.test(document.title)) {

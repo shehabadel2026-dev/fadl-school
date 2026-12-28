@@ -1147,7 +1147,7 @@ function escapeHtml(str) {
     function statusBadge(status) {
       if (status === 'تم الحل') return '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">تم الحل</span>';
       if (status === 'قيد المتابعة') return '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">قيد المتابعة</span>';
-      return '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">مفتوحة</span>';
+      return '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">انتظار</span>';
     }
 
     function sectionBadge(sec) {
@@ -1158,7 +1158,7 @@ function escapeHtml(str) {
 
     function renderLatestTable() {
       const tbody = document.getElementById('latestTableBody');
-      const rows = allComplaints.slice(0, 30);
+      const rows = allComplaints.filter(c => c.status !== 'تم الحل').slice(0, 30);
       if (!rows.length) {
         tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">لا توجد شكاوى مسجلة بعد</td></tr>';
         return;
@@ -1272,7 +1272,7 @@ function escapeHtml(str) {
         if (bPin !== aPin) return bPin - aPin;
         return new Date(b.created_at || 0) - new Date(a.created_at || 0);
       });
-      const tabNameLbl = (window.complaintsViewTab === 'resolved') ? 'أرشيف الحل' : 'النشطة (مفتوحة / قيد المتابعة)';
+      const tabNameLbl = (window.complaintsViewTab === 'resolved') ? 'أرشيف الحل' : 'النشطة (انتظار / قيد المتابعة)';
       document.getElementById('filteredCountText').textContent = `القسم الحالي: ${tabNameLbl} — المعروض: ${rows.length} شكوى`;
       const tbody = document.getElementById('directoryTableBody');
       if (!rows.length) {
@@ -1945,27 +1945,51 @@ function escapeHtml(str) {
       const mMeta = [];
       if (mExtraPhone) mMeta.push(`رقم هاتف إضافي: ${mExtraPhone}`);
       if (mAltEmail) mMeta.push(`البريد البديل: ${mAltEmail}`);
-      const mFinalDesc = mMeta.length ? `${mMeta.join('\n')}\n---\n${mRawDesc}` : mRawDesc;
+      const mFinalDesc = mMeta.length ? `${mMeta.join('\n')}\n---\n${mRawDesc || '-'}` : (mRawDesc || '-');
+      // V.44.11: Optional photo & ID uploads for unrestricted manual entry
+      let uploadedIdPath = 'manual_entry';
+      let uploadedPhotoPath = null;
+      const photoFile = document.getElementById('m_photo_file')?.files?.[0] || null;
+      const idFile = document.getElementById('m_id_file')?.files?.[0] || null;
+      if (sb && (photoFile || idFile)) {
+        const nidKey = (document.getElementById('m_nid').value.trim() || 'manual').replace(/[^\dA-Za-z_-]/g, '');
+        if (idFile) {
+          const ext = (idFile.name.split('.').pop() || 'jpg').toLowerCase();
+          const idPath = `manual/${nidKey}_id_${Date.now()}.${ext}`;
+          const { error: uErr } = await sb.storage.from('student-documents').upload(idPath, idFile, { upsert: false });
+          if (!uErr) uploadedIdPath = idPath;
+          else showToast('تنبيه: تعذر رفع صورة البطاقة: ' + uErr.message);
+        }
+        if (photoFile) {
+          const pExt = (photoFile.name.split('.').pop() || 'jpg').toLowerCase();
+          const pPath = `manual/${nidKey}_photo_${Date.now()}.${pExt}`;
+          const { error: pErr } = await sb.storage.from('student-documents').upload(pPath, photoFile, { upsert: false });
+          if (!pErr) uploadedPhotoPath = pPath;
+          else showToast('تنبيه: تعذر رفع الصورة الشخصية: ' + pErr.message);
+        }
+      }
+
       const payload = {
         ticket_code,
-        student_name: document.getElementById('m_name').value.trim(),
-        national_id: document.getElementById('m_nid').value.trim(),
-        student_code: document.getElementById('m_code').value.trim(),
-        whatsapp: document.getElementById('m_whatsapp').value.trim(),
-        grade: document.getElementById('m_grade').value,
-        section: document.getElementById('m_section').value,
+        student_name: document.getElementById('m_name').value.trim() || 'بدون اسم',
+        national_id: document.getElementById('m_nid').value.trim() || '-',
+        student_code: document.getElementById('m_code').value.trim() || '-',
+        whatsapp: document.getElementById('m_whatsapp').value.trim() || '-',
+        grade: document.getElementById('m_grade').value || 'غير محدد',
+        section: document.getElementById('m_section').value || 'عربي',
         track: document.getElementById('m_track').value || null,
-        second_language: document.getElementById('m_lang').value,
-        current_address: isForm ? document.getElementById('m_address').value.trim() : null,
-        police_station: isForm ? document.getElementById('m_police').value.trim() : null,
-        guardian_job: isForm ? document.getElementById('m_job').value.trim() : null,
+        second_language: document.getElementById('m_lang').value || 'فرنسي',
+        current_address: isForm ? (document.getElementById('m_address').value.trim() || null) : null,
+        police_station: isForm ? (document.getElementById('m_police').value.trim() || null) : null,
+        guardian_job: isForm ? (document.getElementById('m_job').value.trim() || null) : null,
         service_type,
-        issue_type: mIssueType,
+        issue_type: mIssueType || 'تسجيل يدوي',
         issue_description: mFinalDesc,
         resolution: document.getElementById('m_resolution').value.trim(),
-        status: document.getElementById('m_status').value,
+        status: document.getElementById('m_status').value || 'مفتوحة',
         assigned_to: currentAdminEmail,
-        id_card_path: 'manual_entry',
+        id_card_path: uploadedIdPath,
+        ...(uploadedPhotoPath ? { photo_4x6_path: uploadedPhotoPath } : {}),
         source: 'تسجيل يدوي'
       };
 
@@ -3387,6 +3411,7 @@ function escapeHtml(str) {
     // 7-Day Daily Trend Chart (Incoming vs Resolved)
     function renderDailyTrendChart() {
       const ctx = document.getElementById('dailyTrendChart');
+      if (!ctx) return;
       if (!ctx || typeof Chart === 'undefined') return;
       const days = [];
       for (let i = 6; i >= 0; i--) {
