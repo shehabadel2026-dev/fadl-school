@@ -6327,3 +6327,33 @@ function escapeHtml(str) {
       applyDashboardTopStripVisibility(savedTop !== '0');
       syncChartsDarkTheme(document.documentElement.classList.contains('dark-mode'));
     })();
+
+
+    // V.44.8: Quick Direct WhatsApp Chat launcher in Complaints Directory
+    window.normalizePhoneForWhatsApp = function (raw) {
+      let s = String(raw || '').trim();
+      // Convert Arabic-Indic and Eastern Arabic-Indic digits to Western digits
+      const arDigits = '٠١٢٣٤٥٦٧٨٩';
+      const faDigits = '۰۱۲۳۴۵۶۷۸۹';
+      s = s.replace(/[٠-٩]/g, d => String(arDigits.indexOf(d)));
+      s = s.replace(/[۰-۹]/g, d => String(faDigits.indexOf(d)));
+      s = s.replace(/[^\d+]/g, '');
+      if (s.startsWith('+')) s = s.slice(1);
+      if (s.startsWith('00')) s = s.slice(2);
+      if (/^01[0125]\d{8}$/.test(s)) return '2' + s;
+      if (/^1[0125]\d{8}$/.test(s)) return '20' + s;
+      return s;
+    };
+
+    window.openQuickWhatsAppChat = function () {
+      const inp = document.getElementById('quickWaPhone');
+      const raw = inp ? inp.value : '';
+      const digits = window.normalizePhoneForWhatsApp(raw);
+      if (!digits || digits.length < 8) {
+        if (typeof showToast === 'function') showToast('⚠️ يرجى إدخال رقم هاتف صحيح (مثال: 01012345678)');
+        else alert('يرجى إدخال رقم هاتف صحيح (مثال: 01012345678)');
+        if (inp) inp.focus();
+        return;
+      }
+      window.open(`https://wa.me/${digits}`, '_blank', 'noopener');
+    };
