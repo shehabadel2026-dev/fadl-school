@@ -535,7 +535,13 @@
         const st = document.getElementById('achF_status')?.value || '';
         const rec = document.getElementById('achF_recency')?.value || '';
 
+        const activeAchTab = window.achViewTab || 'active';
         let filtered = allAchievements.filter(a => {
+          if (!st) {
+            const isPub = normalizeAchStatus(a.status) === 'تم النشر';
+            if (activeAchTab === 'published' && !isPub) return false;
+            if (activeAchTab !== 'published' && isPub) return false;
+          }
           if (ch && a.championship_name !== ch) return false;
           if (cat && a.category !== cat) return false;
           if (lvl && a.level !== lvl) return false;
@@ -569,7 +575,38 @@
         return `${dateStr} • ${timeStr}`;
       }
 
+      function updateAchievementsTabUI() {
+        const pubCnt = allAchievements.filter(a => normalizeAchStatus(a.status) === 'تم النشر').length;
+        const actCnt = allAchievements.length - pubCnt;
+        const acEl = document.getElementById('achTabActiveCount');
+        const pcEl = document.getElementById('achTabPublishedCount');
+        if (acEl) acEl.textContent = actCnt;
+        if (pcEl) pcEl.textContent = pubCnt;
+
+        const isPub = (window.achViewTab || 'active') === 'published';
+        const bAct = document.getElementById('achTabBtn_active');
+        const bPub = document.getElementById('achTabBtn_published');
+        if (bAct) {
+          bAct.className = !isPub
+            ? 'px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-black shadow-sm transition flex items-center gap-2'
+            : 'px-4 py-2 rounded-xl bg-white hover:bg-teal-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-sm transition flex items-center gap-2';
+        }
+        if (bPub) {
+          bPub.className = isPub
+            ? 'px-4 py-2 rounded-xl bg-purple-700 text-white text-xs font-black shadow-sm transition flex items-center gap-2'
+            : 'px-4 py-2 rounded-xl bg-white hover:bg-purple-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-sm transition flex items-center gap-2';
+        }
+      }
+
+      window.setAchievementsViewTab = function (tab) {
+        window.achViewTab = (tab === 'published') ? 'published' : 'active';
+        const stSel = document.getElementById('achF_status');
+        if (stSel) stSel.value = '';
+        if (typeof window.renderAchievementsTable === 'function') window.renderAchievementsTable();
+      };
+
       window.renderAchievementsTable = function () {
+        updateAchievementsTabUI();
         const list = getFilteredAchievements();
         const tbody = document.getElementById('achTableBody');
         if (!tbody) return;

@@ -16,7 +16,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="./config.js?v=44.8"></script>
+  <script src="./config.js?v=44.9"></script>
   <style>
     body { font-family: 'Cairo', sans-serif; background-color: #F8FAFC; color: #0F172A; }
     .sidebar { background: #0F172A; }
@@ -570,6 +570,20 @@
         <!-- v21: Live Smart Status Quick-Pills Bar -->
         <div id="smartStatusPillsBar" class="flex flex-wrap items-center gap-2 no-print"></div>
 
+        <!-- V.44.9: Separate Active vs Resolved Complaints Tabs -->
+        <div class="flex flex-wrap items-center gap-2 no-print" id="complaintsTabBar">
+          <button type="button" id="cmpTabBtn_active" onclick="setComplaintsViewTab('active')"
+            class="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-black shadow-sm transition flex items-center gap-2">
+            <span>🟢 النشطة (مفتوحة / قيد المتابعة)</span>
+            <span id="cmpTabActiveCount" class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-black">0</span>
+          </button>
+          <button type="button" id="cmpTabBtn_resolved" onclick="setComplaintsViewTab('resolved')"
+            class="px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-sm transition flex items-center gap-2">
+            <span>✅ تم الحل (الأرشيف)</span>
+            <span id="cmpTabResolvedCount" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black">0</span>
+          </button>
+        </div>
+
         <!-- V.44.8: Quick Direct WhatsApp Chat Bar -->
         <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center gap-2 shadow-sm no-print">
           <span class="text-xs font-black text-emerald-900 shrink-0">💬 فتح محادثة واتساب مباشرة:</span>
@@ -1081,6 +1095,20 @@
             <div class="text-xs font-bold text-indigo-700">البطولات الموحدة</div>
             <div id="achKpiChamps" class="text-2xl font-black text-indigo-600 mt-1">0</div>
           </div>
+        </div>
+
+        <!-- V.44.9: Separate Active vs Published Achievements Tabs -->
+        <div class="flex flex-wrap items-center gap-2 no-print" id="achievementsTabBar">
+          <button type="button" id="achTabBtn_active" onclick="setAchievementsViewTab('active')"
+            class="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-black shadow-sm transition flex items-center gap-2">
+            <span>⏳ قيد العمل (النشطة)</span>
+            <span id="achTabActiveCount" class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-black">0</span>
+          </button>
+          <button type="button" id="achTabBtn_published" onclick="setAchievementsViewTab('published')"
+            class="px-4 py-2 rounded-xl bg-white hover:bg-purple-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-sm transition flex items-center gap-2">
+            <span>🌟 تم النشر (الأرشيف)</span>
+            <span id="achTabPublishedCount" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[11px] font-black">0</span>
+          </button>
         </div>
 
         <!-- Filters -->
@@ -2536,7 +2564,7 @@
     <div class="text-center text-xs text-slate-500 border-t border-slate-800 pt-3">تحديث لحظي تلقائي عبر Supabase Realtime • تحت رعاية الأستاذ الفاضل / عادل فاروق خفاجي — المدير التنفيذي للمدارس</div>
   </div>
 
-  <script src="admin-core.js?v=44.8"></script>
+  <script src="admin-core.js?v=44.9"></script>
 
   <!-- v31: Admin Manual Form Egyptian National ID OCR Review Modal -->
   <div id="adminIdOcrReviewModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[65] flex items-center justify-center p-4 overflow-y-auto">
@@ -3222,6 +3250,6 @@
     </div>
   </div>
 
-  <script src="admin-achievements.js?v=44.8"></script>
+  <script src="admin-achievements.js?v=44.9"></script>
 </body>
 </html>

@@ -167,7 +167,12 @@ function escapeHtml(str) {
       const fromDate = document.getElementById('r_from')?.value || '';
       const toDate = document.getElementById('r_to')?.value || '';
 
+      const activeTab = window.complaintsViewTab || 'active';
       return allComplaints.filter(c => {
+        if (!status) {
+          if (activeTab === 'resolved' && c.status !== 'تم الحل') return false;
+          if (activeTab !== 'resolved' && c.status === 'تم الحل') return false;
+        }
         if (grade && c.grade !== grade) return false;
         if (section && c.section !== section) return false;
         if (service && c.service_type !== service) return false;
@@ -1227,14 +1232,46 @@ function escapeHtml(str) {
       });
     }
 
+    function updateComplaintsTabUI() {
+      const resolvedCnt = allComplaints.filter(c => c.status === 'تم الحل').length;
+      const activeCnt = allComplaints.length - resolvedCnt;
+      const acEl = document.getElementById('cmpTabActiveCount');
+      const rcEl = document.getElementById('cmpTabResolvedCount');
+      if (acEl) acEl.textContent = activeCnt;
+      if (rcEl) rcEl.textContent = resolvedCnt;
+
+      const isRes = (window.complaintsViewTab || 'active') === 'resolved';
+      const bAct = document.getElementById('cmpTabBtn_active');
+      const bRes = document.getElementById('cmpTabBtn_resolved');
+      if (bAct) {
+        bAct.className = !isRes
+          ? 'px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-black shadow-sm transition flex items-center gap-2'
+          : 'px-4 py-2 rounded-xl bg-white hover:bg-teal-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-sm transition flex items-center gap-2';
+      }
+      if (bRes) {
+        bRes.className = isRes
+          ? 'px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-black shadow-sm transition flex items-center gap-2'
+          : 'px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-sm transition flex items-center gap-2';
+      }
+    }
+
+    window.setComplaintsViewTab = function (tab) {
+      window.complaintsViewTab = (tab === 'resolved') ? 'resolved' : 'active';
+      const stSel = document.getElementById('filterStatus');
+      if (stSel) stSel.value = '';
+      renderComplaintsTable();
+    };
+
     function renderComplaintsTable() {
+      updateComplaintsTabUI();
       const rows = getFilteredComplaints().sort((a, b) => {
         const aPin = (a.is_urgent && a.status !== 'تم الحل') ? 1 : 0;
         const bPin = (b.is_urgent && b.status !== 'تم الحل') ? 1 : 0;
         if (bPin !== aPin) return bPin - aPin;
         return new Date(b.created_at || 0) - new Date(a.created_at || 0);
       });
-      document.getElementById('filteredCountText').textContent = `إجمالي النتائج المعروضة: ${rows.length} شكوى`;
+      const tabNameLbl = (window.complaintsViewTab === 'resolved') ? 'تم الحل (الأرشيف)' : 'النشطة (مفتوحة / قيد المتابعة)';
+      document.getElementById('filteredCountText').textContent = `القسم الحالي: ${tabNameLbl} — المعروض: ${rows.length} شكوى`;
       const tbody = document.getElementById('directoryTableBody');
       if (!rows.length) {
         tbody.innerHTML = '<tr><td colspan="10" class="py-8 text-center text-slate-400">لا توجد نتائج مطابقة للبحث</td></tr>';
