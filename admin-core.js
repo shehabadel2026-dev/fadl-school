@@ -1071,14 +1071,12 @@ function escapeHtml(str) {
       updateKPIs();
       renderBottleneckAnalytics();
       renderCharts();
-      renderDailyTrendChart();
       renderLatestTable();
       renderTeamPerformance();
       renderResponseSpeedAnalytics();
       renderGlobalActivityFeed();
       renderSavedQuickViewsBar();
       renderV21DailyHero();
-      renderSmartStatusPillsBar();
       renderComplaintsTable();
       renderOfficialReport();
       updateWallboardData();
@@ -3197,8 +3195,7 @@ function escapeHtml(str) {
         updateKPIs();
         renderBottleneckAnalytics();
         renderCharts();
-        renderDailyTrendChart();
-        renderLatestTable();
+          renderLatestTable();
         renderComplaintsTable();
       }
     };
@@ -3409,7 +3406,7 @@ function escapeHtml(str) {
     }
 
     // 7-Day Daily Trend Chart (Incoming vs Resolved)
-    function renderDailyTrendChart() {
+    function renderDailyTrendChart() { return; // removed in V.44.11
       const ctx = document.getElementById('dailyTrendChart');
       if (!ctx) return;
       if (!ctx || typeof Chart === 'undefined') return;
@@ -4431,11 +4428,10 @@ function escapeHtml(str) {
       else if (mode === 'urgent' && ur) ur.checked = true;
       else if (mode === 'overdue' && od) od.checked = true;
       else if (mode === 'supp' && sp) sp.checked = true;
-      renderSmartStatusPillsBar(mode);
       renderComplaintsTable();
     }
 
-    function renderSmartStatusPillsBar(activeMode = null) {
+    function renderSmartStatusPillsBar(activeMode = null) { return; // removed in V.44.11
       const bar = document.getElementById('smartStatusPillsBar');
       if (!bar) return;
       const counts = {

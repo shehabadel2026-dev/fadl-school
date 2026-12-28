@@ -91,7 +91,7 @@
     <div class="max-w-6xl mx-auto px-4 py-5 sm:py-6">
       <div class="flex flex-col md:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-3.5 text-center md:text-right">
-          <img id="pRightLogo" class="hidden h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-white/95 border-2 border-amber-400/75 p-1 object-contain shadow-lg shrink-0" alt="شعار المدرسة" />
+          <img id="pRightLogo" class="hidden h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-white/95 border-2 border-amber-400/80 p-1 object-contain shadow-lg shrink-0" alt="شعار المدرسة (عربي)" title="شعار مدارس فضل الحديثة - عربي" />
           <div class="min-w-0">
             <div class="flex items-center justify-center md:justify-start gap-2 flex-wrap">
               <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[11px] font-black text-amber-200">🏛️ البوابة الموحدة للخدمات الرقمية</span>
@@ -101,10 +101,10 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-center gap-2 shrink-0 flex-wrap">
+        <div class="flex items-center justify-center gap-2.5 shrink-0 flex-wrap">
           <a href="honor-roll.html" class="px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 text-xs font-extrabold transition">🌟 لوحة الشرف</a>
           <button type="button" id="pDarkBtn" onclick="togglePortalDarkMode()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold transition">🌙 ليلي</button>
-          <img id="pLeftLogo" class="hidden h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-white/95 border-2 border-amber-400/75 p-1 object-contain shadow-lg shrink-0" alt="الشعار الثاني" />
+          <img id="pLeftLogo" class="hidden h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-white/95 border-2 border-amber-400/80 p-1 object-contain shadow-lg shrink-0" alt="شعار المدرسة (لغات)" title="شعار مدارس فضل الحديثة - لغات" />
         </div>
       </div>
     </div>
@@ -168,7 +168,6 @@
   </footer>
 
   <script>
-    const PORTAL_VERSION = 'V.43.0-24122026';
     const DEFAULT_UNIFIED_PORTAL = {
       header_title: 'البوابة الموحدة للخدمات الرقمية للطلاب',
       header_subtitle: 'منصة الخدمات الطلابية الإلكترونية الرسمية',
@@ -276,7 +275,14 @@
     function renderUnifiedPortal(settings) {
       const pCfg = (settings && settings.portal_config && typeof settings.portal_config === 'object') ? settings.portal_config : {};
       const up = Object.assign({}, DEFAULT_UNIFIED_PORTAL, pCfg.unified_portal || {});
-      const cards = Array.isArray(up.cards) && up.cards.length ? up.cards : DEFAULT_UNIFIED_PORTAL.cards;
+      let cards = Array.isArray(up.cards) && up.cards.length ? up.cards.slice() : DEFAULT_UNIFIED_PORTAL.cards.slice();
+      // V.44.12: Ensure Honor Roll card is always included alongside Complaints & Achievements
+      const hasHonor = cards.some(c => c && (c.id === 'honor-roll' || String(c.url || '').includes('honor-roll.html')));
+      if (!hasHonor) cards.push(DEFAULT_UNIFIED_PORTAL.cards[2]);
+      const hasComp = cards.some(c => c && (c.id === 'complaints' || String(c.url || '').includes('index.html')));
+      if (!hasComp) cards.unshift(DEFAULT_UNIFIED_PORTAL.cards[0]);
+      const hasAch = cards.some(c => c && (c.id === 'achievements' || String(c.url || '').includes('achievements.html')));
+      if (!hasAch) cards.splice(1, 0, DEFAULT_UNIFIED_PORTAL.cards[1]);
 
       const schoolName = settings?.school_name || '';
       const eduAdmin = settings?.education_admin || '';
@@ -292,7 +298,6 @@
       // Visibility toggles
       document.getElementById('pWelcomeBanner').classList.toggle('hidden', up.show_welcome === false);
       document.getElementById('pDarkBtn').classList.toggle('hidden', up.show_dark_toggle === false);
-      document.getElementById('pVersionBadge').classList.toggle('hidden', up.show_version === false);
       document.getElementById('pFooter').classList.toggle('hidden', up.show_footer === false);
 
       const annWrap = document.getElementById('pAnnouncementWrap');
