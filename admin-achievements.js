@@ -772,6 +772,7 @@ ${statusLine}`;
         const a = allAchievements.find(x => x.id === id);
         if (!a) return;
         currentDetailAch = a;
+        if (typeof window.syncAchDetailNav === 'function') window.syncAchDetailNav();
         const normStatus = normalizeAchStatus(a.status);
 
         document.getElementById('achDetName').textContent = a.student_name;
@@ -5055,5 +5056,43 @@ ${statusLine}`;
           if (btn) { btn.disabled = false; btn.textContent = '✔️ اعتماد التصحيحات المحددة وحفظ'; }
         }
       };
+
+
+      // ================= V.45.1: DETAIL MODAL PREV / NEXT NAVIGATION =================
+      window.syncAchDetailNav = function () {
+        const list = (typeof getFilteredAchievements === 'function') ? getFilteredAchievements() : allAchievements;
+        const idx = currentDetailAch ? list.findIndex(x => x.id === currentDetailAch.id) : -1;
+        const prevBtn = document.getElementById('achDetPrevBtn');
+        const nextBtn = document.getElementById('achDetNextBtn');
+        const cntEl = document.getElementById('achDetNavCounter');
+        if (!list.length || idx < 0) {
+          if (prevBtn) prevBtn.disabled = true;
+          if (nextBtn) nextBtn.disabled = true;
+          if (cntEl) cntEl.textContent = list.length ? `سجل خارج التصفية الحالية (${list.length} معروض)` : '—';
+          return;
+        }
+        if (prevBtn) prevBtn.disabled = idx <= 0;
+        if (nextBtn) nextBtn.disabled = idx >= list.length - 1;
+        if (cntEl) cntEl.textContent = `سجل ${idx + 1} من ${list.length}`;
+      };
+
+      window.navigateAchDetail = function (delta) {
+        const list = (typeof getFilteredAchievements === 'function') ? getFilteredAchievements() : allAchievements;
+        if (!list.length || !currentDetailAch) return;
+        const idx = list.findIndex(x => x.id === currentDetailAch.id);
+        if (idx < 0) return;
+        const nextIdx = idx + delta;
+        if (nextIdx < 0 || nextIdx >= list.length) return;
+        openAchDetailModal(list[nextIdx].id);
+      };
+
+      document.addEventListener('keydown', (e) => {
+        const modal = document.getElementById('achDetailModal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'ArrowRight') window.navigateAchDetail(-1);
+        else if (e.key === 'ArrowLeft') window.navigateAchDetail(1);
+      });
 
     })();

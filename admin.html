@@ -16,7 +16,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="./config.js?v=45.0"></script>
+  <script src="./config.js?v=45.1"></script>
   <style>
     body { font-family: 'Cairo', sans-serif; background-color: #F8FAFC; color: #0F172A; }
     .sidebar { background: #0F172A; }
@@ -193,7 +193,7 @@
       border-color: #334155 !important;
     }
   </style>
-  <link rel="stylesheet" href="theme.css?v=45.0" />
+  <link rel="stylesheet" href="theme.css?v=45.1" />
 </head>
 <body class="min-h-screen">
 
@@ -2562,7 +2562,7 @@
     <div class="text-center text-xs text-slate-500 border-t border-slate-800 pt-3">تحديث لحظي تلقائي عبر Supabase Realtime • تحت رعاية الأستاذ الفاضل / عادل فاروق خفاجي — المدير التنفيذي للمدارس</div>
   </div>
 
-  <script src="admin-core.js?v=45.0"></script>
+  <script src="admin-core.js?v=45.1"></script>
 
   <!-- v31: Admin Manual Form Egyptian National ID OCR Review Modal -->
   <div id="adminIdOcrReviewModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[65] flex items-center justify-center p-4 overflow-y-auto">
@@ -2639,6 +2639,19 @@
           </button>
           <button type="button" onclick="closeAchDetailModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 text-lg font-black transition flex items-center justify-center">✕</button>
         </div>
+      </div>
+
+      <!-- V.45.1: Previous / Next student navigation inside detail modal -->
+      <div class="flex items-center justify-between gap-2 bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5">
+        <button type="button" id="achDetPrevBtn" onclick="navigateAchDetail(-1)"
+          class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-teal-50 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-300 text-xs font-black text-slate-800 transition">
+          ▶ السابق
+        </button>
+        <span id="achDetNavCounter" class="text-[11px] font-black text-slate-700">—</span>
+        <button type="button" id="achDetNextBtn" onclick="navigateAchDetail(1)"
+          class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-teal-50 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-300 text-xs font-black text-slate-800 transition">
+          التالي ◀
+        </button>
       </div>
 
       <div id="achDetArchivedNotice" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs font-extrabold text-amber-900"></div>
@@ -3279,6 +3292,6 @@
     </div>
   </div>
 
-  <script src="admin-achievements.js?v=45.0"></script>
+  <script src="admin-achievements.js?v=45.1"></script>
 </body>
 </html>
