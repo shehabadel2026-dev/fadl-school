@@ -95,13 +95,37 @@
           const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
           const lastBackedMonth = localStorage.getItem('fadl_last_cloud_backup_month') || '';
 
+          const snoozeUntil = Number(localStorage.getItem('fadl_cloud_backup_snooze_until') || 0);
+          const isSnoozed = snoozeUntil > Date.now();
           if (!window._v38AutoPurgePrompted && used > 0) {
             if (pct >= cfgThreshold) {
               window._v38AutoPurgePrompted = true;
               openCloudSafePurgeModal(`⚠️ تنبيه تلقائي: وصلت المساحة السحابية إلى ${pctStr} (تجاوزت الحد الآمن ${cfgThreshold}%) — يُنصح بالنسخ الاحتياطي والتفريغ الآن.`);
-            } else if (monthlyEnabled && isEndOfMonth && lastBackedMonth !== monthKey && (data.total_files || 0) > 0) {
+            } else if (monthlyEnabled && isEndOfMonth && lastBackedMonth !== monthKey && !isSnoozed && (data.total_files || 0) > 0) {
               window._v38AutoPurgePrompted = true;
               openCloudSafePurgeModal(`📅 تذكير آخر الشهر (${monthKey}): حان موعد النسخة الاحتياطية الشهرية وتفريغ السحابة الآمن.`);
+            }
+          }
+
+          // Keep snooze button state synced with current usage
+          const snzBtn = document.getElementById('purgeSnoozeBtn');
+          const snzInfo = document.getElementById('purgeSnoozeInfo');
+          if (snzBtn) {
+            if (pct >= cfgThreshold) {
+              snzBtn.disabled = true;
+              snzBtn.textContent = '⚠️ لا يمكن التأجيل الآن';
+              if (snzInfo) snzInfo.textContent = `المساحة تجاوزت الحد الآمن (${cfgThreshold}%) — يرجى النسخ الاحتياطي والتفريغ.`;
+            } else {
+              snzBtn.disabled = false;
+              snzBtn.textContent = '⏰ تأجيل لمدة شهر';
+              if (snzInfo) {
+                if (isSnoozed) {
+                  const untilStr = new Date(snoozeUntil).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+                  snzInfo.textContent = `✅ مؤجّل حالياً حتى ${untilStr} (أو عند وصول المساحة إلى ${cfgThreshold}%).`;
+                } else {
+                  snzInfo.textContent = `يمكن التأجيل لمدة 30 يوماً تلقائياً طالما المساحة أقل من ${cfgThreshold}%.`;
+                }
+              }
             }
           }
         } catch (err) {
@@ -117,6 +141,25 @@
       };
       window.closeCloudSafePurgeModal = function () {
         document.getElementById('cloudSafePurgeModal').classList.add('hidden');
+      };
+
+      // V.44.13: Snooze monthly backup & purge reminder for 30 days while storage permits
+      window.snoozeCloudBackupForMonth = function () {
+        const cfgThreshold = Number((typeof currentSettings !== 'undefined' ? currentSettings : {})?.portal_config?.storage_policy?.threshold_pct || 75);
+        const curUsed = Number(lastCloudUsage?.total_bytes || 0);
+        const curLimit = Number(lastCloudUsage?.limit_bytes || (1024 * 1024 * 1024));
+        const curPct = curLimit > 0 ? (curUsed / curLimit) * 100 : 0;
+        if (curPct >= cfgThreshold) {
+          alert(`⚠️ لا يمكن تأجيل النسخ الاحتياطي لأن المساحة السحابية وصلت إلى ${curPct.toFixed(1)}% (تجاوزت الحد الآمن ${cfgThreshold}%).`);
+          return;
+        }
+        const untilTs = Date.now() + 30 * 24 * 60 * 60 * 1000;
+        try { localStorage.setItem('fadl_cloud_backup_snooze_until', String(untilTs)); } catch (_) {}
+        const untilStr = new Date(untilTs).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+        if (typeof showToast === 'function') {
+          showToast(`⏰ تم تأجيل التذكير حتى ${untilStr} (سيعمل تلقائياً لو وصلت المساحة إلى ${cfgThreshold}%).`);
+        }
+        closeCloudSafePurgeModal();
       };
 
       window.resetPurgeDownloadLock = function () {
@@ -4879,4 +4922,138 @@ ${statusLine}`;
           loadAchievementsAdmin();
         }
       }, 900);
+
+      // ================= V.45.0: CERTIFICATE VERIFICATION & AUTO-CORRECTION =================
+      let _cvFields = [];
+
+      window.closeCertVerifyModal = function () {
+        const m = document.getElementById('achCertVerifyModal');
+        if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
+      };
+
+      window.openCertVerifyModal = async function () {
+        if (!currentDetailAch) return;
+        const a = currentDetailAch;
+        if (!a.certificate_url) {
+          alert('لا توجد صورة شهادة مرفوعة لهذا الطالب للمصادقة.');
+          return;
+        }
+        const m = document.getElementById('achCertVerifyModal');
+        const st = document.getElementById('cvStatusText');
+        const wrap = document.getElementById('cvTableWrap');
+        const applyBtn = document.getElementById('cvApplyBtn');
+        if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; m.style.zIndex = '9999'; }
+        if (st) st.textContent = '⏳ جارٍ تحميل الشهادة واستخراج البيانات ومقارنتها...';
+        if (wrap) wrap.innerHTML = '<div class="py-10 text-center text-xs font-bold text-slate-500">⏳ جارٍ الفحص بالذكاء الاصطناعي...</div>';
+        if (applyBtn) applyBtn.disabled = true;
+
+        try {
+          const blob = await fetchStorageBlob('student-documents', a.certificate_url);
+          if (!blob) throw new Error('تعذر تحميل صورة الشهادة من السحابة.');
+          const b64 = await new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+            r.onerror = reject;
+            r.readAsDataURL(blob);
+          });
+
+          const sbUrl = (window.APP_CONFIG && window.APP_CONFIG.SUPABASE_URL) || '';
+          const sbKey = (window.APP_CONFIG && window.APP_CONFIG.SUPABASE_ANON_KEY) || '';
+          const resp = await fetch(`${sbUrl}/functions/v1/verify-certificate`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': sbKey,
+              'Authorization': `Bearer ${sbKey}`
+            },
+            body: JSON.stringify({ image_base64: b64, mime_type: blob.type || 'image/jpeg' })
+          });
+          const json = await resp.json().catch(() => ({}));
+          if (!resp.ok || !json.ok || !json.data) {
+            throw new Error(json.error || 'تأكد من نشر دالة verify-certificate على Supabase Secrets (GEMINI_API_KEY).');
+          }
+
+          const d = json.data;
+          _cvFields = [
+            { key: 'student_name', label: 'اسم الطالب', cur: a.student_name || '', ext: d.student_name || '' },
+            { key: 'championship_name', label: 'البطولة / المسابقة', cur: a.championship_name || '', ext: d.championship_name || '' },
+            { key: 'rank_title', label: 'المركز / الجائزة', cur: a.rank_title || '', ext: d.rank_title || '' },
+            { key: 'achievement_date', label: 'التاريخ', cur: a.achievement_date || '', ext: d.achievement_date || '' },
+            { key: 'organizer', label: 'الجهة المنظمة', cur: a.organizer || '', ext: d.organizer || '' },
+            { key: 'category', label: 'التصنيف', cur: a.category || '', ext: d.category || '' },
+            { key: 'level', label: 'المستوى', cur: a.level || '', ext: d.level || '' }
+          ];
+
+          const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+          let diffCount = 0;
+          const rowsHtml = _cvFields.map((f, i) => {
+            const hasExt = !!norm(f.ext);
+            const matched = hasExt && norm(f.cur) === norm(f.ext);
+            const diff = hasExt && !matched;
+            if (diff) diffCount++;
+            const badge = !hasExt
+              ? '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold">غير واضح</span>'
+              : (matched
+                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">✅ مطابق</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black">⚠️ مختلف</span>');
+            return `<tr class="border-b border-slate-100 ${diff ? 'bg-amber-50/60' : ''}">
+              <td class="p-2.5 text-center"><input type="checkbox" id="cvChk_${i}" ${diff ? 'checked' : ''} ${hasExt ? '' : 'disabled'} class="w-4 h-4 accent-emerald-600" /></td>
+              <td class="p-2.5 text-xs font-black text-slate-800">${escapeHtml(f.label)}</td>
+              <td class="p-2.5 text-xs font-bold text-slate-600">${escapeHtml(f.cur || '—')}</td>
+              <td class="p-2.5"><input type="text" id="cvVal_${i}" value="${escapeHtml(f.ext)}" placeholder="—" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-900" /></td>
+              <td class="p-2.5 text-center">${badge}</td>
+            </tr>`;
+          }).join('');
+
+          wrap.innerHTML = `<table class="w-full text-right border-collapse">
+            <thead class="bg-slate-100 text-[11px] font-black text-slate-700">
+              <tr><th class="p-2.5 text-center">اعتماد</th><th class="p-2.5">البيان</th><th class="p-2.5">المدخل من الطالب</th><th class="p-2.5">المقروء من الشهادة (قابل للتعديل)</th><th class="p-2.5 text-center">المطابقة</th></tr>
+            </thead><tbody>${rowsHtml}</tbody></table>`;
+
+          if (st) st.textContent = diffCount
+            ? `⚠️ تم رصد (${diffCount}) اختلاف بين البيانات المدخلة والشهادة — راجعها واضغط «اعتماد التصحيحات».`
+            : '✅ جميع البيانات المقروءة مطابقة للشهادة!';
+          if (applyBtn) applyBtn.disabled = false;
+        } catch (err) {
+          if (st) st.textContent = '❌ تعذر إتمام المصادقة';
+          if (wrap) wrap.innerHTML = `<div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs font-extrabold text-rose-800">${escapeHtml(err?.message || err)}</div>`;
+        }
+      };
+
+      window.applyCertVerifyCorrections = async function () {
+        if (!currentDetailAch || !_cvFields.length) return;
+        const patch = {};
+        _cvFields.forEach((f, i) => {
+          const chk = document.getElementById(`cvChk_${i}`);
+          const inp = document.getElementById(`cvVal_${i}`);
+          if (chk && chk.checked && inp && inp.value.trim()) {
+            patch[f.key] = inp.value.trim();
+            if (f.key === 'championship_name' && typeof normalizeArabicKey === 'function') {
+              patch.championship_key = normalizeArabicKey(inp.value.trim());
+            }
+          }
+        });
+        if (!Object.keys(patch).length) {
+          alert('لم يتم تحديد أي بند للتعديل.');
+          return;
+        }
+        const btn = document.getElementById('cvApplyBtn');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ جارٍ الحفظ...'; }
+        try {
+          const { error } = await sb.from('student_achievements').update(patch).eq('id', currentDetailAch.id);
+          if (error) throw error;
+          Object.assign(currentDetailAch, patch);
+          const idx = allAchievements.findIndex(x => x.id === currentDetailAch.id);
+          if (idx >= 0) Object.assign(allAchievements[idx], patch);
+          if (typeof showToast === 'function') showToast('تم اعتماد وتصحيح البيانات بنجاح ✓');
+          closeCertVerifyModal();
+          openAchDetailModal(currentDetailAch.id);
+          if (typeof renderAchievementsTable === 'function') renderAchievementsTable();
+        } catch (err) {
+          alert('تعذر حفظ التصحيحات: ' + (err?.message || err));
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '✔️ اعتماد التصحيحات المحددة وحفظ'; }
+        }
+      };
+
     })();

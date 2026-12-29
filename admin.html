@@ -16,7 +16,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="./config.js?v=44.12"></script>
+  <script src="./config.js?v=45.0"></script>
   <style>
     body { font-family: 'Cairo', sans-serif; background-color: #F8FAFC; color: #0F172A; }
     .sidebar { background: #0F172A; }
@@ -193,7 +193,7 @@
       border-color: #334155 !important;
     }
   </style>
-  <link rel="stylesheet" href="theme.css?v=44.12" />
+  <link rel="stylesheet" href="theme.css?v=45.0" />
 </head>
 <body class="min-h-screen">
 
@@ -2562,7 +2562,7 @@
     <div class="text-center text-xs text-slate-500 border-t border-slate-800 pt-3">تحديث لحظي تلقائي عبر Supabase Realtime • تحت رعاية الأستاذ الفاضل / عادل فاروق خفاجي — المدير التنفيذي للمدارس</div>
   </div>
 
-  <script src="admin-core.js?v=44.12"></script>
+  <script src="admin-core.js?v=45.0"></script>
 
   <!-- v31: Admin Manual Form Egyptian National ID OCR Review Modal -->
   <div id="adminIdOcrReviewModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[65] flex items-center justify-center p-4 overflow-y-auto">
@@ -2627,6 +2627,9 @@
           </button>
           <button type="button" id="achDetStarBtn" onclick="toggleCurrentAchFeatured()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold shadow-sm transition">
             ⭐ نجم الشهر
+          </button>
+          <button type="button" onclick="openCertVerifyModal()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm transition">
+            🔍 مصادقة الشهادة
           </button>
           <button type="button" onclick="openCertStudioForCurrent()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
             📜 شهادة تقدير
@@ -3179,6 +3182,25 @@
     </div>
   </div>
 
+
+  <!-- V.45.0-29122026: Certificate Verification & Auto-Correction Modal -->
+  <div id="achCertVerifyModal" style="z-index: 9999; display: none;" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-5 shadow-2xl my-4 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-lg font-black text-slate-900">🔍 مصادقة ومطابقة بيانات الشهادة</h3>
+          <p id="cvStatusText" class="text-xs font-bold text-slate-500 mt-0.5">جارٍ قراءة الشهادة بالذكاء الاصطناعي ومقارنتها مع البيانات المدخلة...</p>
+        </div>
+        <button type="button" onclick="closeCertVerifyModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-lg font-black">✕</button>
+      </div>
+      <div id="cvTableWrap" class="overflow-x-auto max-h-[55vh]"></div>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200">
+        <button type="button" onclick="closeCertVerifyModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">إغلاق</button>
+        <button type="button" id="cvApplyBtn" onclick="applyCertVerifyCorrections()" disabled class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs font-black shadow transition">✔️ اعتماد التصحيحات المحددة وحفظ</button>
+      </div>
+    </div>
+  </div>
+
   <div id="cloudSafePurgeModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl my-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -3245,9 +3267,18 @@
           🧹 تفريغ الصور المؤرشفة من السحابة الآن (مع بقاء البيانات النصية)
         </button>
       </div>
+
+      <!-- V.44.13: Snooze monthly backup/purge for 30 days while storage is safely below threshold -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200">
+        <span id="purgeSnoozeInfo" class="text-[11px] font-bold text-slate-500">يمكن التأجيل لمدة 30 يوماً تلقائياً طالما المساحة أقل من حد التنبيه الآمن.</span>
+        <button type="button" id="purgeSnoozeBtn" onclick="snoozeCloudBackupForMonth()"
+          class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 disabled:opacity-50 disabled:cursor-not-allowed text-amber-900 border border-amber-300 text-xs font-black transition shrink-0">
+          ⏰ تأجيل لمدة شهر
+        </button>
+      </div>
     </div>
   </div>
 
-  <script src="admin-achievements.js?v=44.12"></script>
+  <script src="admin-achievements.js?v=45.0"></script>
 </body>
 </html>

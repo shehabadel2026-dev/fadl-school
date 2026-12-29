@@ -135,6 +135,20 @@
     <form id="achievementForm" class="space-y-5" novalidate>
       <!-- STEP 1: Basic Student Information -->
       <section id="achStep1" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <!-- V.45.0: Optional Smart Certificate Scan (Auto-fill from certificate image) -->
+        <div class="rounded-2xl bg-gradient-to-l from-indigo-50 via-sky-50 to-teal-50 border-2 border-indigo-200 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="text-xs sm:text-sm font-black text-indigo-950">✨ اختصر الوقت: ارفع صورة الشهادة لقراءة البيانات تلقائياً</div>
+            <div id="achSmartScanStatus" class="text-[11px] font-bold text-indigo-800">البرنامج يستخرج الاسم، البطولة، المركز، التاريخ والجهة المنظمة تلقائياً — ويمكنك مراجعة وتكملة الباقي.</div>
+          </div>
+          <div class="shrink-0">
+            <input type="file" id="ach_smart_cert_file" accept="image/*" class="hidden" onchange="scanCertAndAutofill(this)" />
+            <button type="button" id="achSmartScanBtn" onclick="document.getElementById('ach_smart_cert_file').click()"
+              class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-black shadow-sm transition whitespace-nowrap">
+              📷 ارفع الشهادة للملء التلقائي
+            </button>
+          </div>
+        </div>
         <div class="border-b border-slate-200 pb-3">
           <h2 class="text-base sm:text-lg font-black text-slate-900">1️⃣ البيانات الأساسية للطالب</h2>
           <p class="text-xs font-semibold text-slate-500 mt-0.5">أكمل جميع الحقول التالية للانتقال إلى بيانات الإنجاز والصور</p>
@@ -992,5 +1006,85 @@
       }
     })();
   </script>
+<script>
+    // V.45.0: Smart Certificate OCR Auto-Fill in Step 1 (uses verify-certificate Edge Function)
+    async function blobToBase64Pure(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function scanCertAndAutofill(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const btn = document.getElementById('achSmartScanBtn');
+      const statusEl = document.getElementById('achSmartScanStatus');
+      try {
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ جارٍ قراءة الشهادة...'; }
+        if (statusEl) statusEl.textContent = 'جارٍ ضغط الصورة واستخراج البيانات بالذكاء الاصطناعي...';
+
+        // Compress & attach to Step 2 cert preview so student never uploads twice!
+        certBlob = await compressImageFile(file, 1500, 0.84);
+        const preview = document.getElementById('certPreview');
+        if (preview) { preview.src = URL.createObjectURL(certBlob); preview.classList.remove('hidden'); }
+        document.getElementById('certPlaceholder')?.classList.add('hidden');
+        document.getElementById('certZone')?.classList.add('has-file');
+
+        const sbUrl = (window.APP_CONFIG && window.APP_CONFIG.SUPABASE_URL) || '';
+        const sbKey = (window.APP_CONFIG && window.APP_CONFIG.SUPABASE_ANON_KEY) || '';
+        if (!sbUrl) throw new Error('لم يتم ضبط رابط Supabase.');
+
+        const b64 = await blobToBase64Pure(certBlob);
+        const resp = await fetch(`${sbUrl}/functions/v1/verify-certificate`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': sbKey,
+            'Authorization': `Bearer ${sbKey}`
+          },
+          body: JSON.stringify({ image_base64: b64, mime_type: 'image/jpeg' })
+        });
+        const json = await resp.json().catch(() => ({}));
+        if (!resp.ok || !json.ok || !json.data) {
+          throw new Error(json.error || 'تعذر قراءة الشهادة حالياً — يمكنك إكمال البيانات يدوياً بكل سهولة.');
+        }
+
+        const d = json.data;
+        const setVal = (id, v) => {
+          if (!v) return;
+          const el = document.getElementById(id);
+          if (el) el.value = String(v).trim();
+        };
+        const setSelectSafe = (id, v) => {
+          if (!v) return;
+          const el = document.getElementById(id);
+          if (!el) return;
+          const norm = String(v).trim();
+          const opt = Array.from(el.options).find(o => o.value === norm || o.text.includes(norm) || norm.includes(o.value));
+          if (opt && opt.value) el.value = opt.value;
+        };
+
+        setVal('ach_student_name', d.student_name);
+        setVal('ach_championship', d.championship_name);
+        setSelectSafe('ach_rank', d.rank_title);
+        if (d.achievement_date && /^\d{4}-\d{2}-\d{2}$/.test(d.achievement_date)) setVal('ach_date', d.achievement_date);
+        setVal('ach_organizer', d.organizer);
+        setSelectSafe('ach_category', d.category);
+        setSelectSafe('ach_level', d.level);
+        setVal('ach_details', d.details);
+
+        if (statusEl) statusEl.textContent = '✅ تم استخراج البيانات من الشهادة وإرفاقها بنجاح! راجع البيانات وكمّل الرقم القومي والصف والقسم والواتساب.';
+      } catch (err) {
+        console.warn('Smart certificate scan fallback:', err);
+        if (statusEl) statusEl.textContent = '⚠️ تم إرفاق الشهادة لكن تعذرت القراءة التلقائية حالياً — يمكنك إكمال البيانات يدوياً.';
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '📷 ارفع الشهادة للملء التلقائي'; }
+        if (input) input.value = '';
+      }
+    }
+</script>
 </body>
 </html>
