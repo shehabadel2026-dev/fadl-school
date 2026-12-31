@@ -2,7 +2,7 @@
  * إعدادات الاتصال بـ Supabase والإصدار المركزي لمنظومة الدعم المدرسي
  */
 window.APP_CONFIG = {
-  APP_VERSION: "V.45.7-31122026",
+  APP_VERSION: "V.45.8-31122026",
   SCHOOL_NAME: "منظومة متابعة الاستمارة الإلكترونية والبريد الموحد",
   SCHOOL_SUBTITLE: "إدارة الدعم الفني والتحول الرقمي",
   SUPABASE_URL: "https://hpetuxqewtmlhgvbvwre.supabase.co",

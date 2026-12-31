@@ -5418,6 +5418,7 @@ ${statusLine}`;
       window.closeHonorProfileSettingsModal = function () {
         const modal = document.getElementById('achHonorSettingsModal');
         if (!modal) return;
+        if (typeof window.closeHrInlineCropper === 'function') window.closeHrInlineCropper();
         modal.classList.add('hidden');
         modal.style.display = 'none';
       };
@@ -5511,6 +5512,227 @@ ${statusLine}`;
           if (typeof showToast === 'function') showToast('📋 تم نسخ رابط ملف البطل في لوحة الشرف ✓');
         } catch (_) {
           prompt('انسخ رابط ملف البطل:', url);
+        }
+      };
+
+      // ================= V.45.8: INLINE CIRCULAR CROP & ZOOM EDITOR INSIDE HONOR ROLL MODAL =================
+      const hrCropState = {
+        img: null,
+        zoom: 1,
+        offsetX: 0,
+        offsetY: 0,
+        rotation: 0,
+        dragging: false,
+        startX: 0,
+        startY: 0,
+        bound: false
+      };
+
+      function bindHrCropCanvasEvents() {
+        const canvas = document.getElementById('hrCropCanvas');
+        if (!canvas || hrCropState.bound) return;
+        hrCropState.bound = true;
+
+        const getPt = (e) => (e.touches && e.touches[0])
+          ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+          : { x: e.clientX, y: e.clientY };
+
+        const onDown = (e) => {
+          if (!hrCropState.img) return;
+          e.preventDefault();
+          const pt = getPt(e);
+          hrCropState.dragging = true;
+          hrCropState.startX = pt.x;
+          hrCropState.startY = pt.y;
+        };
+        const onMove = (e) => {
+          if (!hrCropState.dragging || !hrCropState.img) return;
+          e.preventDefault();
+          const pt = getPt(e);
+          const rect = canvas.getBoundingClientRect();
+          const scaleFactor = rect.width > 0 ? (canvas.width / rect.width) : 1;
+          hrCropState.offsetX += (pt.x - hrCropState.startX) * scaleFactor;
+          hrCropState.offsetY += (pt.y - hrCropState.startY) * scaleFactor;
+          hrCropState.startX = pt.x;
+          hrCropState.startY = pt.y;
+          drawHrCropCanvas();
+        };
+        const onUp = () => { hrCropState.dragging = false; };
+
+        canvas.addEventListener('mousedown', onDown);
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+        canvas.addEventListener('touchstart', onDown, { passive: false });
+        window.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('touchend', onUp);
+      }
+
+      function drawHrCropCanvas(targetCanvas) {
+        const canvas = targetCanvas || document.getElementById('hrCropCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, W, H);
+        const img = hrCropState.img;
+        if (!img) return;
+
+        const rot = ((hrCropState.rotation % 360) + 360) % 360;
+        const isSide = rot === 90 || rot === 270;
+        const iw = isSide ? img.height : img.width;
+        const ih = isSide ? img.width : img.height;
+        // Base cover scale so image fills square without blank gaps
+        const coverScale = Math.max(W / iw, H / ih);
+        const s = coverScale * hrCropState.zoom;
+
+        const scaleOut = targetCanvas ? (W / 320) : 1;
+        ctx.save();
+        ctx.translate(W / 2 + hrCropState.offsetX * scaleOut, H / 2 + hrCropState.offsetY * scaleOut);
+        ctx.rotate((rot * Math.PI) / 180);
+        ctx.drawImage(img, -img.width * s / 2, -img.height * s / 2, img.width * s, img.height * s);
+        ctx.restore();
+      }
+
+      function loadImageIntoHrCrop(blobOrUrl, isBlob) {
+        return new Promise((resolve, reject) => {
+          const url = isBlob ? URL.createObjectURL(blobOrUrl) : blobOrUrl;
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            if (isBlob) URL.revokeObjectURL(url);
+            hrCropState.img = img;
+            hrCropState.zoom = 1;
+            hrCropState.offsetX = 0;
+            hrCropState.offsetY = 0;
+            hrCropState.rotation = 0;
+            const z = document.getElementById('hrCropZoom');
+            const zv = document.getElementById('hrCropZoomVal');
+            if (z) z.value = '1';
+            if (zv) zv.textContent = '100%';
+            drawHrCropCanvas();
+            resolve();
+          };
+          img.onerror = (err) => {
+            if (isBlob) URL.revokeObjectURL(url);
+            reject(err);
+          };
+          img.src = url;
+        });
+      }
+
+      window.toggleHrInlineCropper = async function () {
+        const box = document.getElementById('hrInlineCropBox');
+        if (!box) return;
+        if (!box.classList.contains('hidden')) {
+          box.classList.add('hidden');
+          return;
+        }
+        const a = currentDetailAch;
+        if (!a) return;
+        box.classList.remove('hidden');
+        bindHrCropCanvasEvents();
+        if (a.photo_4x6_url) {
+          const blob = await fetchStorageBlob('student-documents', a.photo_4x6_url);
+          if (blob) {
+            await loadImageIntoHrCrop(blob, true);
+            return;
+          }
+        }
+        if (a.public_photo_url) {
+          try { await loadImageIntoHrCrop(a.public_photo_url, false); return; } catch (_) {}
+        }
+        // No existing photo yet — clear canvas so user can upload from device
+        hrCropState.img = null;
+        drawHrCropCanvas();
+      };
+
+      window.closeHrInlineCropper = function () {
+        const box = document.getElementById('hrInlineCropBox');
+        if (box) box.classList.add('hidden');
+      };
+
+      window.updateHrCropZoom = function (val) {
+        hrCropState.zoom = Math.max(1, Math.min(3.5, parseFloat(val) || 1));
+        const zv = document.getElementById('hrCropZoomVal');
+        if (zv) zv.textContent = `${Math.round(hrCropState.zoom * 100)}%`;
+        drawHrCropCanvas();
+      };
+
+      window.rotateHrCrop = function (deg) {
+        hrCropState.rotation = (hrCropState.rotation + (deg || 90)) % 360;
+        drawHrCropCanvas();
+      };
+
+      window.resetHrCrop = function () {
+        hrCropState.zoom = 1;
+        hrCropState.offsetX = 0;
+        hrCropState.offsetY = 0;
+        hrCropState.rotation = 0;
+        const z = document.getElementById('hrCropZoom');
+        const zv = document.getElementById('hrCropZoomVal');
+        if (z) z.value = '1';
+        if (zv) zv.textContent = '100%';
+        drawHrCropCanvas();
+      };
+
+      window.handleHrCropReplaceFile = async function (input) {
+        const file = input?.files?.[0];
+        if (!file) return;
+        await loadImageIntoHrCrop(file, true);
+        input.value = '';
+      };
+
+      window.saveHrInlineCrop = async function () {
+        const a = currentDetailAch;
+        if (!a || !hrCropState.img) {
+          alert('اختر صورة أولاً باستخدام «استبدال من جهازك».');
+          return;
+        }
+        const btn = document.getElementById('hrCropSaveBtn');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ جارٍ الحفظ...'; }
+        try {
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = 600;
+          outCanvas.height = 600;
+          drawHrCropCanvas(outCanvas);
+          const blob = await new Promise(r => outCanvas.toBlob(r, 'image/jpeg', 0.92));
+          if (!blob) { alert('تعذر تجهيز الصورة المقصوصة.'); return; }
+
+          const oldPath = a.photo_4x6_url || '';
+          const baseDir = oldPath.includes('/') ? oldPath.slice(0, oldPath.lastIndexOf('/')) : `achievements/${a.achievement_code || a.id}`;
+          const newPath = `${baseDir}/photo_hr_${Date.now()}.jpg`;
+          const { error: upErr } = await sb.storage.from('student-documents').upload(newPath, blob, { contentType: 'image/jpeg', upsert: false });
+          if (upErr) { alert('تعذر رفع الصورة الجديدة: ' + upErr.message); return; }
+
+          const { error: dbErr } = await sb.from('student_achievements').update({ photo_4x6_url: newPath }).eq('id', a.id);
+          if (dbErr) { alert('تم رفع الصورة لكن تعذر تحديث رابط السجل: ' + dbErr.message); return; }
+          a.photo_4x6_url = newPath;
+          const idx = allAchievements.findIndex(x => x.id === a.id);
+          if (idx >= 0) allAchievements[idx].photo_4x6_url = newPath;
+
+          // Best-effort cleanup of old private file
+          if (oldPath && oldPath !== newPath) {
+            try { await sb.storage.from('student-documents').remove([oldPath]); } catch (_) {}
+          }
+
+          // Immediately sync to public Honor Roll if published (or update if already has public_photo_url)
+          if (normalizeAchStatus(a.status) === 'تم النشر' || a.public_photo_url) {
+            await syncHonorRollPublicPhoto(a, true);
+          }
+
+          if (typeof showToast === 'function') showToast('تم حفظ وتحديث الصورة المقصوصة على لوحة الشرف فوراً ✓');
+          window.closeHrInlineCropper();
+          window.renderHonorProfileSettingsModal();
+          if (typeof openAchDetailModal === 'function') {
+            // refresh detail modal thumbnails behind
+            renderAchievementsTable();
+          }
+        } catch (err) {
+          alert('حدث خطأ أثناء حفظ الصورة: ' + (err?.message || err));
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '💾 حفظ وتطبيق على لوحة الشرف'; }
         }
       };
 
