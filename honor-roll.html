@@ -323,6 +323,15 @@
         document.getElementById('hrStatChamps').textContent = new Set(honorItems.map(x => x.championship_name)).size;
       }
 
+      // V.45.6: Fallback to any other achievement photo for the same student group
+      function getStudentBestPhotoUrl(a) {
+        if (a && a.public_photo_url) return a.public_photo_url;
+        const gKey = a && (a.student_group_key || a.id);
+        if (!gKey) return '';
+        const match = honorItems.find(x => (x.student_group_key || x.id) === gKey && x.public_photo_url);
+        return match ? match.public_photo_url : '';
+      }
+
       function renderFeatured() {
         const sec = document.getElementById('hrFeaturedSection');
         const grid = document.getElementById('hrFeaturedGrid');
@@ -334,8 +343,9 @@
         sec.classList.remove('hidden');
         grid.innerHTML = featured.map(a => {
           const gKey = a.student_group_key || a.id;
-          const avatarHtml = a.public_photo_url
-            ? `<img src="${escapeHtml(a.public_photo_url)}" alt="${escapeHtml(a.student_name)}" class="w-full h-full object-cover object-top" />`
+          const bestPhoto = getStudentBestPhotoUrl(a);
+          const avatarHtml = bestPhoto
+            ? `<img src="${escapeHtml(bestPhoto)}" alt="${escapeHtml(a.student_name)}" class="w-full h-full object-cover object-top" />`
             : `<span class="text-3xl">⭐</span>`;
           return `
             <div onclick="openHeroProfile('${gKey}')" class="cursor-pointer rounded-2xl bg-white/10 hover:bg-white/15 border border-amber-300/40 p-4 flex items-center gap-3.5 transition">
@@ -396,8 +406,9 @@
         grid.innerHTML = list.map(a => {
           const gKey = a.student_group_key || a.id;
           const cnt = groupCounts[gKey] || 1;
-          const avatarHtml = a.public_photo_url
-            ? `<img src="${escapeHtml(a.public_photo_url)}" alt="${escapeHtml(a.student_name)}" class="w-full h-full object-cover object-top" loading="lazy" />`
+          const bestPhoto = getStudentBestPhotoUrl(a);
+          const avatarHtml = bestPhoto
+            ? `<img src="${escapeHtml(bestPhoto)}" alt="${escapeHtml(a.student_name)}" class="w-full h-full object-cover object-top" loading="lazy" />`
             : `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-amber-100 to-amber-200 text-amber-800"><span class="text-4xl">🏆</span></div>`;
 
           return `

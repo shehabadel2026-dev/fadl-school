@@ -424,6 +424,44 @@
         }
       }
 
+      // V.45.6: One-click sync for published achievements missing public_photo_url
+      window.syncMissingArchivePhotos = async function () {
+        if (!sb) return;
+        const missing = allAchievements.filter(a => normalizeAchStatus(a.status) === 'تم النشر' && !a.public_photo_url);
+        if (!missing.length) {
+          if (typeof showToast === 'function') showToast('جميع صور الأرشيف متزامنة وظاهرة في لوحة الشرف ✓');
+          else alert('جميع صور الأرشيف متزامنة بالفعل.');
+          return;
+        }
+        const btn = document.getElementById('achSyncPhotosBtn');
+        const oldHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span>⏳ جارٍ المزامنة...</span>';
+        }
+        let synced = 0, noPhoto = 0, failed = 0;
+        try {
+          for (const a of missing) {
+            if (!a.photo_4x6_url) { noPhoto++; continue; }
+            const url = await syncHonorRollPublicPhoto(a, true);
+            if (url) synced++;
+            else failed++;
+          }
+          renderAchievementsTable();
+          const msg = `نتيجة مزامنة صور الأرشيف (${missing.length} سجل بدون صورة عامة):\n` +
+            `• تم استعادة ورفع: ${synced} صورة\n` +
+            `• لا توجد صورة 4×6 مرفوعة أصلاً: ${noPhoto} سجل\n` +
+            (failed ? `• تعذر رفع: ${failed} صورة (تأكد من الاتصال أو أن الملف لم يُفرّغ)` : '');
+          alert(msg);
+          if (typeof showToast === 'function' && synced > 0) showToast(`تمت مزامنة ${synced} صورة في لوحة الشرف ✓`);
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = oldHtml || '<span>🔄 مزامنة صور الأرشيف</span>';
+          }
+        }
+      };
+
       function updateAchBulkBar() {
         const bar = document.getElementById('achBulkBar');
         const cnt = document.getElementById('achBulkCount');
@@ -1424,10 +1462,53 @@ ${statusLine}`;
         if (currentDetailAch) window.toggleAchFeatured(currentDetailAch.id);
       };
 
+      // V.45.6: Smarter similar-championship detector (blocks mismatched numbers/levels/ages + ignore persistence)
+      const IGNORED_CHAMP_PAIRS_KEY = 'fadl_ignored_champ_pairs';
+      function getIgnoredChampPairs() {
+        try {
+          const raw = localStorage.getItem(IGNORED_CHAMP_PAIRS_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return new Set(Array.isArray(arr) ? arr : []);
+        } catch (_) { return new Set(); }
+      }
+      function makeChampPairKey(a, b) {
+        return [String(a || '').trim(), String(b || '').trim()].sort().join('|||');
+      }
+      function extractChampDigitsKey(str) {
+        const arabicNums = '٠١٢٣٤٥٦٧٨٩';
+        const ascii = String(str || '').replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d)));
+        const nums = ascii.match(/\d+/g) || [];
+        return nums.sort().join(',');
+      }
+      function diceSimilarity(a, b) {
+        if (a === b) return 1;
+        if (a.length < 2 || b.length < 2) return 0;
+        const bigrams = new Map();
+        for (let i = 0; i < a.length - 1; i++) {
+          const bg = a.slice(i, i + 2);
+          bigrams.set(bg, (bigrams.get(bg) || 0) + 1);
+        }
+        let hits = 0;
+        for (let i = 0; i < b.length - 1; i++) {
+          const bg = b.slice(i, i + 2);
+          const cnt = bigrams.get(bg) || 0;
+          if (cnt > 0) { hits++; bigrams.set(bg, cnt - 1); }
+        }
+        return (2 * hits) / ((a.length - 1) + (b.length - 1));
+      }
+
+      window.ignoreSimilarChampPair = function (source, target) {
+        const set = getIgnoredChampPairs();
+        set.add(makeChampPairKey(source, target));
+        try { localStorage.setItem(IGNORED_CHAMP_PAIRS_KEY, JSON.stringify(Array.from(set))); } catch (_) {}
+        detectSimilarChampionships();
+      };
+
       function detectSimilarChampionships() {
         const banner = document.getElementById('achQualityBanner');
         const listEl = document.getElementById('achQualityList');
         if (!banner || !listEl) return;
+        const ignored = getIgnoredChampPairs();
         const counts = {};
         allAchievements.forEach(a => {
           const n = (a.championship_name || '').trim();
@@ -1437,9 +1518,16 @@ ${statusLine}`;
         const pairs = [];
         for (let i = 0; i < names.length; i++) {
           for (let j = i + 1; j < names.length; j++) {
+            if (ignored.has(makeChampPairKey(names[i], names[j]))) continue;
+            // Never suggest merging names with different numbers, years, levels, or age groups
+            if (extractChampDigitsKey(names[i]) !== extractChampDigitsKey(names[j])) continue;
             const k1 = normalizeArabicKey(names[i]);
             const k2 = normalizeArabicKey(names[j]);
-            if (k1.length >= 4 && k2.length >= 4 && (k1.includes(k2) || k2.includes(k1))) {
+            if (k1.length < 4 || k2.length < 4) continue;
+            const lenRatio = Math.min(k1.length, k2.length) / Math.max(k1.length, k2.length);
+            const sim = diceSimilarity(k1, k2);
+            const isNearMatch = (k1 === k2) || (lenRatio >= 0.78 && sim >= 0.86);
+            if (isNearMatch) {
               const target = counts[names[i]] >= counts[names[j]] ? names[i] : names[j];
               const source = target === names[i] ? names[j] : names[i];
               pairs.push({ source, target });
@@ -1450,12 +1538,16 @@ ${statusLine}`;
           banner.classList.add('hidden');
           return;
         }
-        listEl.innerHTML = pairs.slice(0, 5).map(p => `
-          <div class="inline-flex items-center gap-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 px-3 py-1.5">
+        listEl.innerHTML = pairs.slice(0, 5).map(p => {
+          const escS = escapeHtml(p.source).replace(/'/g, "\\'");
+          const escT = escapeHtml(p.target).replace(/'/g, "\\'");
+          return `
+          <div class="inline-flex flex-wrap items-center gap-2 rounded-xl bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 px-3 py-1.5">
             <span class="font-bold text-slate-700 dark:text-slate-200">«${escapeHtml(p.source)}» ≈ «${escapeHtml(p.target)}»</span>
-            <button type="button" onclick="mergeSimilarChampionships('${escapeHtml(p.source).replace(/'/g, "\\'")}', '${escapeHtml(p.target).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-[11px]">توحيد باسم «${escapeHtml(p.target)}»</button>
-          </div>
-        `).join('');
+            <button type="button" onclick="mergeSimilarChampionships('${escS}', '${escT}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-[11px]">توحيد باسم «${escapeHtml(p.target)}»</button>
+            <button type="button" onclick="ignoreSimilarChampPair('${escS}', '${escT}')" title="تجاهل هذا الاقتراح" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[11px]">✕ تجاهل</button>
+          </div>`;
+        }).join('');
         banner.classList.remove('hidden');
       }
 
