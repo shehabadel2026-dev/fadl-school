@@ -156,9 +156,10 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="md:col-span-2">
-            <label for="ach_student_name" class="block text-xs font-extrabold text-slate-700 mb-1.5">الاسم بالكامل (رباعي) <span class="text-rose-600">*</span></label>
-            <input type="text" id="ach_student_name" required placeholder="اكتب اسم الطالب رباعياً كما في شهادة الميلاد"
+            <label for="ach_student_name" class="block text-xs font-extrabold text-slate-700 mb-1.5">الاسم بالكامل (رباعي — باللغة العربية فقط) <span class="text-rose-600">*</span></label>
+            <input type="text" id="ach_student_name" required dir="rtl" oninput="warnIfNonArabicStudentName(this)" placeholder="اكتب اسم الطالب رباعياً باللغة العربية فقط كما في شهادة الميلاد"
               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <div id="achNameLangWarn" class="hidden text-[11px] font-extrabold text-rose-700 mt-1">⚠️ يجب كتابة اسم الطالب باللغة العربية فقط (بدون حروف إنجليزية أو أرقام).</div>
           </div>
 
           <div>
@@ -288,8 +289,9 @@
 
           <div>
             <label for="ach_date" class="block text-xs font-extrabold text-slate-700 mb-1.5">تاريخ الحصول على الإنجاز <span class="text-rose-600">*</span></label>
-            <input type="date" id="ach_date" required
+            <input type="date" id="ach_date" min="2026-05-01" required
               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <div id="achMinDateHint" class="text-[10px] font-extrabold text-amber-800 mt-1">تُقبل الشهادات الصادرة من تاريخ 2026-05-01 أو أحدث فقط.</div>
           </div>
 
           <div class="md:col-span-2">
@@ -550,6 +552,14 @@
       });
     }
 
+
+    function warnIfNonArabicStudentName(inp) {
+      const val = (inp && inp.value || '').trim();
+      const warn = document.getElementById('achNameLangWarn');
+      if (!warn) return;
+      const hasInvalid = val.length > 0 && !/^[\u0600-\u06FF\s]+$/.test(val);
+      warn.classList.toggle('hidden', !hasInvalid);
+    }
     function validateStep1() {
       hideAchError();
       const name = document.getElementById('ach_student_name').value.trim();
@@ -558,6 +568,11 @@
       const nid = toLatinDigits(document.getElementById('ach_national_id').value).replace(/\D/g, '');
       const wa = toLatinDigits(document.getElementById('ach_whatsapp').value).replace(/\D/g, '');
 
+      if (!name || !/^[\u0600-\u06FF\s]+$/.test(name)) {
+        showAchError('اسم الطالب يجب أن يكون باللغة العربية فقط (بدون حروف إنجليزية أو أرقام أو رموز).');
+        document.getElementById('ach_student_name')?.focus();
+        return false;
+      }
       if (name.split(/\s+/).filter(Boolean).length < 3) {
         showAchError('يرجى كتابة الاسم الكامل للطالب (ثلاثي أو رباعي على الأقل).');
         return false;
@@ -838,6 +853,11 @@
       if (!level) return showAchError('يرجى اختيار مستوى البطولة.');
       if (championship_name.length < 3) return showAchError('يرجى كتابة اسم البطولة أو المسابقة.');
       if (!rank_title) return showAchError('يرجى اختيار المركز المحقق.');
+      const minCertDate = (achConfig.min_certificate_date || '2026-05-01').trim();
+      if (!achievement_date) return showAchError('يرجى تحديد تاريخ الحصول على الإنجاز / الشهادة.');
+      if (achievement_date < minCertDate) {
+        return showAchError(`عذراً، لا تُقبل الشهادات الصادرة قبل تاريخ ${minCertDate}. الشهادة المدخلة بتاريخ (${achievement_date}) مرفوضة تلقائياً.`);
+      }
       if (!achievement_date) return showAchError('يرجى تحديد تاريخ الحصول على الإنجاز.');
       if (details.length < 3) return showAchError('يرجى كتابة تفاصيل الإنجاز (حقل إلزامي).');
       if (!portraitCroppedBlob) return showAchError('رفع وقص الصورة الشخصية (4×6) إجباري.');
@@ -991,6 +1011,11 @@
               if (ap.max_event_photos) {
                 document.getElementById('eventLimitHint').textContent = `إلزامي صورة واحدة على الأقل (حتى ${ap.max_event_photos} صور)`;
               }
+              const minCertDate = (ap.min_certificate_date || '2026-05-01').trim();
+              const dInp = document.getElementById('ach_date');
+              if (dInp) dInp.min = minCertDate;
+              const dHint = document.getElementById('achMinDateHint');
+              if (dHint) dHint.textContent = `تُقبل الشهادات الصادرة من تاريخ ${minCertDate} أو أحدث فقط.`;
               if (ap.open === false) {
                 document.getElementById('achClosedBanner').classList.remove('hidden');
                 document.getElementById('achClosedMsg').textContent = ap.closed_message || 'تم إغلاق استقبال الإنجازات مؤقتاً من قبل الإدارة.';
@@ -1067,10 +1092,26 @@
           if (opt && opt.value) el.value = opt.value;
         };
 
-        setVal('ach_student_name', d.student_name);
+        if (d.student_name) {
+          const cleanName = String(d.student_name).trim();
+          if (/^[\u0600-\u06FF\s]+$/.test(cleanName)) {
+            setVal('ach_student_name', cleanName);
+          } else {
+            const wEl = document.getElementById('achNameLangWarn');
+            if (wEl) wEl.classList.remove('hidden');
+          }
+        }
         setVal('ach_championship', d.championship_name);
         setSelectSafe('ach_rank', d.rank_title);
-        if (d.achievement_date && /^\d{4}-\d{2}-\d{2}$/.test(d.achievement_date)) setVal('ach_date', d.achievement_date);
+        if (d.achievement_date && /^\d{4}-\d{2}-\d{2}$/.test(d.achievement_date)) {
+          setVal('ach_date', d.achievement_date);
+          const minCd = (achConfig.min_certificate_date || '2026-05-01').trim();
+          if (d.achievement_date < minCd) {
+            if (statusEl) statusEl.textContent = `❌ الشهادة مرفوضة: تاريخها (${d.achievement_date}) أقدم من الحد المسموح (${minCd}). يرجى رفع شهادة أحدث.`;
+            showAchError(`عذراً، تاريخ الشهادة (${d.achievement_date}) أقدم من الحد المسموح (${minCd}) ولا يمكن قبولها.`);
+            return;
+          }
+        }
         setVal('ach_organizer', d.organizer);
         setSelectSafe('ach_category', d.category);
         setSelectSafe('ach_level', d.level);
