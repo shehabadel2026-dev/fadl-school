@@ -473,6 +473,130 @@
         await loadAchievementsAdmin(false);
       };
 
+      // V.45.5: Smart Bulk Publish — route approved to archive & rejected to rejected archive
+      window.bulkSmartPublishSelected = async function () {
+        const ids = Array.from(selectedAchIds);
+        if (!ids.length) return;
+        const toArchive = [];
+        const toRejectedArchive = [];
+        const skipped = [];
+        for (const id of ids) {
+          const a = allAchievements.find(x => x.id === id);
+          if (!a) continue;
+          const st = normalizeAchStatus(a.status);
+          if (st === 'معتمد') toArchive.push(a);
+          else if (st === 'مرفوض') toRejectedArchive.push(a);
+          else skipped.push(a);
+        }
+        if (!toArchive.length && !toRejectedArchive.length) {
+          alert('لم يتم نقل أي سجل. يُرجى تصنيف السجلات المحددة أولاً إلى «معتمد» أو «مرفوض» ثم الضغط على «نشر».');
+          return;
+        }
+        if (toArchive.length) {
+          const archIds = toArchive.map(a => a.id);
+          const { error } = await sb.from('student_achievements').update({ status: 'تم النشر' }).in('id', archIds);
+          if (error) { alert('تعذر نقل السجلات المعتمدة للأرشيف: ' + error.message); return; }
+          for (const a of toArchive) await syncHonorRollPublicPhoto(a, true);
+        }
+        if (toRejectedArchive.length) {
+          const rejIds = toRejectedArchive.map(a => a.id);
+          const { error } = await sb.from('student_achievements').update({ status: 'مرفوض - أرشيف' }).in('id', rejIds);
+          if (error) { alert('تعذر نقل السجلات المرفوضة لأرشيف المرفوض: ' + error.message); return; }
+          for (const a of toRejectedArchive) await syncHonorRollPublicPhoto(a, false);
+        }
+        const parts = [];
+        if (toArchive.length) parts.push(`تم نقل ${toArchive.length} معتمد إلى الأرشيف`);
+        if (toRejectedArchive.length) parts.push(`ونقل ${toRejectedArchive.length} مرفوض إلى أرشيف المرفوض`);
+        if (skipped.length) parts.push(`(تم تجاهل ${skipped.length} سجل غير مصنّف)`);
+        if (typeof showToast === 'function') showToast(parts.join(' ') + ' ✓');
+        selectedAchIds.clear();
+        await loadAchievementsAdmin(false);
+      };
+
+      // V.45.5: Prep Publish Classification & Copy Modal
+      function buildPrepPublishText() {
+        const approved = allAchievements.filter(a => normalizeAchStatus(a.status) === 'معتمد');
+        const grp = splitAchByDomainAndGender(approved);
+        const includeName = document.getElementById('prepChk_name')?.checked !== false;
+        const includeGrade = document.getElementById('prepChk_grade')?.checked !== false;
+        const includeChamp = document.getElementById('prepChk_champ')?.checked !== false;
+        const includeRank = document.getElementById('prepChk_rank')?.checked !== false;
+        const includeLevel = document.getElementById('prepChk_level')?.checked !== false;
+
+        const formatGroup = (title, items) => {
+          if (!items.length) return '';
+          const lines = items.map((a, idx) => {
+            const fields = [];
+            if (includeName && a.student_name) fields.push(String(a.student_name).trim());
+            if (includeGrade && a.grade) fields.push(String(a.grade).trim());
+            if (includeChamp && a.championship_name) fields.push(String(a.championship_name).trim());
+            if (includeRank && a.rank_title) fields.push(String(a.rank_title).trim());
+            if (includeLevel && a.level) fields.push(`المستوى: ${String(a.level).trim()}`);
+            return `${idx + 1}. ${fields.join(' — ')}`;
+          });
+          return `${title} (${items.length}):\n` + lines.join('\n');
+        };
+
+        const sections = [
+          formatGroup('🏅 رياضي بنات', grp.sportsGirls),
+          formatGroup('🏆 رياضي بنين', grp.sportsBoys),
+          formatGroup('📚 علمي وثقافي بنات', grp.sciGirls),
+          formatGroup('💡 علمي وثقافي بنين', grp.sciBoys)
+        ].filter(Boolean);
+
+        return {
+          grp,
+          total: approved.length,
+          text: sections.length ? sections.join('\n\n') : 'لا يوجد طلاب مصنّفون كـ «معتمد» حالياً (غير مؤرشفين).'
+        };
+      }
+
+      window.renderPrepPublishText = function () {
+        const res = buildPrepPublishText();
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt('prepCntSportsGirls', res.grp.sportsGirls.length);
+        setTxt('prepCntSportsBoys', res.grp.sportsBoys.length);
+        setTxt('prepCntSciGirls', res.grp.sciGirls.length);
+        setTxt('prepCntSciBoys', res.grp.sciBoys.length);
+        setTxt('prepPublishTotalBadge', `إجمالي المعتمد: ${res.total}`);
+        const ta = document.getElementById('prepPublishPreview');
+        if (ta) ta.value = res.text;
+      };
+
+      window.openPrepPublishModal = function () {
+        const modal = document.getElementById('achPrepPublishModal');
+        if (!modal) return;
+        window.renderPrepPublishText();
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+      };
+
+      window.closePrepPublishModal = function () {
+        const modal = document.getElementById('achPrepPublishModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+      };
+
+      window.copyPrepPublishText = async function () {
+        const ta = document.getElementById('prepPublishPreview');
+        const text = ta ? ta.value : '';
+        if (!text) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            ta.select();
+            document.execCommand('copy');
+          }
+          if (typeof showToast === 'function') showToast('📋 تم نسخ القائمة المصنّفة إلى الحافظة ✓');
+        } catch (e) {
+          ta.select();
+          document.execCommand('copy');
+          if (typeof showToast === 'function') showToast('📋 تم نسخ القائمة إلى الحافظة ✓');
+        }
+      };
+
       window.downloadSelectedAchievementsZip = async function () {
         const ids = Array.from(selectedAchIds);
         if (!ids.length) return;
@@ -532,6 +656,7 @@
         if (st === 'معتمد') return { text: '✅ معتمد', cls: 'bg-emerald-100 text-emerald-800 border border-emerald-200' };
         if (st === 'في انتظار النشر') return { text: '📣 في انتظار النشر', cls: 'bg-sky-100 text-sky-800 border border-sky-200' };
         if (st === 'تم النشر') return { text: '🌟 تم النشر', cls: 'bg-purple-100 text-purple-800 border border-purple-200' };
+        if (st === 'مرفوض - أرشيف') return { text: '🗂️ مرفوض - أرشيف', cls: 'bg-rose-200 text-rose-900 border border-rose-300' };
         if (st === 'مرفوض') return { text: '❌ مرفوض', cls: 'bg-rose-100 text-rose-800 border border-rose-200' };
         return { text: '⏳ جاري المراجعة', cls: 'bg-amber-100 text-amber-900 border border-amber-200' };
       }
@@ -548,18 +673,20 @@
 
       function updateAchKpis() {
         const total = allAchievements.length;
-        const pending = allAchievements.filter(a => normalizeAchStatus(a.status) === 'جاري المراجعة').length;
-        const approved = allAchievements.filter(a => normalizeAchStatus(a.status) === 'معتمد').length;
-        const readyPublish = allAchievements.filter(a => normalizeAchStatus(a.status) === 'في انتظار النشر').length;
-        const published = allAchievements.filter(a => normalizeAchStatus(a.status) === 'تم النشر').length;
-        const champs = new Set(allAchievements.map(a => a.championship_key || a.championship_name)).size;
+        let pending = 0, approved = 0, rejected = 0, published = 0;
+        for (const a of allAchievements) {
+          const st = normalizeAchStatus(a.status);
+          if (st === 'تم النشر') published++;
+          else if (st === 'مرفوض' || st === 'مرفوض - أرشيف') rejected++;
+          else if (st === 'معتمد') approved++;
+          else pending++;
+        }
         const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
         setTxt('achKpiTotal', total);
         setTxt('achKpiPending', pending);
         setTxt('achKpiApproved', approved);
-        setTxt('achKpiReadyPublish', readyPublish);
+        setTxt('achKpiRejected', rejected);
         setTxt('achKpiPublished', published);
-        setTxt('achKpiChamps', champs);
         const navBadge = document.getElementById('achPendingNavBadge');
         if (navBadge) {
           navBadge.textContent = pending;
@@ -581,9 +708,12 @@
         const activeAchTab = window.achViewTab || 'active';
         let filtered = allAchievements.filter(a => {
           if (!st) {
-            const isPub = normalizeAchStatus(a.status) === 'تم النشر';
+            const normSt = normalizeAchStatus(a.status);
+            const isPub = normSt === 'تم النشر';
+            const isRejArch = normSt === 'مرفوض - أرشيف';
             if (activeAchTab === 'published' && !isPub) return false;
-            if (activeAchTab !== 'published' && isPub) return false;
+            if (activeAchTab === 'rejected' && !isRejArch) return false;
+            if (activeAchTab === 'active' && (isPub || isRejArch)) return false;
           }
           if (ch && a.championship_name !== ch) return false;
           if (cat && a.category !== cat) return false;
@@ -620,29 +750,38 @@
 
       function updateAchievementsTabUI() {
         const pubCnt = allAchievements.filter(a => normalizeAchStatus(a.status) === 'تم النشر').length;
-        const actCnt = allAchievements.length - pubCnt;
+        const rejArchCnt = allAchievements.filter(a => normalizeAchStatus(a.status) === 'مرفوض - أرشيف').length;
+        const actCnt = allAchievements.length - pubCnt - rejArchCnt;
         const acEl = document.getElementById('achTabActiveCount');
         const pcEl = document.getElementById('achTabPublishedCount');
+        const rcEl = document.getElementById('achTabRejectedCount');
         if (acEl) acEl.textContent = actCnt;
         if (pcEl) pcEl.textContent = pubCnt;
+        if (rcEl) rcEl.textContent = rejArchCnt;
 
-        const isPub = (window.achViewTab || 'active') === 'published';
+        const curTab = window.achViewTab || 'active';
         const bAct = document.getElementById('achTabBtn_active');
         const bPub = document.getElementById('achTabBtn_published');
+        const bRej = document.getElementById('achTabBtn_rejected');
         if (bAct) {
-          bAct.className = !isPub
+          bAct.className = curTab === 'active'
             ? 'px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-black shadow-sm transition flex items-center gap-2'
             : 'px-4 py-2 rounded-xl bg-white hover:bg-teal-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-sm transition flex items-center gap-2';
         }
         if (bPub) {
-          bPub.className = isPub
+          bPub.className = curTab === 'published'
             ? 'px-4 py-2 rounded-xl bg-purple-700 text-white text-xs font-black shadow-sm transition flex items-center gap-2'
             : 'px-4 py-2 rounded-xl bg-white hover:bg-purple-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-sm transition flex items-center gap-2';
+        }
+        if (bRej) {
+          bRej.className = curTab === 'rejected'
+            ? 'px-4 py-2 rounded-xl bg-rose-700 text-white text-xs font-black shadow-sm transition flex items-center gap-2'
+            : 'px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-sm transition flex items-center gap-2';
         }
       }
 
       window.setAchievementsViewTab = function (tab) {
-        window.achViewTab = (tab === 'published') ? 'published' : 'active';
+        window.achViewTab = (tab === 'published' || tab === 'rejected') ? tab : 'active';
         const stSel = document.getElementById('achF_status');
         if (stSel) stSel.value = '';
         if (typeof window.renderAchievementsTable === 'function') window.renderAchievementsTable();
@@ -661,8 +800,14 @@
           const badge = getAchStatusBadgeMeta(a.status);
           const stBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold ${badge.cls}">${badge.text}</span>`;
           const archTag = a.photos_archived_at ? `<div class="text-[10px] text-amber-700 mt-0.5">📦 مؤرشفة ${escapeHtml(a.photos_archived_at)}</div>` : '';
+          const normSt = normalizeAchStatus(a.status);
+          const rowTintCls = normSt === 'معتمد'
+            ? 'bg-emerald-50/90 hover:bg-emerald-100/80 border-r-4 border-r-emerald-500'
+            : ((normSt === 'مرفوض' || normSt === 'مرفوض - أرشيف')
+              ? 'bg-rose-50/90 hover:bg-rose-100/80 border-r-4 border-r-rose-500'
+              : (selectedAchIds.has(a.id) ? 'bg-teal-50/60 hover:bg-teal-50/80' : 'hover:bg-teal-50/40'));
           return `
-            <tr onclick="openAchDetailModal('${a.id}')" class="cursor-pointer hover:bg-teal-50/40 transition ${selectedAchIds.has(a.id) ? 'bg-teal-50/50' : ''}">
+            <tr onclick="openAchDetailModal('${a.id}')" class="cursor-pointer transition ${rowTintCls}">
               <td class="p-3 text-center" onclick="event.stopPropagation()">
                 <input type="checkbox" ${selectedAchIds.has(a.id) ? 'checked' : ''} onchange="toggleSelectAch('${a.id}', this.checked)" class="w-4 h-4 accent-teal-600 cursor-pointer" />
               </td>

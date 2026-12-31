@@ -16,7 +16,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="./config.js?v=45.4"></script>
+  <script src="./config.js?v=45.5"></script>
   <style>
     body { font-family: 'Cairo', sans-serif; background-color: #F8FAFC; color: #0F172A; }
     .sidebar { background: #0F172A; }
@@ -193,7 +193,7 @@
       border-color: #334155 !important;
     }
   </style>
-  <link rel="stylesheet" href="theme.css?v=45.4" />
+  <link rel="stylesheet" href="theme.css?v=45.5" />
 </head>
 <body class="min-h-screen">
 
@@ -1067,45 +1067,52 @@
           </div>
         </div>
 
-        <!-- KPI Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <!-- V.45.5: 5 Exact KPI Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
-            <div class="text-xs font-bold text-slate-500">إجمالي الإنجازات</div>
+            <div class="text-xs font-bold text-slate-600">إجمالي المسجلين</div>
             <div id="achKpiTotal" class="text-2xl font-black text-slate-900 mt-1">0</div>
           </div>
           <div class="bg-white rounded-2xl border border-amber-200 p-3.5 shadow-sm">
-            <div class="text-xs font-bold text-amber-700">⏳ جاري المراجعة</div>
+            <div class="text-xs font-bold text-amber-700">⏳ قيد المراجعة</div>
             <div id="achKpiPending" class="text-2xl font-black text-amber-600 mt-1">0</div>
           </div>
           <div class="bg-white rounded-2xl border border-emerald-200 p-3.5 shadow-sm">
             <div class="text-xs font-bold text-emerald-700">✅ معتمد</div>
             <div id="achKpiApproved" class="text-2xl font-black text-emerald-600 mt-1">0</div>
           </div>
-          <div class="bg-white rounded-2xl border border-sky-200 p-3.5 shadow-sm">
-            <div class="text-xs font-bold text-sky-700">📣 في انتظار النشر</div>
-            <div id="achKpiReadyPublish" class="text-2xl font-black text-sky-600 mt-1">0</div>
+          <div class="bg-white rounded-2xl border border-rose-200 p-3.5 shadow-sm">
+            <div class="text-xs font-bold text-rose-700">❌ مرفوض</div>
+            <div id="achKpiRejected" class="text-2xl font-black text-rose-600 mt-1">0</div>
           </div>
           <div class="bg-white rounded-2xl border border-purple-200 p-3.5 shadow-sm">
-            <div class="text-xs font-bold text-purple-700">🌟 تم النشر</div>
+            <div class="text-xs font-bold text-purple-700">🌟 الأرشيف</div>
             <div id="achKpiPublished" class="text-2xl font-black text-purple-600 mt-1">0</div>
-          </div>
-          <div class="bg-white rounded-2xl border border-indigo-200 p-3.5 shadow-sm">
-            <div class="text-xs font-bold text-indigo-700">البطولات الموحدة</div>
-            <div id="achKpiChamps" class="text-2xl font-black text-indigo-600 mt-1">0</div>
           </div>
         </div>
 
-        <!-- V.44.9: Separate Active vs Published Achievements Tabs -->
-        <div class="flex flex-wrap items-center gap-2 no-print" id="achievementsTabBar">
-          <button type="button" id="achTabBtn_active" onclick="setAchievementsViewTab('active')"
-            class="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-black shadow-sm transition flex items-center gap-2">
-            <span>⏳ قيد العمل (النشطة)</span>
-            <span id="achTabActiveCount" class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-black">0</span>
-          </button>
-          <button type="button" id="achTabBtn_published" onclick="setAchievementsViewTab('published')"
-            class="px-4 py-2 rounded-xl bg-white hover:bg-purple-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-sm transition flex items-center gap-2">
-            <span>🌟 تم النشر (الأرشيف)</span>
-            <span id="achTabPublishedCount" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[11px] font-black">0</span>
+        <!-- V.45.5: 3 Tabs (Active / Archive / Rejected Archive) + Prep Publish Button -->
+        <div class="flex flex-wrap items-center justify-between gap-2 no-print" id="achievementsTabBar">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="achTabBtn_active" onclick="setAchievementsViewTab('active')"
+              class="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-black shadow-sm transition flex items-center gap-2">
+              <span>⏳ قيد العمل (النشطة)</span>
+              <span id="achTabActiveCount" class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-black">0</span>
+            </button>
+            <button type="button" id="achTabBtn_published" onclick="setAchievementsViewTab('published')"
+              class="px-4 py-2 rounded-xl bg-white hover:bg-purple-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-sm transition flex items-center gap-2">
+              <span>🌟 الأرشيف (تم النشر)</span>
+              <span id="achTabPublishedCount" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[11px] font-black">0</span>
+            </button>
+            <button type="button" id="achTabBtn_rejected" onclick="setAchievementsViewTab('rejected')"
+              class="px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-slate-700 border border-slate-300 text-xs font-extrabold shadow-sm transition flex items-center gap-2">
+              <span>❌ أرشيف المرفوض</span>
+              <span id="achTabRejectedCount" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-black">0</span>
+            </button>
+          </div>
+          <button type="button" id="achPrepPublishBtn" onclick="openPrepPublishModal()"
+            class="px-4 py-2 rounded-xl bg-gradient-to-l from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-black shadow-sm transition flex items-center gap-1.5">
+            <span>📣 إعداد النشر</span>
           </button>
         </div>
 
@@ -1155,6 +1162,7 @@
             <option value="في انتظار النشر">📣 في انتظار النشر</option>
             <option value="تم النشر">🌟 تم النشر</option>
             <option value="مرفوض">❌ مرفوض</option>
+            <option value="مرفوض - أرشيف">🗂️ مرفوض - أرشيف</option>
           </select>
           <select id="achF_recency" onchange="renderAchievementsTable()" class="rounded-xl border border-slate-300 px-2 py-1.5 text-[11px] font-bold min-w-0 w-full">
             <option value="">🕒 كل التواريخ</option>
@@ -1185,7 +1193,7 @@
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="bulkUpdateAchStatus('معتمد')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-400/40 text-[11px] font-black transition">✅ معتمد</button>
             <button type="button" onclick="bulkUpdateAchStatus('مرفوض')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white border border-rose-400/40 text-[11px] font-black transition">❌ مرفوض</button>
-            <button type="button" onclick="bulkUpdateAchStatus('تم النشر')" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white border border-purple-400/40 text-[11px] font-black transition">🌟 نشر</button>
+            <button type="button" onclick="bulkSmartPublishSelected()" title="نقل المعتمد للأرشيف والمرفوض لأرشيف المرفوض" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white border border-purple-400/40 text-[11px] font-black transition">🌟 نشر</button>
             <button type="button" onclick="bulkUpdateAchStatus('جاري المراجعة')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-amber-200 border border-amber-400/30 text-[11px] font-extrabold transition">↩️ إلغاء الاعتماد</button>
             <button type="button" onclick="downloadSelectedAchievementsZip()" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 text-[11px] font-black transition">📦 ZIP للمحدد</button>
             <button type="button" onclick="openBulkPosterForSelected()" class="px-2.5 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-600 text-white text-[11px] font-black transition">🎨 بوسترات المحدد (ZIP)</button>
@@ -2564,7 +2572,7 @@
     <div class="text-center text-xs text-slate-500 border-t border-slate-800 pt-3">تحديث لحظي تلقائي عبر Supabase Realtime • تحت رعاية الأستاذ الفاضل / عادل فاروق خفاجي — المدير التنفيذي للمدارس</div>
   </div>
 
-  <script src="admin-core.js?v=45.4"></script>
+  <script src="admin-core.js?v=45.5"></script>
 
   <!-- v31: Admin Manual Form Egyptian National ID OCR Review Modal -->
   <div id="adminIdOcrReviewModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[65] flex items-center justify-center p-4 overflow-y-auto">
@@ -3295,6 +3303,84 @@
     </div>
   </div>
 
-  <script src="admin-achievements.js?v=45.4"></script>
+  <!-- V.45.5: Prep Publish Classification & Copy Modal -->
+  <div id="achPrepPublishModal" style="z-index: 9999; display: none;" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl p-5 sm:p-6 space-y-4 my-6 border border-slate-200">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-slate-900">📣 إعداد النشر للطلاب المعتمدين</h3>
+          <p class="text-[11px] font-bold text-slate-500 mt-0.5">يُصنّف الطلاب المعتمدون (غير المؤرشفين) تلقائياً إلى 4 مجموعات جاهزة للنسخ والنشر.</p>
+        </div>
+        <button type="button" onclick="closePrepPublishModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm shrink-0">✕</button>
+      </div>
+
+      <!-- 4 Group Counts -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+        <div class="rounded-2xl bg-pink-50 border border-pink-200 p-2.5">
+          <div class="text-[11px] font-extrabold text-pink-800">رياضي بنات</div>
+          <div id="prepCntSportsGirls" class="text-xl font-black text-pink-700 mt-0.5">0</div>
+        </div>
+        <div class="rounded-2xl bg-sky-50 border border-sky-200 p-2.5">
+          <div class="text-[11px] font-extrabold text-sky-800">رياضي بنين</div>
+          <div id="prepCntSportsBoys" class="text-xl font-black text-sky-700 mt-0.5">0</div>
+        </div>
+        <div class="rounded-2xl bg-purple-50 border border-purple-200 p-2.5">
+          <div class="text-[11px] font-extrabold text-purple-800">علمي وثقافي بنات</div>
+          <div id="prepCntSciGirls" class="text-xl font-black text-purple-700 mt-0.5">0</div>
+        </div>
+        <div class="rounded-2xl bg-teal-50 border border-teal-200 p-2.5">
+          <div class="text-[11px] font-extrabold text-teal-800">علمي وثقافي بنين</div>
+          <div id="prepCntSciBoys" class="text-xl font-black text-teal-700 mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- Field Selection Checkboxes -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+        <div class="text-xs font-black text-slate-700">اختر البيانات المطلوب نسخها مع كل طالب:</div>
+        <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-800">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="prepChk_name" checked onchange="renderPrepPublishText()" class="w-4 h-4 accent-indigo-600" />
+            <span>اسم الطالب</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="prepChk_grade" checked onchange="renderPrepPublishText()" class="w-4 h-4 accent-indigo-600" />
+            <span>الصف</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="prepChk_champ" checked onchange="renderPrepPublishText()" class="w-4 h-4 accent-indigo-600" />
+            <span>البطولة / الإنجاز</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="prepChk_rank" checked onchange="renderPrepPublishText()" class="w-4 h-4 accent-indigo-600" />
+            <span>المركز</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="prepChk_level" checked onchange="renderPrepPublishText()" class="w-4 h-4 accent-indigo-600" />
+            <span>المستوى</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Live Preview -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <label for="prepPublishPreview" class="text-xs font-black text-slate-700">معاينة النص المصنّف:</label>
+          <span id="prepPublishTotalBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black">إجمالي المعتمد: 0</span>
+        </div>
+        <textarea id="prepPublishPreview" readonly dir="rtl" rows="12"
+          class="w-full rounded-2xl border border-slate-300 bg-slate-50 p-3 text-xs font-bold text-slate-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-slate-200">
+        <button type="button" onclick="closePrepPublishModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">إغلاق</button>
+        <button type="button" onclick="copyPrepPublishText()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-sm transition flex items-center gap-1.5">
+          <span>📋 نسخ القائمة</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin-achievements.js?v=45.5"></script>
 </body>
 </html>
