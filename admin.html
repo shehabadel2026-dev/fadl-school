@@ -16,7 +16,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="./config.js?v=45.6"></script>
+  <script src="./config.js?v=45.7"></script>
   <style>
     body { font-family: 'Cairo', sans-serif; background-color: #F8FAFC; color: #0F172A; }
     .sidebar { background: #0F172A; }
@@ -193,7 +193,7 @@
       border-color: #334155 !important;
     }
   </style>
-  <link rel="stylesheet" href="theme.css?v=45.6" />
+  <link rel="stylesheet" href="theme.css?v=45.7" />
 </head>
 <body class="min-h-screen">
 
@@ -2579,7 +2579,7 @@
     <div class="text-center text-xs text-slate-500 border-t border-slate-800 pt-3">تحديث لحظي تلقائي عبر Supabase Realtime • تحت رعاية الأستاذ الفاضل / عادل فاروق خفاجي — المدير التنفيذي للمدارس</div>
   </div>
 
-  <script src="admin-core.js?v=45.6"></script>
+  <script src="admin-core.js?v=45.7"></script>
 
   <!-- v31: Admin Manual Form Egyptian National ID OCR Review Modal -->
   <div id="adminIdOcrReviewModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[65] flex items-center justify-center p-4 overflow-y-auto">
@@ -2644,6 +2644,9 @@
           </button>
           <button type="button" id="achDetStarBtn" onclick="toggleCurrentAchFeatured()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold shadow-sm transition">
             ⭐ نجم الشهر
+          </button>
+          <button type="button" onclick="openHonorProfileSettingsModal()" title="ضبط وإعدادات ملف الطالب في لوحة الشرف الإلكترونية" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold shadow-sm transition">
+            🌟 لوحة الشرف
           </button>
           <button type="button" onclick="openCertVerifyModal()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm transition">
             🔍 مصادقة الشهادة
@@ -3388,6 +3391,77 @@
     </div>
   </div>
 
-  <script src="admin-achievements.js?v=45.6"></script>
+  <!-- V.45.7: Student Honor Roll Profile Settings Modal -->
+  <div id="achHonorSettingsModal" style="z-index: 9999; display: none;" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden my-6 border border-slate-200">
+      <!-- Live Hero Header Preview -->
+      <div class="relative p-5 text-center text-white" style="background: linear-gradient(135deg, #0f172a 0%, #115e59 55%, #1e293b 100%);">
+        <button type="button" onclick="closeHonorProfileSettingsModal()" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-sm">✕</button>
+        <div class="text-[11px] font-black text-amber-300 mb-2">🌟 إعدادات وضبط ملف الطالب في لوحة الشرف الإلكترونية</div>
+        <div id="hrSetPreviewAvatar" class="w-24 h-24 mx-auto rounded-full overflow-hidden border-4 border-amber-400 bg-slate-800 flex items-center justify-center shadow-xl">
+          <span class="text-4xl">🏆</span>
+        </div>
+        <h3 id="hrSetPreviewName" class="text-lg font-black text-white mt-3 leading-snug"></h3>
+        <p id="hrSetPreviewMeta" class="text-xs font-bold text-slate-200 mt-0.5"></p>
+        <div class="mt-2 inline-flex flex-wrap items-center justify-center gap-1.5">
+          <span id="hrSetPreviewStatus" class="px-3 py-0.5 rounded-full text-[11px] font-black"></span>
+          <span id="hrSetPreviewStarBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">⭐ نجم الشهر</span>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Photo Controls -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+          <div class="text-xs font-black text-slate-800">🖼️ التحكم في الصورة الشخصية بلوحة الشرف</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="editCurrentHonorPhoto()" class="px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-black shadow-sm transition">
+              ✏️ تعديل / قص / استبدال الصورة
+            </button>
+            <button type="button" id="hrSetSyncBtn" onclick="syncCurrentHonorPhotoNow()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black shadow-sm transition">
+              🔄 تحديث الصورة على لوحة الشرف فوراً
+            </button>
+            <button type="button" onclick="removeCurrentHonorPhotoFromPublic()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">
+              🙈 إخفاء الصورة (إظهار الكأس)
+            </button>
+          </div>
+          <p class="text-[11px] font-bold text-slate-500">أي تعديل أو استبدال للصورة وحفظه يُزامَن تلقائياً وفوراً مع لوحة الشرف إذا كان الطالب منشوراً.</p>
+        </div>
+
+        <!-- Visibility & Star Controls -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+          <div class="text-xs font-black text-slate-800">👁️ الظهور والتمييز في لوحة الشرف</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="hrSetStarBtn" onclick="toggleCurrentAchFeatured(); setTimeout(renderHonorProfileSettingsModal, 350);" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-black transition">
+              ⭐ تمييز كنجم الشهر
+            </button>
+            <button type="button" id="hrSetPublishToggleBtn" onclick="toggleCurrentHonorPublishStatus()" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black shadow-sm transition">
+              🌟 نشر في لوحة الشرف
+            </button>
+          </div>
+        </div>
+
+        <!-- Multi-Achievement Photo Unifier -->
+        <div id="hrSetMultiBox" class="hidden rounded-2xl bg-indigo-50/70 border border-indigo-200 p-4 space-y-2">
+          <div class="text-xs font-black text-indigo-900">🏅 توحيد الصورة عبر كل بطولات الطالب</div>
+          <div id="hrSetMultiList" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Direct Links -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+          <div class="flex flex-wrap items-center gap-2">
+            <a id="hrSetOpenLink" href="honor-roll.html" target="_blank" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm transition">
+              🔗 فتح ملف البطل ↗
+            </a>
+            <button type="button" onclick="copyCurrentHonorProfileLink()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-extrabold transition">
+              📋 نسخ رابط الملف
+            </button>
+          </div>
+          <button type="button" onclick="closeHonorProfileSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold transition">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin-achievements.js?v=45.7"></script>
 </body>
 </html>

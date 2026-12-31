@@ -1223,10 +1223,19 @@ ${statusLine}`;
           // Best-effort cleanup of old file (ignore if delete policy is restricted)
           try { await sb.storage.from('student-documents').remove([oldPath]); } catch (_) {}
 
+          // V.45.7: Auto-sync edited 4x6 portrait immediately to public Honor Roll if published
+          if (currentDetailAch && currentDetailAch.photo_4x6_url === newPath && normalizeAchStatus(currentDetailAch.status) === 'تم النشر') {
+            await syncHonorRollPublicPhoto(currentDetailAch, true);
+          }
+
           peState.path = newPath;
           if (typeof showToast === 'function') showToast('تم حفظ وتحديث الصورة بنجاح ✓');
           closePhotoEditor();
           if (currentDetailAch) openAchDetailModal(currentDetailAch.id);
+          const hrModal = document.getElementById('achHonorSettingsModal');
+          if (hrModal && !hrModal.classList.contains('hidden') && typeof renderHonorProfileSettingsModal === 'function') {
+            renderHonorProfileSettingsModal();
+          }
         } catch (err) {
           alert('حدث خطأ أثناء حفظ الصورة: ' + (err?.message || err));
         } finally {
@@ -5331,5 +5340,178 @@ ${statusLine}`;
         if (e.key === 'ArrowRight') window.navigateAchDetail(-1);
         else if (e.key === 'ArrowLeft') window.navigateAchDetail(1);
       });
+
+      // ================= V.45.7: STUDENT HONOR ROLL PROFILE SETTINGS MODAL =================
+      window.renderHonorProfileSettingsModal = function () {
+        const a = currentDetailAch;
+        if (!a) return;
+        const avatarEl = document.getElementById('hrSetPreviewAvatar');
+        const nameEl = document.getElementById('hrSetPreviewName');
+        const metaEl = document.getElementById('hrSetPreviewMeta');
+        const stEl = document.getElementById('hrSetPreviewStatus');
+        const starBadge = document.getElementById('hrSetPreviewStarBadge');
+        const starBtn = document.getElementById('hrSetStarBtn');
+        const pubBtn = document.getElementById('hrSetPublishToggleBtn');
+        const openLink = document.getElementById('hrSetOpenLink');
+        const multiBox = document.getElementById('hrSetMultiBox');
+        const multiList = document.getElementById('hrSetMultiList');
+
+        const isPub = normalizeAchStatus(a.status) === 'تم النشر';
+        if (avatarEl) {
+          avatarEl.innerHTML = a.public_photo_url
+            ? `<img src="${escapeHtml(a.public_photo_url)}" alt="${escapeHtml(a.student_name)}" class="w-full h-full object-cover object-top" />`
+            : `<span class="text-4xl">🏆</span>`;
+        }
+        if (nameEl) nameEl.textContent = a.student_name || '';
+        if (metaEl) metaEl.textContent = `${a.grade || ''} (${a.section || ''}) • ${a.stage || ''}`;
+        if (stEl) {
+          stEl.textContent = isPub ? '🌟 ظاهر في لوحة الشرف' : '🙈 غير ظاهر في لوحة الشرف';
+          stEl.className = isPub
+            ? 'px-3 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/30 text-emerald-100 border border-emerald-300/40'
+            : 'px-3 py-0.5 rounded-full text-[11px] font-black bg-white/15 text-slate-200 border border-white/25';
+        }
+        if (starBadge) starBadge.classList.toggle('hidden', !a.is_featured);
+        if (starBtn) starBtn.textContent = a.is_featured ? '⭐ إلغاء نجم الشهر' : '⭐ تمييز كنجم الشهر';
+        if (pubBtn) {
+          pubBtn.textContent = isPub ? '↩️ إخفاء من لوحة الشرف' : '🌟 نشر في لوحة الشرف';
+          pubBtn.className = isPub
+            ? 'px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-amber-200 text-xs font-black shadow-sm transition'
+            : 'px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black shadow-sm transition';
+        }
+        if (openLink) {
+          openLink.href = `honor-roll.html?code=${encodeURIComponent(a.achievement_code || '')}`;
+        }
+
+        // Check sibling achievements for same student (by national_id)
+        if (multiBox && multiList) {
+          const nid = String(a.national_id || '').trim();
+          const siblings = nid ? allAchievements.filter(x => String(x.national_id || '').trim() === nid) : [a];
+          if (siblings.length > 1) {
+            multiBox.classList.remove('hidden');
+            multiList.innerHTML = siblings.map(s => {
+              const hasPriv = Boolean(s.photo_4x6_url);
+              const isCur = s.id === a.id;
+              return `
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white border border-indigo-200 px-3 py-2 text-[11px]">
+                  <div class="min-w-0 flex-1">
+                    <div class="font-black text-slate-800 truncate">${isCur ? '● ' : ''}${escapeHtml(s.championship_name || '')}</div>
+                    <div class="text-slate-500 font-bold">${escapeHtml(s.rank_title || '')} • ${s.public_photo_url ? 'صورة منشورة ✓' : (hasPriv ? 'توجد صورة 4×6 غير منشورة' : 'بدون صورة 4×6')}</div>
+                  </div>
+                  ${hasPriv ? `<button type="button" onclick="applyAchPhotoToAllStudentRecords('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-black shrink-0">تعميم الصورة</button>` : ''}
+                </div>`;
+            }).join('');
+          } else {
+            multiBox.classList.add('hidden');
+          }
+        }
+      };
+
+      window.openHonorProfileSettingsModal = function () {
+        if (!currentDetailAch) return;
+        const modal = document.getElementById('achHonorSettingsModal');
+        if (!modal) return;
+        window.renderHonorProfileSettingsModal();
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+      };
+
+      window.closeHonorProfileSettingsModal = function () {
+        const modal = document.getElementById('achHonorSettingsModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+      };
+
+      window.editCurrentHonorPhoto = function () {
+        const a = currentDetailAch;
+        if (!a) return;
+        if (!a.photo_4x6_url) {
+          alert('لا توجد صورة شخصية 4×6 مرفوعة لهذا السجل بعد.');
+          return;
+        }
+        window.openPhotoEditor(a.photo_4x6_url, 'الصورة الشخصية 4×6');
+      };
+
+      window.syncCurrentHonorPhotoNow = async function () {
+        const a = currentDetailAch;
+        if (!a) return;
+        if (!a.photo_4x6_url) {
+          alert('لا توجد صورة شخصية 4×6 مرفوعة لهذا السجل.');
+          return;
+        }
+        const btn = document.getElementById('hrSetSyncBtn');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ جارٍ التحديث...'; }
+        try {
+          const url = await syncHonorRollPublicPhoto(a, true);
+          if (url) {
+            if (typeof showToast === 'function') showToast('تم تحديث صورة الطالب على لوحة الشرف بنجاح ✓');
+            window.renderHonorProfileSettingsModal();
+          } else {
+            alert('تعذر رفع الصورة إلى لوحة الشرف. تحقق من الاتصال أو من وجود الملف الأصلي.');
+          }
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '🔄 تحديث الصورة على لوحة الشرف فوراً'; }
+        }
+      };
+
+      window.removeCurrentHonorPhotoFromPublic = async function () {
+        const a = currentDetailAch;
+        if (!a) return;
+        if (!confirm('هل تريد إخفاء الصورة الشخصية من لوحة الشرف العامة وإظهار أيقونة الكأس بدلاً منها؟ (ستبقى الصورة الأصلية محفوظة داخل لوحة التحكم)')) return;
+        await syncHonorRollPublicPhoto(a, false);
+        if (typeof showToast === 'function') showToast('تم إخفاء الصورة من لوحة الشرف ✓');
+        window.renderHonorProfileSettingsModal();
+      };
+
+      window.toggleCurrentHonorPublishStatus = async function () {
+        const a = currentDetailAch;
+        if (!a) return;
+        const isPub = normalizeAchStatus(a.status) === 'تم النشر';
+        const nextStatus = isPub ? 'معتمد' : 'تم النشر';
+        const { error } = await sb.from('student_achievements').update({ status: nextStatus }).eq('id', a.id);
+        if (error) { alert('تعذر تغيير حالة الظهور: ' + error.message); return; }
+        a.status = nextStatus;
+        await syncHonorRollPublicPhoto(a, nextStatus === 'تم النشر');
+        const idx = allAchievements.findIndex(x => x.id === a.id);
+        if (idx >= 0) allAchievements[idx] = Object.assign({}, allAchievements[idx], { status: nextStatus, public_photo_url: a.public_photo_url });
+        updateAchKpis();
+        renderAchievementsTable();
+        if (typeof showToast === 'function') showToast(nextStatus === 'تم النشر' ? 'تم نشر الطالب في لوحة الشرف ✓' : 'تم إخفاء الطالب من لوحة الشرف وإرجاعه إلى «معتمد» ✓');
+        window.renderHonorProfileSettingsModal();
+      };
+
+      window.applyAchPhotoToAllStudentRecords = async function (sourceAchId) {
+        const src = allAchievements.find(x => x.id === sourceAchId);
+        if (!src || !src.photo_4x6_url) return;
+        const nid = String(src.national_id || '').trim();
+        const targets = allAchievements.filter(x => String(x.national_id || '').trim() === nid);
+        if (!targets.length) return;
+        if (!confirm(`سيتم تعميم صورة هذه البطولة على ${targets.length} سجل لنفس الطالب ومزامنة المنشور منها مع لوحة الشرف. متابعة؟`)) return;
+        let synced = 0;
+        for (const t of targets) {
+          if (t.photo_4x6_url !== src.photo_4x6_url) {
+            await sb.from('student_achievements').update({ photo_4x6_url: src.photo_4x6_url }).eq('id', t.id);
+            t.photo_4x6_url = src.photo_4x6_url;
+          }
+          if (normalizeAchStatus(t.status) === 'تم النشر') {
+            const u = await syncHonorRollPublicPhoto(t, true);
+            if (u) synced++;
+          }
+        }
+        if (typeof showToast === 'function') showToast(`تم تعميم الصورة على ${targets.length} سجل (ومزامنة ${synced} على لوحة الشرف) ✓`);
+        window.renderHonorProfileSettingsModal();
+      };
+
+      window.copyCurrentHonorProfileLink = async function () {
+        const a = currentDetailAch;
+        if (!a) return;
+        const url = new URL(`honor-roll.html?code=${encodeURIComponent(a.achievement_code || '')}`, window.location.href).href;
+        try {
+          await navigator.clipboard.writeText(url);
+          if (typeof showToast === 'function') showToast('📋 تم نسخ رابط ملف البطل في لوحة الشرف ✓');
+        } catch (_) {
+          prompt('انسخ رابط ملف البطل:', url);
+        }
+      };
 
     })();
