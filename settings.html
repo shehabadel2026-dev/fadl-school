@@ -6,7 +6,7 @@
   <link rel="manifest" href="./manifest-admin.json" />
   <link rel="apple-touch-icon" href="./icon-admin-192.png" />
   <meta name="theme-color" content="#0f3d75" />
-  <title>مركز التحكم والإعدادات الشامل — V.43.0-24122026</title>
+  <title>مركز التحكم والإعدادات الشامل — V.46.0-01012027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -16,7 +16,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="./config.js"></script>
+  <script src="./config.js?v=46.0"></script>
   <style>
     body { font-family: 'Cairo', sans-serif; background-color: #F8FAFC; color: #0F172A; }
     .sidebar { background: #0F172A; }
@@ -2714,7 +2714,8 @@
     <div class="text-center text-xs text-slate-500 border-t border-slate-800 pt-3">تحديث لحظي تلقائي عبر Supabase Realtime • تحت رعاية الأستاذ الفاضل / عادل فاروق خفاجي — المدير التنفيذي للمدارس</div>
   </div>
 
-  <script src="settings-core.js?v=43.1"></script>
+  <script>window.__CORE_MODE__ = 'settings';</script>
+  <script src="admin-core.js?v=46.0"></script>
 
   <!-- v31: Admin Manual Form Egyptian National ID OCR Review Modal -->
   <div id="adminIdOcrReviewModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[65] flex items-center justify-center p-4 overflow-y-auto">
@@ -2761,7 +2762,7 @@
   </div>
 
 
-  <script src="settings-cms.js?v=43.1"></script>
+  <script src="settings-cms.js?v=46.0"></script>
 
   
 </body>

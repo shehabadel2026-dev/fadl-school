@@ -1,4 +1,4 @@
-// Extracted from admin.html (V.43.1-24122026) — Core Complaints & Dashboard Engine
+// Unified Core Engine (V.46.0-01012027) — Shared by admin.html & settings.html
 function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -146,7 +146,8 @@ function escapeHtml(str) {
         name = 'dashboard';
       }
       ['dashboard', 'complaints', 'new', 'reports', 'achievements', 'settings'].forEach(v => {
-        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
+        const viewEl = document.getElementById(`view-${v}`);
+        if (viewEl) viewEl.classList.toggle('hidden', v !== name);
       });
       document.querySelectorAll('[data-nav]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.nav === name);
@@ -352,6 +353,8 @@ function escapeHtml(str) {
 
       document.getElementById('s_school_name').value = currentSettings.school_name || '';
       document.getElementById('s_education_admin').value = currentSettings.education_admin || '';
+      if (document.getElementById('s_patron_name')) document.getElementById('s_patron_name').value = currentSettings.patron_name || 'الأستاذ الفاضل/ عادل فاروق خفاجي';
+      if (document.getElementById('s_patron_title')) document.getElementById('s_patron_title').value = currentSettings.patron_title || 'المدير التنفيذي للمدارس';
       document.getElementById('sidebarSchoolName').textContent = currentSettings.school_name || 'منظومة متابعة الاستمارة';
       syncAdminPageTitle(currentSettings.school_name);
       const mobName = document.getElementById('mobSchoolName');
@@ -519,6 +522,8 @@ function escapeHtml(str) {
           id: 1,
           school_name: document.getElementById('s_school_name').value.trim(),
           education_admin: document.getElementById('s_education_admin').value.trim(),
+          ...(document.getElementById('s_patron_name') ? { patron_name: (document.getElementById('s_patron_name').value || '').trim() || 'الأستاذ الفاضل/ عادل فاروق خفاجي' } : {}),
+          ...(document.getElementById('s_patron_title') ? { patron_title: (document.getElementById('s_patron_title').value || '').trim() || 'المدير التنفيذي للمدارس' } : {}),
           right_logo_url,
           left_logo_url,
           announcement_active: Boolean(document.getElementById('s_announcement_active')?.checked),
@@ -1839,10 +1844,56 @@ function escapeHtml(str) {
       showToast(`تم تجهيز تقرير إنجاز اليوم (${today})`);
     }
 
-    function openQrPosterModal() {
-      const defaultPortalUrl = location.href.replace(/admin\.html.*$/i, '').replace(/\?.*$/, '');
+    // V.46.0: Unified QR Portal Presets & Poster Printer (enhanced popup on settings.html)
+    const QR_PORTAL_PRESETS = {
+      portal: {
+        file: 'portal.html',
+        badge: 'البوابة الموحدة للخدمات الرقمية للطلاب وأولياء الأمور',
+        headline: 'امسح الكود للدخول على البوابة الموحدة للمدرسة',
+        sub: 'وجّه كاميرا هاتفك نحو الرمز التالي للوصول السريع إلى جميع الخدمات الطلابية الإلكترونية'
+      },
+      achievements: {
+        file: 'achievements.html',
+        badge: 'بوابة توثيق البطولات والمسابقات والإنجازات',
+        headline: 'امسح الكود لتسجيل بطولات وإنجازات الطلاب',
+        sub: 'ارفع شهادة البطولة وصور التكريم لإدراج الطالب في كشوف الحصر ولوحة الشرف'
+      },
+      honor: {
+        file: 'honor-roll.html',
+        badge: 'لوحة الشرف الإلكترونية الرسمية للمدرسة',
+        headline: 'امسح الكود لاستعراض لوحة شرف أبطال المدرسة',
+        sub: 'تعرّف على الطلاب المتميزين والمكرّمين في البطولات الرياضية والعلمية والثقافية'
+      },
+      complaints: {
+        file: 'index.html',
+        badge: 'بوابة الدعم الفني للطلاب وأولياء الأمور',
+        headline: 'امسح الكود لتسجيل ومتابعة مشاكل الاستمارة الإلكترونية والبريد الموحد',
+        sub: 'وجّه كاميرا هاتفك نحو الرمز التالي للدخول مباشرة على البوابة وتسجيل شكواك أو الاستعلام عن حالتها'
+      }
+    };
+    let activeQrPresetKey = 'portal';
+
+    function resolveBasePortalUrl(filename) {
+      const base = location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+      return filename === 'index.html' ? base : (base + filename);
+    }
+
+    window.setQrPortalPreset = function (key) {
+      activeQrPresetKey = QR_PORTAL_PRESETS[key] ? key : 'portal';
+      const preset = QR_PORTAL_PRESETS[activeQrPresetKey];
       const input = document.getElementById('qrPortalUrlInput');
-      if (input && !input.value) input.value = defaultPortalUrl;
+      if (input) input.value = resolveBasePortalUrl(preset.file);
+      renderQrCodeBox();
+    };
+
+    function openQrPosterModal() {
+      const input = document.getElementById('qrPortalUrlInput');
+      if (window.__CORE_MODE__ === 'settings') {
+        if (input) input.value = resolveBasePortalUrl(QR_PORTAL_PRESETS[activeQrPresetKey].file);
+      } else {
+        const defaultPortalUrl = location.href.replace(/admin\.html.*$/i, '').replace(/\?.*$/, '');
+        if (input && !input.value) input.value = defaultPortalUrl;
+      }
       document.getElementById('qrSchoolName').textContent = currentSettings.school_name || 'المدرسة';
       document.getElementById('qrEduAdmin').textContent = currentSettings.education_admin || 'إدارة الدعم الفني والتحول الرقمي';
       const rL = document.getElementById('qrRightLogo');
@@ -1858,7 +1909,8 @@ function escapeHtml(str) {
     }
 
     function renderQrCodeBox() {
-      const url = (document.getElementById('qrPortalUrlInput')?.value || '').trim() || location.origin;
+      const fallbackUrl = window.__CORE_MODE__ === 'settings' ? resolveBasePortalUrl('portal.html') : location.origin;
+      const url = (document.getElementById('qrPortalUrlInput')?.value || '').trim() || fallbackUrl;
       const wrap = document.getElementById('qrCodeCanvasWrap');
       const cap = document.getElementById('qrUrlCaption');
       if (!wrap) return;
@@ -1872,9 +1924,86 @@ function escapeHtml(str) {
     }
 
     function printQrPoster() {
-      document.body.classList.add('printing-qr-poster');
-      window.print();
-      setTimeout(() => document.body.classList.remove('printing-qr-poster'), 500);
+      if (window.__CORE_MODE__ !== 'settings') {
+        document.body.classList.add('printing-qr-poster');
+        window.print();
+        setTimeout(() => document.body.classList.remove('printing-qr-poster'), 500);
+        return;
+      }
+      const url = (document.getElementById('qrPortalUrlInput')?.value || '').trim() || resolveBasePortalUrl('portal.html');
+      const preset = QR_PORTAL_PRESETS[activeQrPresetKey] || QR_PORTAL_PRESETS.portal;
+      const schoolName = currentSettings.school_name || 'المدرسة';
+      const eduAdmin = currentSettings.education_admin || 'إدارة الدعم الفني والتحول الرقمي';
+      const rLogo = currentSettings.right_logo_url || '';
+      const lLogo = currentSettings.left_logo_url || '';
+      const patronName = currentSettings.patron_name || '';
+      const patronTitle = currentSettings.patron_title || '';
+
+      let qrDataUrl = '';
+      const qrCanvas = document.querySelector('#qrCodeCanvasWrap canvas');
+      const qrImg = document.querySelector('#qrCodeCanvasWrap img');
+      if (qrCanvas) {
+        try { qrDataUrl = qrCanvas.toDataURL('image/png'); } catch (_) {}
+      }
+      if (!qrDataUrl && qrImg && qrImg.src) qrDataUrl = qrImg.src;
+      if (!qrDataUrl) qrDataUrl = `https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=6&data=${encodeURIComponent(url)}`;
+
+      const esc = (v) => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const w = window.open('', '_blank', 'width=850,height=1120');
+      if (!w) { alert('يرجى السماح بالنوافذ المنبثقة لطباعة البوستر.'); return; }
+      w.document.write(`<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8" /><title>بوستر QR — ${esc(schoolName)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Cairo', sans-serif; background: #fff; color: #0f172a; }
+  .sheet { width: 210mm; height: 297mm; padding: 12mm; display: flex; align-items: stretch; justify-content: center; }
+  .card { width: 100%; border: 4px solid #0f766e; border-radius: 24px; padding: 12mm 12mm 10mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; background: #fff; }
+  .hdr { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8mm; }
+  .logo { width: 24mm; height: 24mm; object-fit: contain; }
+  .edu { font-size: 11pt; font-weight: 800; color: #475569; }
+  .school { font-size: 20pt; font-weight: 900; color: #0f172a; margin: 3px 0 0; }
+  .badge { display: inline-block; background: #0f766e; color: #fff; padding: 6px 22px; border-radius: 99px; font-size: 12pt; font-weight: 900; }
+  .headline { font-size: 23pt; font-weight: 900; color: #0f172a; margin: 6mm 0 3mm; line-height: 1.45; }
+  .sub { font-size: 12pt; font-weight: 700; color: #475569; margin: 0 auto; max-width: 155mm; line-height: 1.7; }
+  .qr-box { display: inline-flex; padding: 7mm; border: 4px solid #0f172a; border-radius: 22px; background: #fff; margin: 7mm auto 4mm; }
+  .qr-box img { width: 78mm; height: 78mm; display: block; }
+  .url-pill { display: inline-block; direction: ltr; font-family: monospace; font-size: 11pt; font-weight: 800; color: #0f766e; background: #f0fdfa; border: 1.5px solid #99f6e4; padding: 6px 18px; border-radius: 12px; max-width: 100%; word-break: break-all; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6mm; }
+  .step { border: 1.5px solid #e2e8f0; background: #f8fafc; border-radius: 12px; padding: 8px; font-size: 10pt; font-weight: 800; color: #334155; }
+  .patron { border-top: 1.5px solid #e2e8f0; padding-top: 4mm; font-size: 10.5pt; font-weight: 800; color: #b45309; }
+</style></head><body>
+  <div class="sheet">
+    <div class="card">
+      <div class="hdr">
+        ${rLogo ? `<img src="${esc(rLogo)}" class="logo" />` : '<div style="width:24mm"></div>'}
+        <div style="flex:1">
+          <div class="edu">${esc(eduAdmin)}</div>
+          <h1 class="school">${esc(schoolName)}</h1>
+        </div>
+        ${lLogo ? `<img src="${esc(lLogo)}" class="logo" />` : '<div style="width:24mm"></div>'}
+      </div>
+      <div>
+        <div class="badge">${esc(preset.badge)}</div>
+        <div class="headline">${esc(preset.headline)}</div>
+        <p class="sub">${esc(preset.sub)}</p>
+        <div class="qr-box"><img src="${qrDataUrl}" alt="QR Code" /></div>
+        <div><span class="url-pill">${esc(url)}</span></div>
+      </div>
+      <div>
+        <div class="steps">
+          <div class="step">1. افتح كاميرا الموبايل</div>
+          <div class="step">2. وجّهها نحو رمز الـ QR</div>
+          <div class="step">3. ادخل مباشرة على البوابة</div>
+        </div>
+        ${patronName ? `<div class="patron">تحت رعاية ${esc(patronName)}${patronTitle ? ' — ' + esc(patronTitle) : ''}</div>` : ''}
+      </div>
+    </div>
+  </div>
+  <script>window.onload=function(){setTimeout(function(){window.print();},450);};<\/script>
+</body></html>`);
+      w.document.close();
     }
 
     function clearResolutionText() {
