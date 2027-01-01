@@ -1,6 +1,6 @@
 // Minimal PWA Service Worker for Fadl Modern Schools Support Portal (v19)
 // Keeps network-first strategy so live Supabase data and GitHub Pages updates always stay fresh.
-const CACHE_NAME = 'fadl-support-v46-0-01012027';
+const CACHE_NAME = 'fadl-support-v46-1-01012027';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

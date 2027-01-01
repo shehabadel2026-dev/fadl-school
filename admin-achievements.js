@@ -1133,6 +1133,14 @@ ${statusLine}`;
           archNotice.classList.add('hidden');
         }
 
+        // V.46.1: Reset 4x6 portrait hero photo preview immediately
+        const heroImg = document.getElementById('achDetHeroPhotoImg');
+        const heroEmpty = document.getElementById('achDetHeroPhotoEmpty');
+        const heroEditBtn = document.getElementById('achDetHeroPhotoEditBtn');
+        if (heroImg) { heroImg.src = ''; heroImg.classList.add('hidden'); }
+        if (heroEmpty) heroEmpty.classList.remove('hidden');
+        if (heroEditBtn) heroEditBtn.classList.add('hidden');
+
         const grid = document.getElementById('achDetPhotosGrid');
         grid.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-4">جارٍ تحميل الصور...</div>';
         document.getElementById('achDetailModal').classList.remove('hidden');
@@ -1152,6 +1160,12 @@ ${statusLine}`;
         for (const it of items) {
           const url = await getSignedUrl(it.path);
           if (!url) continue;
+          if (a.photo_4x6_url && it.path === a.photo_4x6_url && heroImg) {
+            heroImg.src = url;
+            heroImg.classList.remove('hidden');
+            if (heroEmpty) heroEmpty.classList.add('hidden');
+            if (heroEditBtn) heroEditBtn.classList.remove('hidden');
+          }
           cards.push(`
             <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 hover:border-teal-500 transition flex flex-col">
               <a href="${url}" target="_blank" rel="noopener" class="block">
@@ -1164,6 +1178,13 @@ ${statusLine}`;
             </div>`);
         }
         grid.innerHTML = cards.join('') || '<div class="col-span-full text-center text-xs text-slate-400 py-4">تعذر عرض الصور.</div>';
+      };
+
+      window.editCurrentAchHeroPhoto = function () {
+        if (!currentDetailAch || !currentDetailAch.photo_4x6_url) return;
+        if (typeof window.openPhotoEditor === 'function') {
+          window.openPhotoEditor(currentDetailAch.photo_4x6_url, 'الصورة الشخصية (4×6)');
+        }
       };
 
       window.closeAchDetailModal = function () {

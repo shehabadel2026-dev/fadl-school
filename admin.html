@@ -16,7 +16,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="./config.js?v=46.0"></script>
+  <script src="./config.js?v=46.1"></script>
   <style>
     body { font-family: 'Cairo', sans-serif; background-color: #F8FAFC; color: #0F172A; }
     .sidebar { background: #0F172A; }
@@ -2585,7 +2585,7 @@
     <div class="text-center text-xs text-slate-500 border-t border-slate-800 pt-3">تحديث لحظي تلقائي عبر Supabase Realtime • تحت رعاية الأستاذ الفاضل / عادل فاروق خفاجي — المدير التنفيذي للمدارس</div>
   </div>
 
-  <script src="admin-core.js?v=46.0"></script>
+  <script src="admin-core.js?v=46.1"></script>
 
   <!-- v31: Admin Manual Form Egyptian National ID OCR Review Modal -->
   <div id="adminIdOcrReviewModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[65] flex items-center justify-center p-4 overflow-y-auto">
@@ -2635,16 +2635,22 @@
   <!-- V.43.0-24122026: Student Achievement Detail & Single-Student ZIP Modal -->
   <div id="achDetailModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl my-6 max-h-[92vh] overflow-y-auto space-y-5">
-      <!-- Card Header -->
-      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3.5">
-        <div class="min-w-0 flex-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <h3 id="achDetName" class="text-lg sm:text-xl font-black text-slate-900"></h3>
-            <span id="achDetStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold"></span>
-          </div>
-          <p id="achDetMeta" class="text-xs font-bold text-slate-500 mt-1"></p>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+      <!-- V.46.1: Previous / Next student navigation moved to the very top -->
+      <div class="flex items-center justify-between gap-2 bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5">
+        <button type="button" id="achDetPrevBtn" onclick="navigateAchDetail(-1)"
+          class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-teal-50 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-300 text-xs font-black text-slate-800 transition">
+          ▶ السابق
+        </button>
+        <span id="achDetNavCounter" class="text-[11px] font-black text-slate-700">—</span>
+        <button type="button" id="achDetNextBtn" onclick="navigateAchDetail(1)"
+          class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-teal-50 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-300 text-xs font-black text-slate-800 transition">
+          التالي ◀
+        </button>
+      </div>
+
+      <!-- Action Buttons Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+        <div class="flex flex-wrap items-center gap-1.5 flex-1">
           <button type="button" onclick="openAchPosterStudio()" class="px-3 py-2 rounded-xl bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-extrabold shadow-sm transition">
             🎨 بوستر فيسبوك
           </button>
@@ -2663,21 +2669,31 @@
           <button type="button" onclick="openAchWhatsApp()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
             💬 واتساب
           </button>
-          <button type="button" onclick="closeAchDetailModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 text-lg font-black transition flex items-center justify-center">✕</button>
         </div>
+        <button type="button" onclick="closeAchDetailModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 text-lg font-black transition flex items-center justify-center shrink-0">✕</button>
       </div>
 
-      <!-- V.45.1: Previous / Next student navigation inside detail modal -->
-      <div class="flex items-center justify-between gap-2 bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5">
-        <button type="button" id="achDetPrevBtn" onclick="navigateAchDetail(-1)"
-          class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-teal-50 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-300 text-xs font-black text-slate-800 transition">
-          ▶ السابق
-        </button>
-        <span id="achDetNavCounter" class="text-[11px] font-black text-slate-700">—</span>
-        <button type="button" id="achDetNextBtn" onclick="navigateAchDetail(1)"
-          class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-teal-50 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-300 text-xs font-black text-slate-800 transition">
-          التالي ◀
-        </button>
+      <!-- V.46.1: Student Name Area (right) + 4x6 Portrait Personal Photo (left) -->
+      <div class="flex flex-col sm:flex-row items-center sm:items-center justify-between gap-4 bg-slate-50/80 border border-slate-200 rounded-2xl p-4">
+        <div class="min-w-0 flex-1 w-full text-center sm:text-right space-y-2">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+            <h3 id="achDetName" class="text-xl sm:text-2xl font-black text-slate-900 leading-snug break-words"></h3>
+            <span id="achDetStatusBadge" class="px-3 py-1 rounded-full text-[11px] font-extrabold shrink-0"></span>
+          </div>
+          <p id="achDetMeta" class="text-xs sm:text-sm font-bold text-slate-600"></p>
+        </div>
+        <div class="shrink-0 flex flex-col items-center gap-1.5">
+          <div id="achDetHeroPhotoWrap" class="relative w-[100px] h-[150px] sm:w-[112px] sm:h-[168px] rounded-xl overflow-hidden border-2 border-slate-300 bg-white shadow-sm flex items-center justify-center">
+            <img id="achDetHeroPhotoImg" src="" alt="الصورة الشخصية 4×6" class="hidden w-full h-full object-fill" />
+            <div id="achDetHeroPhotoEmpty" class="text-[11px] font-bold text-slate-400 text-center px-2 leading-snug">👤<br />لا توجد صورة<br />4×6</div>
+            <button type="button" id="achDetHeroPhotoEditBtn" onclick="editCurrentAchHeroPhoto()"
+              title="قص وتكبير وتعديل الصورة الشخصية"
+              class="hidden absolute bottom-1.5 inset-x-1.5 px-1.5 py-1 rounded-lg bg-teal-700/90 hover:bg-teal-800 text-white text-[10px] font-black shadow transition">
+              ✏️ قص وتكبير
+            </button>
+          </div>
+          <span class="text-[10px] font-bold text-slate-500">صورة شخصية 4×6</span>
+        </div>
       </div>
 
       <div id="achDetArchivedNotice" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs font-extrabold text-amber-900"></div>
@@ -3520,6 +3536,6 @@
     </div>
   </div>
 
-  <script src="admin-achievements.js?v=46.0"></script>
+  <script src="admin-achievements.js?v=46.1"></script>
 </body>
 </html>
