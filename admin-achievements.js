@@ -1224,9 +1224,17 @@ ${statusLine}`;
       window.peReset = function (doRender = true) {
         peState.rot90 = 0; peState.flipX = false;
         const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-        set('peFineRot', 0); set('peCropRatio', 'free');
+        set('peFineRot', 0); set('peZoom', 100); set('peCropRatio', 'free');
         set('peBri', 100); set('peCon', 100); set('peSat', 100); set('peWarm', 0);
         if (doRender) peRender();
+      };
+
+      window.peStepZoom = function (delta) {
+        const el = document.getElementById('peZoom');
+        if (!el) return;
+        const next = Math.max(50, Math.min(300, Number(el.value || 100) + delta));
+        el.value = next;
+        peRender();
       };
 
       window.peAutoEnhance = function () {
@@ -1240,6 +1248,8 @@ ${statusLine}`;
         const img = peState.img;
         if (!canvas || !img) return;
         const fine = Number(document.getElementById('peFineRot')?.value || 0);
+        const zoomPct = Number(document.getElementById('peZoom')?.value || 100);
+        const zoom = Math.max(0.5, Math.min(3, zoomPct / 100));
         const bri = Number(document.getElementById('peBri')?.value || 100);
         const con = Number(document.getElementById('peCon')?.value || 100);
         const sat = Number(document.getElementById('peSat')?.value || 100);
@@ -1247,6 +1257,8 @@ ${statusLine}`;
         const cropMode = document.getElementById('peCropRatio')?.value || 'free';
 
         document.getElementById('peFineRotVal').textContent = fine;
+        const zoomValEl = document.getElementById('peZoomVal');
+        if (zoomValEl) zoomValEl.textContent = zoomPct;
         document.getElementById('peBriVal').textContent = bri;
         document.getElementById('peConVal').textContent = con;
         document.getElementById('peSatVal').textContent = sat;
@@ -1280,7 +1292,7 @@ ${statusLine}`;
         ctx.filter = `brightness(${bri}%) contrast(${con}%) saturate(${sat}%) sepia(${warm}%)`;
         ctx.translate(dw / 2, dh / 2);
         ctx.rotate(((peState.rot90 + fine) * Math.PI) / 180);
-        if (peState.flipX) ctx.scale(-1, 1);
+        ctx.scale(peState.flipX ? -zoom : zoom, zoom);
         const drawW = is90 ? dh : dw;
         const drawH = is90 ? dw : dh;
         ctx.drawImage(img, sx, sy, sw, sh, -drawW / 2, -drawH / 2, drawW, drawH);

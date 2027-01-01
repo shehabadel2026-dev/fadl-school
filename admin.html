@@ -16,7 +16,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="./config.js?v=46.1"></script>
+  <script src="./config.js?v=46.2"></script>
   <style>
     body { font-family: 'Cairo', sans-serif; background-color: #F8FAFC; color: #0F172A; }
     .sidebar { background: #0F172A; }
@@ -2585,7 +2585,7 @@
     <div class="text-center text-xs text-slate-500 border-t border-slate-800 pt-3">تحديث لحظي تلقائي عبر Supabase Realtime • تحت رعاية الأستاذ الفاضل / عادل فاروق خفاجي — المدير التنفيذي للمدارس</div>
   </div>
 
-  <script src="admin-core.js?v=46.1"></script>
+  <script src="admin-core.js?v=46.2"></script>
 
   <!-- v31: Admin Manual Form Egyptian National ID OCR Review Modal -->
   <div id="adminIdOcrReviewModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[65] flex items-center justify-center p-4 overflow-y-auto">
@@ -2673,17 +2673,27 @@
         <button type="button" onclick="closeAchDetailModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 text-lg font-black transition flex items-center justify-center shrink-0">✕</button>
       </div>
 
-      <!-- V.46.1: Student Name Area (right) + 4x6 Portrait Personal Photo (left) -->
-      <div class="flex flex-col sm:flex-row items-center sm:items-center justify-between gap-4 bg-slate-50/80 border border-slate-200 rounded-2xl p-4">
-        <div class="min-w-0 flex-1 w-full text-center sm:text-right space-y-2">
-          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+      <!-- V.46.2: Student Name (right) + 2x2 Status Buttons (center) + Taller 4x6 Portrait Photo (left) -->
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4 bg-slate-50/80 border border-slate-200 rounded-2xl p-4">
+        <div class="min-w-0 flex-1 w-full text-center md:text-right space-y-2">
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
             <h3 id="achDetName" class="text-xl sm:text-2xl font-black text-slate-900 leading-snug break-words"></h3>
             <span id="achDetStatusBadge" class="px-3 py-1 rounded-full text-[11px] font-extrabold shrink-0"></span>
           </div>
           <p id="achDetMeta" class="text-xs sm:text-sm font-bold text-slate-600"></p>
         </div>
-        <div class="shrink-0 flex flex-col items-center gap-1.5">
-          <div id="achDetHeroPhotoWrap" class="relative w-[100px] h-[150px] sm:w-[112px] sm:h-[168px] rounded-xl overflow-hidden border-2 border-slate-300 bg-white shadow-sm flex items-center justify-center">
+
+        <!-- 2x2 Status Selector Buttons (moved up from bottom bar) -->
+        <div id="achStatusBtnGroup" class="grid grid-cols-2 gap-2 w-full md:w-[300px] lg:w-[320px] shrink-0">
+          <button type="button" data-ach-status="معتمد" onclick="updateAchStatus('معتمد')" class="ach-status-btn px-3 py-2.5 rounded-xl border-2 text-xs font-extrabold transition">✅ معتمد</button>
+          <button type="button" data-ach-status="مرفوض" onclick="updateAchStatus('مرفوض')" class="ach-status-btn px-3 py-2.5 rounded-xl border-2 text-xs font-extrabold transition">❌ مرفوض</button>
+          <button type="button" data-ach-status="تم النشر" onclick="updateAchStatus('تم النشر')" class="ach-status-btn px-3 py-2.5 rounded-xl border-2 text-xs font-extrabold transition">🌟 نشر (للأرشيف)</button>
+          <button type="button" data-ach-status="جاري المراجعة" onclick="updateAchStatus('جاري المراجعة')" class="ach-status-btn px-3 py-2.5 rounded-xl border-2 text-xs font-extrabold transition">↩️ إلغاء الاعتماد</button>
+        </div>
+
+        <!-- Taller 4x6 Portrait Personal Photo (no caption below) -->
+        <div class="shrink-0">
+          <div id="achDetHeroPhotoWrap" class="relative w-[118px] h-[177px] sm:w-[132px] sm:h-[198px] rounded-xl overflow-hidden border-2 border-slate-300 bg-white shadow-sm flex items-center justify-center">
             <img id="achDetHeroPhotoImg" src="" alt="الصورة الشخصية 4×6" class="hidden w-full h-full object-fill" />
             <div id="achDetHeroPhotoEmpty" class="text-[11px] font-bold text-slate-400 text-center px-2 leading-snug">👤<br />لا توجد صورة<br />4×6</div>
             <button type="button" id="achDetHeroPhotoEditBtn" onclick="editCurrentAchHeroPhoto()"
@@ -2692,7 +2702,6 @@
               ✏️ قص وتكبير
             </button>
           </div>
-          <span class="text-[10px] font-bold text-slate-500">صورة شخصية 4×6</span>
         </div>
       </div>
 
@@ -2705,20 +2714,6 @@
           <span class="text-[11px] font-bold text-indigo-700">اضغط على أي بطولة للانتقال الفوري لكارتها</span>
         </div>
         <div id="achStudentHistoryList" class="flex flex-wrap gap-2"></div>
-      </div>
-
-      <!-- 1-Click Status Selector Bar -->
-      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <span class="text-xs font-black text-slate-700">📌 تحديد حالة الطالب / الإنجاز (بضغطة واحدة):</span>
-          <span class="text-[11px] font-bold text-slate-400">يتم الحفظ الفوري وتحديث الكشف مباشرة</span>
-        </div>
-        <div id="achStatusBtnGroup" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <button type="button" data-ach-status="معتمد" onclick="updateAchStatus('معتمد')" class="ach-status-btn px-3 py-2.5 rounded-xl border-2 text-xs font-extrabold transition">✅ معتمد</button>
-          <button type="button" data-ach-status="مرفوض" onclick="updateAchStatus('مرفوض')" class="ach-status-btn px-3 py-2.5 rounded-xl border-2 text-xs font-extrabold transition">❌ مرفوض</button>
-          <button type="button" data-ach-status="تم النشر" onclick="updateAchStatus('تم النشر')" class="ach-status-btn px-3 py-2.5 rounded-xl border-2 text-xs font-extrabold transition">🌟 نشر (للأرشيف)</button>
-          <button type="button" data-ach-status="جاري المراجعة" onclick="updateAchStatus('جاري المراجعة')" class="ach-status-btn px-3 py-2.5 rounded-xl border-2 text-xs font-extrabold transition">↩️ إلغاء الاعتماد</button>
-        </div>
       </div>
 
       <!-- Editable Student & Achievement Data Form -->
@@ -3199,6 +3194,16 @@
               <input type="range" id="peFineRot" min="-45" max="45" value="0" oninput="peRender()" class="w-full accent-teal-600" />
             </div>
             <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-bold">🔍 تكبير / تصغير داخل الإطار (<span id="peZoomVal">100</span>%)</label>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="peStepZoom(-10)" title="تصغير" class="w-6 h-6 rounded-md bg-white border border-slate-300 hover:bg-slate-100 text-xs font-black leading-none">−</button>
+                  <button type="button" onclick="peStepZoom(10)" title="تكبير" class="w-6 h-6 rounded-md bg-white border border-slate-300 hover:bg-slate-100 text-xs font-black leading-none">+</button>
+                </div>
+              </div>
+              <input type="range" id="peZoom" min="50" max="300" step="5" value="100" oninput="peRender()" class="w-full accent-indigo-600" />
+            </div>
+            <div>
               <label class="block text-[11px] font-bold mb-1">نسبة القص التلقائي (Crop):</label>
               <select id="peCropRatio" onchange="peRender()" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-bold">
                 <option value="free">الصورة كاملة (بدون قص)</option>
@@ -3536,6 +3541,6 @@
     </div>
   </div>
 
-  <script src="admin-achievements.js?v=46.1"></script>
+  <script src="admin-achievements.js?v=46.2"></script>
 </body>
 </html>
