@@ -16,7 +16,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="./config.js?v=45.8"></script>
+  <script src="./config.js?v=45.9"></script>
   <style>
     body { font-family: 'Cairo', sans-serif; background-color: #F8FAFC; color: #0F172A; }
     .sidebar { background: #0F172A; }
@@ -1111,6 +1111,12 @@
             </button>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="achNonArabicFilterBtn" onclick="toggleAchNonArabicFilter()"
+              title="عرض الطلاب المسجّل أسماؤهم بحروف إنجليزية أو غير عربية لتعديلها"
+              class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-xs font-black shadow-sm transition flex items-center gap-1.5">
+              <span>⚠️ أسماء غير عربية</span>
+              <span id="achNonArabicCount" class="px-1.5 py-0.5 rounded-full bg-rose-200 text-rose-900 text-[10px] font-black">0</span>
+            </button>
             <button type="button" id="achSyncPhotosBtn" onclick="syncMissingArchivePhotos()"
               title="إعادة رفع صور الطلاب الشخصية الناقصة إلى لوحة الشرف العامة"
               class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-black shadow-sm transition flex items-center gap-1.5">
@@ -2579,7 +2585,7 @@
     <div class="text-center text-xs text-slate-500 border-t border-slate-800 pt-3">تحديث لحظي تلقائي عبر Supabase Realtime • تحت رعاية الأستاذ الفاضل / عادل فاروق خفاجي — المدير التنفيذي للمدارس</div>
   </div>
 
-  <script src="admin-core.js?v=45.8"></script>
+  <script src="admin-core.js?v=45.9"></script>
 
   <!-- v31: Admin Manual Form Egyptian National ID OCR Review Modal -->
   <div id="adminIdOcrReviewModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[65] flex items-center justify-center p-4 overflow-y-auto">
@@ -3344,6 +3350,18 @@
         </div>
       </div>
 
+      <!-- V.45.9: Output Mode Toggle (List vs Ready Facebook Post) -->
+      <div class="flex flex-wrap items-center gap-2 bg-slate-100 p-1 rounded-2xl border border-slate-200">
+        <button type="button" id="prepModeBtn_list" onclick="setPrepPublishMode('list')"
+          class="flex-1 px-3 py-2 rounded-xl bg-white text-indigo-700 shadow-sm text-xs font-black transition">
+          📋 قائمة مصنّفة (داخلي)
+        </button>
+        <button type="button" id="prepModeBtn_facebook" onclick="setPrepPublishMode('facebook')"
+          class="flex-1 px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-extrabold transition">
+          📘 بوست فيسبوك جاهز
+        </button>
+      </div>
+
       <!-- Field Selection Checkboxes -->
       <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
         <div class="text-xs font-black text-slate-700">اختر البيانات المطلوب نسخها مع كل طالب:</div>
@@ -3369,12 +3387,22 @@
             <span>المستوى</span>
           </label>
         </div>
+        <div id="prepFbOptions" class="hidden flex flex-wrap items-center gap-3 pt-2 border-t border-slate-200 text-xs font-bold text-blue-900">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="prepChk_patron" checked onchange="renderPrepPublishText()" class="w-4 h-4 accent-blue-600" />
+            <span>🎖️ سطر الرعاية الرسمي</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="prepChk_hashtags" checked onchange="renderPrepPublishText()" class="w-4 h-4 accent-blue-600" />
+            <span>#️⃣ هاشتاجات</span>
+          </label>
+        </div>
       </div>
 
       <!-- Live Preview -->
       <div class="space-y-1.5">
         <div class="flex items-center justify-between gap-2">
-          <label for="prepPublishPreview" class="text-xs font-black text-slate-700">معاينة النص المصنّف:</label>
+          <label id="prepPublishPreviewLabel" for="prepPublishPreview" class="text-xs font-black text-slate-700">معاينة النص المصنّف:</label>
           <span id="prepPublishTotalBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black">إجمالي المعتمد: 0</span>
         </div>
         <textarea id="prepPublishPreview" readonly dir="rtl" rows="12"
@@ -3384,7 +3412,7 @@
       <!-- Actions -->
       <div class="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-slate-200">
         <button type="button" onclick="closePrepPublishModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">إغلاق</button>
-        <button type="button" onclick="copyPrepPublishText()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-sm transition flex items-center gap-1.5">
+        <button type="button" id="prepCopyBtn" onclick="copyPrepPublishText()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-sm transition flex items-center gap-1.5">
           <span>📋 نسخ القائمة</span>
         </button>
       </div>
@@ -3492,6 +3520,6 @@
     </div>
   </div>
 
-  <script src="admin-achievements.js?v=45.8"></script>
+  <script src="admin-achievements.js?v=45.9"></script>
 </body>
 </html>

@@ -551,15 +551,49 @@
         await loadAchievementsAdmin(false);
       };
 
-      // V.45.5: Prep Publish Classification & Copy Modal
+      // V.45.5 + V.45.9: Prep Publish Classification, Ready Facebook Post & Copy Modal
+      window.prepPublishMode = window.prepPublishMode || 'list';
+
+      window.setPrepPublishMode = function (mode) {
+        window.prepPublishMode = mode === 'facebook' ? 'facebook' : 'list';
+        const isFb = window.prepPublishMode === 'facebook';
+        const bList = document.getElementById('prepModeBtn_list');
+        const bFb = document.getElementById('prepModeBtn_facebook');
+        if (bList) {
+          bList.className = !isFb
+            ? 'flex-1 px-3 py-2 rounded-xl bg-white text-indigo-700 shadow-sm text-xs font-black transition'
+            : 'flex-1 px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-extrabold transition';
+        }
+        if (bFb) {
+          bFb.className = isFb
+            ? 'flex-1 px-3 py-2 rounded-xl bg-blue-600 text-white shadow-sm text-xs font-black transition'
+            : 'flex-1 px-3 py-2 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-extrabold transition';
+        }
+        const fbOpts = document.getElementById('prepFbOptions');
+        if (fbOpts) fbOpts.classList.toggle('hidden', !isFb);
+        const lbl = document.getElementById('prepPublishPreviewLabel');
+        if (lbl) lbl.textContent = isFb ? 'معاينة بوست فيسبوك الجاهز:' : 'معاينة النص المصنّف:';
+        const copyBtn = document.getElementById('prepCopyBtn');
+        if (copyBtn) {
+          copyBtn.className = isFb
+            ? 'px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black shadow-sm transition flex items-center gap-1.5'
+            : 'px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-sm transition flex items-center gap-1.5';
+          copyBtn.innerHTML = isFb ? '<span>📘 نسخ البوست</span>' : '<span>📋 نسخ القائمة</span>';
+        }
+        window.renderPrepPublishText();
+      };
+
       function buildPrepPublishText() {
         const approved = allAchievements.filter(a => normalizeAchStatus(a.status) === 'معتمد');
         const grp = splitAchByDomainAndGender(approved);
+        const isFb = window.prepPublishMode === 'facebook';
         const includeName = document.getElementById('prepChk_name')?.checked !== false;
         const includeGrade = document.getElementById('prepChk_grade')?.checked !== false;
         const includeChamp = document.getElementById('prepChk_champ')?.checked !== false;
         const includeRank = document.getElementById('prepChk_rank')?.checked !== false;
         const includeLevel = document.getElementById('prepChk_level')?.checked !== false;
+        const includePatron = document.getElementById('prepChk_patron')?.checked !== false;
+        const includeHashtags = document.getElementById('prepChk_hashtags')?.checked !== false;
 
         const formatGroup = (title, items) => {
           if (!items.length) return '';
@@ -570,9 +604,11 @@
             if (includeChamp && a.championship_name) fields.push(String(a.championship_name).trim());
             if (includeRank && a.rank_title) fields.push(String(a.rank_title).trim());
             if (includeLevel && a.level) fields.push(`المستوى: ${String(a.level).trim()}`);
-            return `${idx + 1}. ${fields.join(' — ')}`;
+            return isFb ? `🌟 ${fields.join(' — ')}` : `${idx + 1}. ${fields.join(' — ')}`;
           });
-          return `${title} (${items.length}):\n` + lines.join('\n');
+          return isFb
+            ? `${title}\n${lines.join('\n')}`
+            : `${title} (${items.length}):\n` + lines.join('\n');
         };
 
         const sections = [
@@ -582,10 +618,45 @@
           formatGroup('💡 علمي وثقافي بنين', grp.sciBoys)
         ].filter(Boolean);
 
+        if (!sections.length) {
+          return {
+            grp,
+            total: approved.length,
+            text: 'لا يوجد طلاب مصنّفون كـ «معتمد» حالياً (غير مؤرشفين).'
+          };
+        }
+
+        if (!isFb) {
+          return {
+            grp,
+            total: approved.length,
+            text: sections.join('\n\n')
+          };
+        }
+
+        const schoolName = (typeof currentSettings !== 'undefined' && currentSettings?.school_name)
+          ? String(currentSettings.school_name).trim()
+          : 'مدارس فضل الحديثة';
+        const patron = getPatronInfo();
+        const schoolTag = '#' + schoolName.replace(/[^\u0600-\u06FF\w]+/g, '_').replace(/^_+|_+$/g, '');
+        const parts = [
+          `🏆✨ تهنئة وفخر من ${schoolName} ✨🏆`,
+          `تتقدم إدارة المدرسة بخالص التهنئة والتقدير لأبطالنا وبناتنا المتفوقين بمناسبة إنجازاتهم المتميّزة في مختلف البطولات والمسابقات:`,
+          sections.join('\n\n'),
+          `نتمنى لهم دوام التفوق والنجاح والتميّز دائماً، ومن نجاح إلى نجاح! 🎉👏`
+        ];
+        if (includePatron && patron?.name) {
+          parts.push(`🎖️ تحت رعاية:\n${patron.name}\n${patron.title || ''}`.trim());
+        }
+        if (includeHashtags) {
+          const tags = [schoolTag, '#أبطال_المدرسة', '#تفوق_وإنجاز', '#لوحة_الشرف']
+            .filter(t => t && t.length > 1);
+          parts.push(Array.from(new Set(tags)).join(' '));
+        }
         return {
           grp,
           total: approved.length,
-          text: sections.length ? sections.join('\n\n') : 'لا يوجد طلاب مصنّفون كـ «معتمد» حالياً (غير مؤرشفين).'
+          text: parts.join('\n\n')
         };
       }
 
@@ -620,6 +691,9 @@
         const ta = document.getElementById('prepPublishPreview');
         const text = ta ? ta.value : '';
         if (!text) return;
+        const msg = window.prepPublishMode === 'facebook'
+          ? '📘 تم نسخ بوست فيسبوك الجاهز إلى الحافظة ✓'
+          : '📋 تم نسخ القائمة المصنّفة إلى الحافظة ✓';
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(text);
@@ -627,11 +701,11 @@
             ta.select();
             document.execCommand('copy');
           }
-          if (typeof showToast === 'function') showToast('📋 تم نسخ القائمة المصنّفة إلى الحافظة ✓');
+          if (typeof showToast === 'function') showToast(msg);
         } catch (e) {
           ta.select();
           document.execCommand('copy');
-          if (typeof showToast === 'function') showToast('📋 تم نسخ القائمة إلى الحافظة ✓');
+          if (typeof showToast === 'function') showToast(msg);
         }
       };
 
@@ -732,6 +806,18 @@
         }
       }
 
+      // V.45.9: Detect non-Arabic / legacy English student names (matches V.45.4 rule)
+      function isNonArabicStudentName(name) {
+        const s = String(name || '').trim();
+        if (!s) return false;
+        return !/^[\u0600-\u06FF\s]+$/.test(s);
+      }
+
+      window.toggleAchNonArabicFilter = function () {
+        window.achFilterNonArabicOnly = !window.achFilterNonArabicOnly;
+        if (typeof window.renderAchievementsTable === 'function') window.renderAchievementsTable();
+      };
+
       function getFilteredAchievements() {
         const q = (document.getElementById('achF_search')?.value || '').trim().toLowerCase();
         const ch = document.getElementById('achF_champ')?.value || '';
@@ -742,9 +828,11 @@
         const sec = document.getElementById('achF_section')?.value || '';
         const st = document.getElementById('achF_status')?.value || '';
         const rec = document.getElementById('achF_recency')?.value || '';
+        const onlyNonAr = !!window.achFilterNonArabicOnly;
 
         const activeAchTab = window.achViewTab || 'active';
         let filtered = allAchievements.filter(a => {
+          if (onlyNonAr && !isNonArabicStudentName(a.student_name)) return false;
           if (!st) {
             const normSt = normalizeAchStatus(a.status);
             const isPub = normSt === 'تم النشر';
@@ -801,6 +889,26 @@
         const bAct = document.getElementById('achTabBtn_active');
         const bPub = document.getElementById('achTabBtn_published');
         const bRej = document.getElementById('achTabBtn_rejected');
+        const naBtn = document.getElementById('achNonArabicFilterBtn');
+        const naCntEl = document.getElementById('achNonArabicCount');
+        const activeAchTab = window.achViewTab || 'active';
+        const nonArCnt = allAchievements.filter(a => {
+          const normSt = normalizeAchStatus(a.status);
+          const isPub = normSt === 'تم النشر';
+          const isRejArch = normSt === 'مرفوض - أرشيف';
+          if (activeAchTab === 'published' && !isPub) return false;
+          if (activeAchTab === 'rejected' && !isRejArch) return false;
+          if (activeAchTab === 'active' && (isPub || isRejArch)) return false;
+          return isNonArabicStudentName(a.student_name);
+        }).length;
+        if (naCntEl) naCntEl.textContent = nonArCnt;
+        if (naBtn) {
+          const activeFilter = !!window.achFilterNonArabicOnly;
+          naBtn.classList.toggle('hidden', nonArCnt === 0 && !activeFilter);
+          naBtn.className = (nonArCnt === 0 && !activeFilter ? 'hidden ' : '') + (activeFilter
+            ? 'px-3 py-2 rounded-xl bg-rose-600 text-white border border-rose-700 text-xs font-black shadow-sm transition flex items-center gap-1.5 ring-2 ring-rose-300'
+            : 'px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-xs font-black shadow-sm transition flex items-center gap-1.5');
+        }
         if (bAct) {
           bAct.className = curTab === 'active'
             ? 'px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-black shadow-sm transition flex items-center gap-2'
@@ -850,7 +958,10 @@
                 <input type="checkbox" ${selectedAchIds.has(a.id) ? 'checked' : ''} onchange="toggleSelectAch('${a.id}', this.checked)" class="w-4 h-4 accent-teal-600 cursor-pointer" />
               </td>
               <td class="p-3">
-                <div class="font-black text-slate-900">${escapeHtml(a.student_name)}</div>
+                <div class="font-black text-slate-900 flex items-center gap-1.5 flex-wrap">
+                  <span>${escapeHtml(a.student_name)}</span>
+                  ${isNonArabicStudentName(a.student_name) ? '<span title="اسم مسجّل بحروف غير عربية قبل قاعدة V.45.4 — اضغط لتعديله" class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300 text-[9px] font-black">⚠️ غير عربي</span>' : ''}
+                </div>
                 <div dir="ltr" class="text-[10px] font-mono text-slate-500 text-right">${escapeHtml(a.achievement_code)} • ${escapeHtml(a.national_id)}</div>
                 ${a.created_at ? `<div class="text-[10px] font-bold text-indigo-700 mt-0.5">🕒 ${escapeHtml(formatAchCreatedAt(a.created_at))}</div>` : ''}
               </td>
